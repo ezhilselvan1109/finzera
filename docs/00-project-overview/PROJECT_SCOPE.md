@@ -56,7 +56,7 @@ Every capability is classified into one of five governance states:
 | `OOS-005` | Automated SMS / Email Notification Scraping | Android `READ_SMS` permissions introduce Play Store policy risk and false positives; deferred post-v1. | PROPOSED (`OUT OF SCOPE`) |
 | `OOS-006` | Peer-to-Peer Real-Time Cloud Splitwise Sync | Debt & split tracking is single-user local ledger only (no remote invite/sync with other users). | ASSUMED (`OUT OF SCOPE`) |
 | `OOS-007` | Automated Tax Filing / GST / Income Tax Computation | Tax compliance engines are outside personal expense management. | ASSUMED (`OUT OF SCOPE`) |
-| `OOS-008` | Web App / Desktop Electron Client | Mobile-first React Native application (Android confirmed via RUVILO; iOS `OD-005`). | Master Prompt + RUVILO (`OUT OF SCOPE`) |
+| `OOS-008` | Web App / Desktop Electron Client | Mobile-first React Native application; Android-only v1 is owner-approved and iOS is deferred. | Master Prompt + owner decision `OD-005` (`OUT OF SCOPE`) |
 
 ---
 

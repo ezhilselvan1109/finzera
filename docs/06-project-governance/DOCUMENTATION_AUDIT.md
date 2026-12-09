@@ -14,7 +14,7 @@
 | **Markdown File Count (`docs/`)** | **PASS** | **`39`** Markdown files under `docs/` (plus root [README.md](../../README.md) = `40` total `.md` files in repo). |
 | **Required Documents Presence** | **PASS** | All Step 01 deliverables present (`00-project-overview` 5, `01-product-requirements` 6, `02-product-design` 6, `04-technical-architecture` 9, `05-feature-catalog` 3, `06-project-governance` 5, `07-testing-and-quality` 4, `docs/README.md` 1). |
 | **Relative Markdown Link Validation** | **PASS** | Automated PowerShell link checker verified **`0` broken relative links** across all files under `docs/`. |
-| **Requirement ID & Field Completeness** | **PASS** | `26` `PR-*`, `36` `FR-*` (all 14 mandatory fields populated per FR), `28` `NFR-*`, `51` `FEAT-*` (all required attributes populated after fixing 21 partial lines). |
+| **Requirement ID & Field Completeness** | **PASS** | `26` `PR-*`, `36` `FR-*` (all 16 specification attributes populated per FR), `28` `NFR-*`, `51` `FEAT-*` (all required attributes populated after fixing 21 partial lines). |
 | **Traceability Validation** | **PASS** | `REQUIREMENTS_TRACEABILITY.md` explicitly maps `100%` of `PR-*`, `FR-*`, `NFR-*`, `FEAT-*`, `BR-FIN-*`, and `TC-*` (zero unmapped IDs). |
 | **Financial Rules Validation** | **PASS** | All `10` mandatory baseline rules + `9` extended rules (`BR-FIN-001..019`) validated against `DATABASE_DESIGN.md`, `DATA_MODEL.md`, `USER_FLOWS.md`, and `TC-FIN-001..014`. |
 | **Screen & Navigation Validation** | **PASS** | 45 route-level `SCR-001..045` records retained; all 123 Source B2 UI entries cross-mapped; owner-approved five-tab navigation is Home / Transactions / Calendar / Analysis / More. |
@@ -32,7 +32,7 @@
 3. **Removed Phantom Requirement References (`FR-SEC-004`, `FR-NOT-002`):** Cleaned `FUNCTIONAL_REQUIREMENTS.md` dependency links to reference valid `FR-SEC-001` and `FR-NOT-001`.
 4. **Completed Feature Catalog Attributes:** Updated 21 `FEAT-*` entries in `FEATURE_CATALOG.md` so all 50 features explicitly include `*Rules:*`, `*Validation:*`, and `*Errors:*`.
 5. **Closed Traceability & Financial Test Gaps:** Expanded abbreviated ranges in `REQUIREMENTS_TRACEABILITY.md` to list every individual `FR-*` and `NFR-*`; added `TC-FIN-012..013` and `TC-NAV-001`/`TC-PERF-001`/`TC-MNT-001` mappings in `TEST_CASES.md` & `FINANCIAL_VALIDATION_TESTS.md` covering `BR-FIN-015`, `BR-FIN-016`, historical currency, accessibility, and NFR performance/maintainability targets.
-6. **Corrected Premature Decision Status (`OD-002`) & Added Blocking Matrix:** Reclassified `OD-002` from `CONFIRMED` to `PROVISIONAL BASELINE — PENDING OWNER`, added full impact fields & Step 02/03 blocking classifications for `OD-001..015`.
+6. **Corrected Premature Decision Status (`OD-002`) & Added Blocking Matrix:** Reclassified `OD-002` from `CONFIRMED` to `PROVISIONAL BASELINE — PENDING OWNER`, added full impact fields & Step 02/03 blocking classifications for `OD-001..016`.
 7. **Added Missing Governance Deliverables & Upgraded Root README:** Created `SOURCE_RECONCILIATION_REPORT.md`, `STEP_01_EXIT_CRITERIA.md`, and upgraded root `README.md`.
 
 ---

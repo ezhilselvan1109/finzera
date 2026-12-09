@@ -30,6 +30,7 @@ All monetary calculations operate exclusively on **signed/unsigned safe integers
 | `BR-FIN-016` | Credit Card Cash-Advance Guard | Extended | Transfers *from* a Credit Card are disabled by default (or require explicit cash-advance confirmation increasing `outstanding_minor`). |
 | `BR-FIN-017` | Savings Goal Contribution Non-Duplication | Extended | Allocating money to a Savings Goal does not create a personal Expense. |
 | `BR-FIN-018` | Net Worth Accounting Equation | Extended | `Net Worth = (Bank + Wallet + Lending Receivables) - (Credit Card Outstandings + Borrowing Liabilities)`. |
+| `BR-FIN-019` | Multi-Currency Conversion & Aggregation Integrity | Extended | Preserve original currency values; never aggregate unlike currencies without an explicit persisted FX snapshot; show unavailable conversion states rather than inventing rates. |
 
 ---
 
