@@ -167,3 +167,28 @@ Receipt images/PDFs stored in app-private storage (`MAX_ATTACHMENT_SIZE_BYTES = 
 2. **Archiving (`is_archived`):** Accounts, Categories, Contacts, and Goals use `is_archived = 1` (or `status = 'ARCHIVED'`) so historical records retain intact foreign-key references (`ON DELETE RESTRICT`).
 3. **Database Migrations:** Sequential integer versions (`PRAGMA user_version`), pre-migration `VACUUM INTO` snapshot in cache, checksum tracking in `schema_migrations`, mandatory `PRAGMA foreign_key_check` inside `TransactionManager` before version bump.
 4. **Data Retention:** Financial records live indefinitely on-device under user control. Temporary export files in `Paths.cache` are purged on boot; orphan soft-deleted attachment files are pruned cleanly after backup or explicit retention window (e.g., 30 days or immediate on confirmed delete).
+
+
+## 5. Multi-Currency V1 — Approved Scope and Schema Gap
+
+**Owner-approved scope (OD-011, 2026-12-09):** Multi-currency support is required in v1.
+
+The existing `accounts.currency_code`, `accounts.currency_minor_units`, and `transactions.currency_code` fields preserve account and transaction currencies. They do not yet fully specify deterministic FX conversion, cross-currency transfers, reporting-currency aggregation, rate history, fees, or rounding.
+
+### Required schema capabilities for Step 03
+
+- Persist a user-selected reporting currency in `app_settings`.
+- Preserve the account currency and minor-unit precision on every account.
+- Preserve original transaction currency and original amount minor units.
+- Persist an immutable FX rate snapshot when conversion is applied, including rate direction, precision/representation, effective timestamp, and source/manual-entry metadata.
+- For cross-currency transfers, preserve both source debit amount and destination credit amount, applied rate, and any explicit fee as a separately classified amount.
+- Ensure refunds and edits/deletions reverse the original FX effects using the original conversion snapshot rather than today's rate.
+- Support per-currency subtotals and reporting-currency consolidated totals.
+
+**Schema status:** These are approved product requirements, not a finalized schema. The exact table/column design and rate source remain OD-016 and must be finalized in Step 03. Do not treat the current 21-table schema as complete for multi-currency implementation.
+
+### Approved Home Balance Formula (OD-012)
+
+`Net Cash/Card Balance (reporting currency) = Σ(converted Bank balances) + Σ(converted Wallet balances) − Σ(converted Credit Card outstanding)`.
+
+Never add raw minor-unit values across different currencies. If a required FX rate is unavailable, show the per-currency breakdown and an explicit unavailable-conversion state rather than inventing or silently substituting a rate.

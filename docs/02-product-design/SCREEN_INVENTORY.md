@@ -6,9 +6,11 @@
 
 ---
 
-## 1. Screen Register (`SCR-001` – `SCR-045`)
+## 1. Route-Level Screen Register (`SCR-001` – `SCR-045`)
 
-Every screen across all 21 modules is cataloged below with its exact ID, module, purpose, entry points, exit destinations, main actions, required information, related features, and dependencies.
+**Source reconciliation note:** Source B2 contains 123 numbered UI entries. They are all mapped to this 45-route baseline in [SOURCE_RECONCILIATION_REPORT.md](../06-project-governance/SOURCE_RECONCILIATION_REPORT.md). A source entry may be a route, form variant, picker sheet, report tab, setting control, or section. The 45 IDs are not a claim that only 45 user-facing UI surfaces exist. Step 02 must validate which source entries need dedicated routes versus reusable states/sheets.
+
+Every route-level screen across all 21 modules is cataloged below with its exact ID, module, purpose, entry points, exit destinations, main actions, required information, related features, and dependencies.
 
 ### A. App Foundation, Onboarding & Security Gates
 
@@ -79,3 +81,14 @@ Every screen across all 21 modules is cataloged below with its exact ID, module,
 | `SCR-043` | Help & About | 01 App Foundation | Offline guide, accounting rules summary, version, license & diagnostics | `SCR-033` (`More`), `SCR-041` | `SCR-044` | Read FAQ/rules, inspect version/SQLCipher status, open Diagnostics | App version, MIT license, privacy notice | `FEAT-01-03` | `PR-025` |
 | `SCR-044` | Recovery Diagnostics | 14 Backup & Restore | Troubleshoot DB init / interrupted restore / Drive errors | `SCR-001` (on error), `SCR-038`, `SCR-043` | `SCR-039`, `SCR-007` | Retry DB init, Launch Drive Restore, inspect safety marker status | `restore_state.json` diagnostics, error message | `FEAT-14-02` | `FR-FND-001`, `FR-BAK-002` |
 | `SCR-045` | Security Activity Log | 15 Security & Privacy | Chronological audit log of local security events | `SCR-042` | `goBack()` | Filter/clear old log events | Timestamped local security events (`PIN_CHANGED`, `LOCKOUT`, etc.) | `FEAT-15-04` | `FR-SEC-001` |
+
+
+## 2. Approved Step 02 Screen Constraints
+
+- **Navigation:** `Home | Transactions | Calendar | Analysis | More`; Settings is inside More (OD-002 owner-approved).
+- **Platform:** Android-only v1. All screen specifications and interaction states target Android (OD-005 owner-approved).
+- **Branding:** Use the official Finzera pin-F emblem and wordmark (OD-004 owner-approved).
+- **Currency:** Multi-currency is in v1 (OD-011). Screens must show account/transaction currency, selected reporting currency, converted summary amounts, and an explicit conversion/rate state where relevant. FX provider and detailed conversion rules remain OD-016.
+- **Home balance:** Net Cash/Card Balance in reporting currency (OD-012), with liquid balances and credit-card outstanding separately visible.
+- **Local-first:** Remove Log Out and live Data Sync controls. Google Drive connection belongs only in Backup & Restore (OD-010).
+- **Settings completeness from Source B1/B3:** Include language, font size, compact/comfortable layout, date/time/decimal/group separators, currency position, default account/category, week start, default transaction view, and default analysis period.

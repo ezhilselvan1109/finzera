@@ -8,6 +8,8 @@
 
 ## 1. Structural Hierarchy Overview
 
+**Owner-approved baseline (2026-12-09):** The primary tabs are Home / Transactions / Calendar / Analysis / More. Settings is a destination within More, not a bottom tab. V1 targets Android only. Multi-currency is included in v1.
+
 Finzera follows a **5-Tab Primary Workspace Architecture** separated cleanly from onboarding/authentication gates and modal/stack task flows. This structure reconciles the explicit final product decision (`Home | Transactions | Calendar | Analysis | More`) over earlier 5-tab mockups that labeled the 5th tab `Settings` (`OD-002`).
 
 ```mermaid
@@ -84,3 +86,13 @@ To avoid a flat 14-item wall of links, `More` organizes its 14 mandated destinat
 - **Transaction Details (`SCR-011`):** Reachable from every transaction row across Home, Transactions, Calendar, Day View, Account Details, Debt Details, and Analysis drilldowns.
 - **Filter Bottom Sheet (`SCR-012`):** Shared parameterized filter surface usable across Transactions, Calendar, Custom Date View, and Export Data.
 - **App Lock Overlay (`SCR-006`):** Root-level modal gate blocking all workspace content and bottom sheets (`disabled={isLocked}` pattern from RUVILO `RootNavigator.tsx`) until PIN or Biometrics succeed.
+
+
+## 5. Multi-Currency Information Architecture
+
+- **Account-level currency:** Every bank, wallet, and credit-card account has a currency.
+- **Transaction currency:** Preserve the original transaction currency and minor-unit amount in history.
+- **Reporting currency:** User selects a reporting currency for consolidated Home, Analysis, budget and net-worth summaries.
+- **Per-currency detail:** Account lists and account details retain the original currency amount; do not hide source-currency values behind converted totals.
+- **FX detail:** When conversion is needed, provide a visible converted amount and access to rate details (rate, timestamp/effective date, and source or manual-entry indicator). Exact provider and conversion rules remain OD-016.
+- **Balance card:** Use Net Cash/Card Balance = converted bank balances + converted wallet balances − converted card outstanding, in the reporting currency. Display liquid and card-outstanding subtotals.

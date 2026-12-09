@@ -1,7 +1,7 @@
 # Design System Requirements — Finzera
 
 > **Document ID:** `DOC-DES-005`  
-> **Status:** Draft (Step 01 — Requirements Only; No UI Implementation)  
+ > **Status:** Draft (Step 01 — Owner decisions approved; Step 02 not started; no UI implementation)  
 > **Last Updated:** 2026-12-09  
 
 ---
@@ -16,7 +16,7 @@ Inspected directly from `d:\learning\finzera\application logo\`:
 | `Finzera Map Pin Icon.png` | Rounded-square app icon container (white) containing centered pin-`F` mark + `Finzera` wordmark below | Launcher/store icon variant (with text) |
 | `Finzera-Inspired Pin Emblem.png` | Rounded-square app icon container (white) containing large centered pin-`F` emblem (no text) | Primary mobile adaptive launcher icon & compact app emblem |
 
-> **Conflict Note (`OD-004`):** `Personal Finance App UI Showcase.png` (`SRC-IMG-01`) shows a purple wallet app icon and generic title `Personal Finance Manager`. Official Finzera branding MUST use the `Finzera` pin-`F` mark and name.
+**Owner-approved brand decision (OD-004, 2026-12-09):** Use the official Finzera pin-F emblem and Finzera wordmark from `application logo/`. The generic wallet icon and “Personal Finance Manager” title in `SRC-IMG-01` are placeholders and must not be used as product branding.
 
 ---
 
@@ -36,9 +36,9 @@ Derived from the 20 unique reference mockups (`SRC-IMG-01..20`) and RUVILO's `Vi
 | Secondary / Muted Text | `#47456E` / `#625E84` | Subtitles, metadata, timestamps, inactive tab labels |
 | Border / Divider | `#E5E0F6` / `#ECE8F8` | Hairline 1px card strokes and row separators |
 
-### 2.2 Dark Theme Palette (Conflict `OD-003` Highlighted)
+### 2.2 Dark Theme Palette (OD-003 — OWNER APPROVED)
 - **Observed in Finzera Mockups (`SRC-IMG-02..19`):** Deep charcoal-navy canvas (`#0B0E17` / `#0F172A`), elevated dark cards (`#151B2B` / `#1E293B`), subtle dark borders (`#262F45` / `#334155`), crisp white primary text (`#F8FAFC`), **violet/purple primary accent & gradient (`#6D28D9` / `#7C3AED`)**, and muted semantic tint cards (dark green income tint, dark crimson expense tint, dark slate-blue net/transfer tint).
-- **RUVILO Gap (`OD-003`):** RUVILO's `DarkLedgerTokens` currently sets `primary: '#3B82F6'` (blue) and `primaryGradient: ['#0F172A', '#1E293B']`. Finzera requires updating Dark Theme primary/accent tokens to **violet/purple** so brand consistency matches the Finzera UI mockups.
+- **RUVILO Gap (`OD-003`):** RUVILO's `DarkLedgerTokens` currently sets `primary: '#3B82F6'` (blue) and `primaryGradient: ['#0F172A', '#1E293B']`. **Owner decision (OD-003, approved 2026-12-09):** Finzera uses violet/purple as the primary accent in both Light and Dark themes. The Dark Theme primary/accent token must not inherit RUVILO's blue `#3B82F6`. Semantic blue remains available for transfer/information states.
 
 ### 2.3 Semantic & Financial Status Colors
 | Semantic Meaning | Light Mode | Dark Mode | Usage |
@@ -70,3 +70,13 @@ Derived from the 20 unique reference mockups (`SRC-IMG-01..20`) and RUVILO's `Vi
 - **Transaction List Row Pattern:** Rounded square category icon badge (`36–40dp` tinted background) on left + Category/Title & Account/Time metadata in center + Right-aligned bold signed currency amount (`-₹2,450`, `+₹35,000`, `₹2,000`).
 - **Floating Action Button (FAB):** Circular `52–56dp` purple `+` button anchored bottom-right above the tab bar on `Home`, `Transactions`, `Calendar`, `Day View`, `Custom Date View`, `Scheduled`, `Budgets`, and `Accounts`.
 - **Accessibility:** Minimum `48dp` touch target (`minTouchTargetDp: 48`), explicit `accessibilityRole` / `accessibilityLabel`, and dynamic font scaling tolerance (`numberOfLines` + flexible wrapping without clipping).
+
+
+## 5. Owner-Approved V1 Design Constraints
+
+- **Platform:** Android-only v1. Use Android system bars, navigation/back behavior, permission flows, keyboard handling, date/time pickers, and app-switcher privacy behavior as the v1 baseline. iOS is deferred.
+- **Brand:** Official Finzera pin-F icon and wordmark; remove generic Personal Finance Manager branding.
+- **Accent:** Violet/purple primary accent in Light and Dark themes.
+- **Local-first:** No account sign-out or live-sync UI. Google Drive is a backup/restore destination only.
+- **Multi-currency:** Support account currencies and a user-selected reporting currency. Show original amounts and converted reporting amounts distinctly. Conversion details must be inspectable; exact FX provider and conversion policy remain OD-016.
+- **Settings:** Include language, font size, compact/comfortable layout, 12/24-hour time, date format, decimal/group separators, currency symbol placement, default payment account, default expense category, first day of month, week start, default transaction view, default analysis period, and default transaction date.

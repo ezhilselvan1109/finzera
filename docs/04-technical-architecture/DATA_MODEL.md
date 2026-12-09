@@ -53,3 +53,17 @@ stateDiagram-v2
     SETTLED --> PARTIALLY_REPAID : Delete/Reduce Repayment (0 < remaining < principal)
     PARTIALLY_REPAID --> OPEN : Delete All Repayments (remaining == principal)
 ```
+
+
+## 4. Approved Multi-Currency V1 Domain Requirements (OD-011)
+
+Multi-currency support is included in v1. The domain model must distinguish:
+
+1. **Account currency:** The currency in which an account's ledger balance and credit-card outstanding are maintained.
+2. **Transaction original currency:** The currency and integer minor-unit amount entered for the transaction. Historical values are immutable snapshots and must never be reinterpreted when the reporting currency changes.
+3. **Reporting currency:** The user-selected currency used for consolidated Home, Analysis, and Net Worth totals.
+4. **FX conversion snapshot:** Whenever a value is converted for a financial posting or historical reporting snapshot, preserve the applied rate and effective timestamp/source metadata. The precise schema, rate provider, manual override policy, cross-currency transfer behavior, fee treatment, and rounding strategy remain OD-016 for Step 03.
+5. **No mixed-currency addition:** Values denominated in different currencies must never be summed directly. Convert them to a common reporting currency using a defined FX snapshot first.
+6. **Home Net Cash/Card Balance:** Sum converted bank and wallet balances, then subtract converted credit-card outstanding, all in the selected reporting currency. Show source-currency balances and conversion details separately.
+
+The existing `currencyCode` fields are necessary but not sufficient to complete multi-currency accounting. Step 03 must resolve OD-016 and update the schema before implementation.

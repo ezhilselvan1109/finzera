@@ -1,7 +1,7 @@
 # Navigation Specification — Finzera
 
 > **Document ID:** `DOC-DES-002`  
-> **Status:** Draft (Step 01)  
+ > **Status:** Draft (Step 01 — owner decisions approved; Step 02 not started)  
 > **Last Updated:** 2026-12-09  
 
 ---
@@ -66,9 +66,10 @@ flowchart LR
 | 3 | `Analysis` | `Analysis` | Bar chart | `SCR-030` Analysis & Insights |
 | 4 | `More` | `More` | Grid / menu icon | `SCR-033` More Hub |
 
-### Conflict Note (`OD-002`)
-- Reference mockups `SRC-IMG-02..19` show the 5th tab labeled `Settings` (and `SRC-IMG-14`/`18` label the 4th tab `Reports`).
-- Per **Source Priority #1**, Finzera implements **`Home | Transactions | Calendar | Analysis | More`**, placing `Settings` cleanly inside `More`.
+### Owner-Approved Navigation Decision (`OD-002`)
+- **Approved 2026-12-09:** `Home | Transactions | Calendar | Analysis | More`.
+- Settings is inside the More hub. The earlier Source B2 / image mockups that label the fifth tab Settings are retained as source evidence but do not override the owner's decision.
+- V1 navigation and interaction specs target Android only (`OD-005`).
 
 ---
 
@@ -96,3 +97,10 @@ flowchart LR
 1. **Local Notification Tap:** Tapping a Budget Alert navigates to `Budgets` (or `BudgetDetails`); Scheduled Bill reminder navigates to `ScheduledTransactions`; Credit Card due reminder navigates to `AccountDetails` (`accountId`); Debt due reminder navigates to `DebtDetails` (`debtId`).
 2. **Lock Gate Priority:** If `isLocked === true` when a notification is tapped, pending target route is queued in memory and navigated only after `AppLockScreen` unlocks.
 3. **Android Hardware Back Button:** Closes open `BottomSheetModal` first; otherwise pops top stack screen; on non-`Home` tab in `WorkspaceShell`, optionally returns to `Home` before exiting (standard mobile UX).
+
+
+## 6. Owner-Approved V1 Navigation Constraints
+
+- Do not include a Log Out route or live Data Sync route. Drive authorization and backup actions are nested under Backup & Restore.
+- More is the canonical fifth tab. Its Settings destination includes theme, language, font size, regional formats, currency preferences, and defaults.
+- The 123 Source B2 screen entries must remain traceable to the 45 route-level IDs; route consolidation must not remove required form variants, report tabs, settings controls, sheets, or empty/error states.
