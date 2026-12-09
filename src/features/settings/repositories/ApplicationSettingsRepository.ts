@@ -1,0 +1,197 @@
+import { z } from 'zod';
+import { normalizeCurrencyCode } from '@core/domain/MoneyMinorUnits';
+import { SecurityError, ValidationError } from '@core/errors/AppError';
+import {
+  DEFAULT_USER_PREFERENCES,
+  type AppearancePreferences,
+  type RegionalPreferences,
+  type SecurityPreferences,
+  type UserPreferences,
+} from '@core/session/SessionStore';
+import { BaseRepository } from '@database/repositories/BaseRepository';
+
+const APPEARANCE_PREFS_KEY = 'appearance_preferences_v1';
+const REGIONAL_PREFS_KEY = 'regional_preferences_v1';
+const SECURITY_PREFS_KEY = 'security_preferences_v1';
+const ONBOARDING_COMPLETED_KEY = 'onboarding_completed';
+
+const FORBIDDEN_SECRET_PATTERNS = [
+  'pin',
+  'hash',
+  'token',
+  'oauth',
+  'secret',
+  'password',
+  'passphrase',
+  'recovery',
+  'dbkey',
+  'cipher',
+] as const;
+
+const appearancePrefsSchema = z.object({
+  themeMode: z.enum(['light', 'dark', 'system']).default('system'),
+  accentPreset: z.enum(['violet', 'indigo', 'royalPurple', 'teal', 'emerald']).default('violet'),
+  layoutDensity: z.enum(['comfortable', 'compact']).default('comfortable'),
+  fontScale: z.enum(['small', 'default', 'large']).default('default'),
+});
+
+const regionalPrefsSchema = z.object({
+  displayName: z.string().trim().min(1).max(40).default('Finzera Vault'),
+  reportingCurrencyCode: z
+    .string()
+    .trim()
+    .transform((v) => normalizeCurrencyCode(v))
+    .default('INR'),
+  defaultAccountCurrencyCode: z
+    .string()
+    .trim()
+    .transform((v) => normalizeCurrencyCode(v))
+    .default('INR'),
+  language: z.enum(['en']).default('en'),
+  dateFormat: z.enum(['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD']).default('DD/MM/YYYY'),
+  timeFormat: z.enum(['12h', '24h']).default('12h'),
+  numberGrouping: z.enum(['INDIAN', 'WESTERN']).default('INDIAN'),
+  decimalSeparator: z.enum(['.', ',']).default('.'),
+  currencySymbolPlacement: z.enum(['BEFORE', 'AFTER']).default('BEFORE'),
+  weekStartsOn: z.enum(['MON', 'SUN']).default('MON'),
+  firstDayOfMonth: z.number().int().min(1).max(28).default(1),
+  defaultTxView: z.enum(['DAY', 'CALENDAR', 'CUSTOM']).default('DAY'),
+  defaultAnalysisPeriod: z.enum(['WEEK', 'MONTH', 'YEAR']).default('MONTH'),
+  defaultTxDate: z.enum(['TODAY', 'LAST_USED']).default('TODAY'),
+});
+
+const securityPrefsSchema = z.object({
+  biometricEnabled: z.boolean().default(false),
+  autoLockSeconds: z.number().int().min(0).max(3600).default(0),
+  flagSecureEnabled: z.boolean().default(true),
+  hideBalances: z.boolean().default(false),
+});
+
+export class ApplicationSettingsRepository extends BaseRepository {
+  private assertSafeSettingKey(key: string): void {
+    const lower = key.trim().toLowerCase();
+    for (const forbidden of FORBIDDEN_SECRET_PATTERNS) {
+      if (lower.includes(forbidden)) {
+        throw new SecurityError(
+          `Setting key "${key}" is prohibited from SQLite app_settings; store secrets strictly in OS SecureStore.`
+        );
+      }
+    }
+  }
+
+  async getSettingJson(key: string): Promise<string | null> {
+    this.assertSafeSettingKey(key);
+    const row = await this.db.getFirstAsync<{ value_json: string }>(
+      `SELECT value_json FROM app_settings WHERE key = ?;`,
+      [key]
+    );
+    return row ? row.value_json : null;
+  }
+
+  async setSettingJson(key: string, value: unknown): Promise<void> {
+    this.assertSafeSettingKey(key);
+    const serialized = JSON.stringify(value);
+    const now = this.utcNow();
+    await this.txManager.runInTransaction(async (conn) => {
+      await conn.runAsync(
+        `INSERT INTO app_settings (key, value_json, updated_at_utc)
+         VALUES (?, ?, ?)
+         ON CONFLICT(key) DO UPDATE SET
+           value_json = excluded.value_json,
+           updated_at_utc = excluded.updated_at_utc;`,
+        [key, serialized, now]
+      );
+    });
+  }
+
+  async isOnboardingCompleted(): Promise<boolean> {
+    const raw = await this.getSettingJson(ONBOARDING_COMPLETED_KEY);
+    if (!raw) return false;
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      return parsed === 1 || parsed === true;
+    } catch {
+      return false;
+    }
+  }
+
+  async setOnboardingCompleted(completed: boolean): Promise<void> {
+    await this.setSettingJson(ONBOARDING_COMPLETED_KEY, completed ? 1 : 0);
+  }
+
+  async loadPreferences(): Promise<UserPreferences> {
+    let appearance = DEFAULT_USER_PREFERENCES.appearance;
+    const rawAppearance = await this.getSettingJson(APPEARANCE_PREFS_KEY);
+    if (rawAppearance) {
+      try {
+        const parsed = appearancePrefsSchema.safeParse(JSON.parse(rawAppearance));
+        if (parsed.success) {
+          appearance = parsed.data;
+        }
+      } catch {
+        appearance = DEFAULT_USER_PREFERENCES.appearance;
+      }
+    }
+
+    let regional = DEFAULT_USER_PREFERENCES.regional;
+    const rawRegional = await this.getSettingJson(REGIONAL_PREFS_KEY);
+    if (rawRegional) {
+      try {
+        const parsed = regionalPrefsSchema.safeParse(JSON.parse(rawRegional));
+        if (parsed.success) {
+          regional = parsed.data;
+        }
+      } catch {
+        regional = DEFAULT_USER_PREFERENCES.regional;
+      }
+    }
+
+    let security = DEFAULT_USER_PREFERENCES.security;
+    const rawSecurity = await this.getSettingJson(SECURITY_PREFS_KEY);
+    if (rawSecurity) {
+      try {
+        const parsed = securityPrefsSchema.safeParse(JSON.parse(rawSecurity));
+        if (parsed.success) {
+          security = parsed.data;
+        }
+      } catch {
+        security = DEFAULT_USER_PREFERENCES.security;
+      }
+    }
+
+    return { appearance, regional, security };
+  }
+
+  async saveAppearancePreferences(next: Partial<AppearancePreferences>): Promise<AppearancePreferences> {
+    const current = (await this.loadPreferences()).appearance;
+    const merged = { ...current, ...next };
+    const validated = appearancePrefsSchema.safeParse(merged);
+    if (!validated.success) {
+      throw new ValidationError(validated.error.issues[0]?.message ?? 'Invalid appearance preferences.');
+    }
+    await this.setSettingJson(APPEARANCE_PREFS_KEY, validated.data);
+    return validated.data;
+  }
+
+  async saveRegionalPreferences(next: Partial<RegionalPreferences>): Promise<RegionalPreferences> {
+    const current = (await this.loadPreferences()).regional;
+    const merged = { ...current, ...next };
+    const validated = regionalPrefsSchema.safeParse(merged);
+    if (!validated.success) {
+      throw new ValidationError(validated.error.issues[0]?.message ?? 'Invalid regional preferences.');
+    }
+    await this.setSettingJson(REGIONAL_PREFS_KEY, validated.data);
+    return validated.data;
+  }
+
+  async saveSecurityPreferences(next: Partial<SecurityPreferences>): Promise<SecurityPreferences> {
+    const current = (await this.loadPreferences()).security;
+    const merged = { ...current, ...next };
+    const validated = securityPrefsSchema.safeParse(merged);
+    if (!validated.success) {
+      throw new ValidationError(validated.error.issues[0]?.message ?? 'Invalid security preferences.');
+    }
+    await this.setSettingJson(SECURITY_PREFS_KEY, validated.data);
+    return validated.data;
+  }
+}

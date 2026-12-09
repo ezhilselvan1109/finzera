@@ -2,7 +2,7 @@
 
 > **Document ID:** `DOC-IMP-003`  
 > **Step:** Step 03 — Feature-Level Dependency & Blocker Tracking  
-> **Status Governance:** All `OD-*` owner decisions (`OD-006`–`OD-009`, `OD-013`–`OD-016`) are **CLOSED — OWNER APPROVED (2026-12-09)**. Consequently, **`0`** features carry `OWNER_APPROVAL_REQUIRED`. All **`51`** features remain accurately **`BLOCKED`** strictly on sequential upstream execution prerequisites (`PHASE-00` bootstrap for `FEAT-01-01`; upstream `FEAT-*` prerequisites for `2`–`51`), because **0** features are prematurely marked `READY` until upstream implementation prerequisites are `COMPLETED`.  
+> **Status Governance:** All `OD-*` owner decisions (`OD-006`–`OD-009`, `OD-013`–`OD-016`) are **CLOSED — OWNER APPROVED (2026-12-09)**. All **`6`** `PHASE-01` features (`FEAT-01-01`, `FEAT-12-01`, `FEAT-12-02`, `FEAT-15-01`, `FEAT-15-02`, `FEAT-15-03`) are **`COMPLETED`**. The remaining **`45`** features (`PHASE-02`–`PHASE-08`) remain accurately **`BLOCKED`** pending explicit owner `PHASE-02` authorization and sequential upstream execution prerequisites (`0` features carry `OWNER_APPROVAL_REQUIRED`).  
 > **Last Updated:** 2026-12-09  
 
 ---
@@ -25,12 +25,12 @@
 
 | Order | Feature ID | Feature Name | Phase | Genuine Upstream Prerequisite(s) | Ratified Decision Reference(s) | DB Entities Used | Unlocks Downstream | Tracking Status |
 |---|---|---|---|---|---|---|---|---|
-| 1 | `FEAT-01-01` | Encrypted Local Runtime & Migrations | `PHASE-01` | `PHASE-00` (`TSK-0000-01..03`) | `OD-006` (Approved Opt A) | `schema_migrations`, `app_settings` | All `50` other features | **`BLOCKED`** *(Upstream: `PHASE-00`)* |
-| 2 | `FEAT-12-01` | Theme & Accent Personalization | `PHASE-01` | `FEAT-01-01` | `OD-003`, `OD-006` | `app_settings` | Shell & UI theming | **`BLOCKED`** |
-| 3 | `FEAT-12-02` | Regional Formatting & General Preferences | `PHASE-01` | `FEAT-01-01` | `OD-010`, `OD-011`, `OD-006` | `app_settings` | Currency/Date formatters | **`BLOCKED`** |
-| 4 | `FEAT-15-01` | App Lock (4–6 Digit PIN) & Lockout | `PHASE-01` | `FEAT-01-01` | `OD-009` (Approved Opt A) | `security_events` *(SecureStore keys)* | `FEAT-15-02..04`, `FEAT-01-02` | **`BLOCKED`** *(Upstream: `FEAT-01-01`)* |
-| 5 | `FEAT-15-02` | Biometric Authentication | `PHASE-01` | `FEAT-15-01` | `OD-009` (Approved Opt A) | `app_settings`, `security_events` | `FEAT-01-02` | **`BLOCKED`** |
-| 6 | `FEAT-15-03` | Hide Balances & `FLAG_SECURE` | `PHASE-01` | `FEAT-15-01` | `OD-005` | `app_settings` | `FEAT-02-01` | **`BLOCKED`** |
+| 1 | `FEAT-01-01` | Encrypted Local Runtime & Migrations | `PHASE-01` | `PHASE-00` (`TSK-0000-01..03`) | `OD-006` (Approved Opt A) | `schema_migrations`, `app_settings` | All `50` other features | **`COMPLETED`** |
+| 2 | `FEAT-12-01` | Theme & Accent Personalization | `PHASE-01` | `FEAT-01-01` | `OD-003`, `OD-006` | `app_settings` | Shell & UI theming | **`COMPLETED`** |
+| 3 | `FEAT-12-02` | Regional Formatting & General Preferences | `PHASE-01` | `FEAT-01-01` | `OD-010`, `OD-011`, `OD-006` | `app_settings` | Currency/Date formatters | **`COMPLETED`** |
+| 4 | `FEAT-15-01` | App Lock (4–6 Digit PIN) & Lockout | `PHASE-01` | `FEAT-01-01` | `OD-009` (Approved Opt A) | `security_events` *(SecureStore keys)* | `FEAT-15-02..04`, `FEAT-01-02` | **`COMPLETED`** |
+| 5 | `FEAT-15-02` | Biometric Authentication | `PHASE-01` | `FEAT-15-01` | `OD-009` (Approved Opt A) | `app_settings`, `security_events` | `FEAT-01-02` | **`COMPLETED`** |
+| 6 | `FEAT-15-03` | Hide Balances & `FLAG_SECURE` | `PHASE-01` | `FEAT-15-01` | `OD-005` | `app_settings` | `FEAT-02-01` | **`COMPLETED`** |
 | 7 | `FEAT-07-01` | Seed & Custom Categories CRUD | `PHASE-02` | `FEAT-01-01` | `OD-007` (Approved Opt A) | `categories` | `FEAT-07-02`, `01-02`, `03-01..02`, `06-01` | **`BLOCKED`** *(Upstream: `FEAT-01-01`)* |
 | 8 | `FEAT-07-02` | Safe Category Archiving | `PHASE-02` | `FEAT-07-01` | `OD-006` | `categories` | Clean pickers + history | **`BLOCKED`** |
 | 9 | `FEAT-05-01` | Bank & Wallet Accounts CRUD + Archiving | `PHASE-02` | `FEAT-01-01` | `OD-007` (Approved Opt A) | `accounts` | `FEAT-05-02`, `05-03`, `05-05`, `03-01..03`, `09-02` | **`BLOCKED`** *(Upstream: `FEAT-01-01`)* |

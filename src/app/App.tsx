@@ -1,28 +1,20 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { RootNavigator } from '@navigation/RootNavigator';
+import { ErrorBoundary } from '@shared/components';
+import { ThemeProvider } from '@theme/theme';
+import { DatabaseProvider } from './providers/DatabaseProvider';
 
-/**
- * PHASE-00 minimal root scaffold placeholder.
- * Feature screens, navigation, database boot, and theme wiring begin in PHASE-01+.
- */
 export default function App(): React.JSX.Element {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Finzera</Text>
-    </View>
+    <SafeAreaProvider>
+      <ThemeProvider initialMode="system">
+        <ErrorBoundary>
+          <DatabaseProvider>
+            <RootNavigator />
+          </DatabaseProvider>
+        </ErrorBoundary>
+      </ThemeProvider>
+    </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#1E1B4B',
-  },
-});

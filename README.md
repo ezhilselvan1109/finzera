@@ -1,6 +1,6 @@
 # Finzera — Personal Finance & Expense Management Application
 
-> **Current Phase:** **Step 04 Execution — `PHASE-00` (Pre-Feature Scaffold & Pure Primitives) COMPLETE**; awaiting explicit owner authorization for **`PHASE-01`**.  
+> **Current Phase:** **Step 04 Execution — `PHASE-00` & `PHASE-01` COMPLETE**; awaiting explicit owner authorization for **`PHASE-02`**.  
 > **Target Branch:** `dev`  
 > **V1 Platform:** Android-only  
 > **Product Direction:** Local-first, offline-capable, multi-currency personal finance application
@@ -37,7 +37,7 @@ All `16` product and technical decisions (`OD-001`–`OD-016`) are owner-approve
 
 ## Technology & Foundation
 
-The RUVILO project at `D:\learning\RUVILO` is a strictly read-only reference foundation. Its verified Expo SDK `55` / React Native `0.83.10` / TypeScript `5.9` stack is documented in [foundation-analysis.md](./docs/04-technical-architecture/foundation-analysis.md). In `PHASE-00`, the Android-only scaffold, CNG native plugins (`withSqlCipherOpenSsl`, `withFlagSecure`, `withGoogleDriveAuth`), and core domain primitives (`MoneyMinorUnits`, `LocalDate`, `AppError`, `Logger`) have been established and verified under unit tests, lint, typecheck, and Android prebuild. Feature screens and database implementation (`PHASE-01`+) have not started.
+The RUVILO project at `D:\learning\RUVILO` is a strictly read-only reference foundation. Its verified Expo SDK `55` / React Native `0.83.10` / TypeScript `5.9` stack is documented in [foundation-analysis.md](./docs/04-technical-architecture/foundation-analysis.md). `PHASE-00` (Android scaffold, CNG native plugins `withSqlCipherOpenSsl`, `withFlagSecure`, `withGoogleDriveAuth`, pure domain primitives `MoneyMinorUnits`, `LocalDate`, `AppError`, `Logger`) and `PHASE-01` (SQLCipher encrypted local DB `MIG-001`, `TransactionManager`, `MigrationRunner`, modular DI containers & `useSessionStore`, 5-tab `WorkspaceShell` & `RootNavigator`, `31` local-first UI primitives, Light/Dark Violet themes, `MoneyFormatter`/`LocalDateFormatter`, PIN/PBKDF2 App Lock, Biometrics, `FLAG_SECURE`, and `Hide Balances`) are implemented and verified across Jest (`10/10` suites, `42/42` tests) and physical Android 12 hardware (`OPPO CPH2269`). Feature modules (`PHASE-02`+) have not started.
 
 ## Documentation
 
@@ -52,4 +52,4 @@ Start at [docs/README.md](./docs/README.md). Key design & governance documents:
 - [Implementation Phases](./docs/03-implementation-planning/IMPLEMENTATION_PHASES.md)
 - [Implementation Task Breakdown](./docs/03-implementation-planning/IMPLEMENTATION_TASK_BREAKDOWN.md)
 
-**Current status:** Step 01, Step 02, and Step 03 (`61` Markdown docs + `4` visual plates under `docs/`) are **COMPLETE**, and Step 04 **`PHASE-00` (`TSK-0000-01`–`TSK-0000-03`) is COMPLETE**. Feature implementation (`PHASE-01`+) awaits explicit owner authorization.
+**Current status:** Step 01, Step 02, and Step 03 (`61` Markdown docs + `4` visual plates under `docs/`) are **COMPLETE**, Step 04 **`PHASE-00` (`TSK-0000-01`–`TSK-0000-03`) is COMPLETE**, and Step 04 **`PHASE-01` (`TSK-0101-01`–`TSK-1503-01`) is COMPLETE**. **`PHASE-02`+ implementation awaits explicit owner authorization.**

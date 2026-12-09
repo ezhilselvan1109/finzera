@@ -13,6 +13,7 @@ module.exports = {
     '^@shared/(.*)$': '<rootDir>/src/shared/$1',
     '^@theme/(.*)$': '<rootDir>/src/theme/$1',
     '^@navigation/(.*)$': '<rootDir>/src/navigation/$1',
+    '\\.(png|jpg|jpeg|gif|webp|svg)$': '<rootDir>/tests/helpers/assetMock.ts',
   },
   transform: {
     '^.+\\.tsx?$': [

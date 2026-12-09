@@ -1,8 +1,8 @@
 # Finzera — Project Documentation Index
 
 > **Project:** Finzera — Personal Finance & Expense Management Application  
-> **Current Phase:** **Step 04 Execution — `PHASE-00` COMPLETE (Scaffold, CNG Plugins & Pure Domain Primitives Verified); Awaiting Explicit `PHASE-01` Authorization**  
-> **Documentation Status:** **Step 01, Step 02 & Step 03 COMPLETE (`18/18` Gates); `PHASE-00` Tasks `TSK-0000-01`–`TSK-0000-03` COMPLETE**  
+> **Current Phase:** **Step 04 Execution — `PHASE-00` & `PHASE-01` COMPLETE (Encrypted SQLCipher `MIG-001`, Theme, 5-Tab Shell & App Lock Verified); Awaiting Explicit `PHASE-02` Authorization**  
+> **Documentation Status:** **Step 01, Step 02 & Step 03 COMPLETE (`18/18` Gates); `PHASE-00` & `PHASE-01` (`TSK-0000-01`–`TSK-1503-01`) COMPLETE**  
 > **Repository Branch:** `dev` (`D:\learning\finzera`)  
 > **Reference Foundation:** `D:\learning\RUVILO` (**ANALYZED** — read-only)  
 > **Last Updated:** 2026-12-09  
@@ -11,7 +11,7 @@
 
 ## 1. Documentation Scope & Source Status
 
-This `docs/` directory contains the complete Step 01, Step 02, and Step 03 documentation (`61` Markdown files + `4` visual design plates under `docs/`).
+This `docs/` directory contains the complete Step 01, Step 02, Step 03, and execution verification documentation (`63` Markdown files + `4` visual design plates under `docs/`).
 
 - **Source Materials Analyzed:**
   - Master Prompt & Audit Instructions (`SRC-MP`)
@@ -21,11 +21,11 @@ This `docs/` directory contains the complete Step 01, Step 02, and Step 03 docum
   - `Expense App Specification.txt`, `Personal Finance UI UX List.txt`, and `Personal Finance Features List.txt` were supplied and reconciled. The additional `Personal Finance UI UX Design Specification.txt` and Revised Application Structure documents were waived by the owner. See [SOURCE_RECONCILIATION_REPORT.md](./06-project-governance/SOURCE_RECONCILIATION_REPORT.md).
 - **Stage Readiness:**
   - All `16` decisions (`OD-001`–`OD-016`) are **CLOSED — OWNER APPROVED (2026-12-09)** in [OPEN_DECISIONS.md](./06-project-governance/OPEN_DECISIONS.md) and [TECHNICAL_DECISION_REGISTER.md](./06-project-governance/TECHNICAL_DECISION_REGISTER.md).
-  - Step 01, Step 02, and Step 03 (`18/18` quality gates) are **COMPLETE** ([STEP_02_EXIT_CRITERIA.md](./06-project-governance/STEP_02_EXIT_CRITERIA.md), [STEP_03_EXIT_CRITERIA.md](./06-project-governance/STEP_03_EXIT_CRITERIA.md)). Step 04 **`PHASE-00`** (`TSK-0000-01`–`TSK-0000-03`) is **COMPLETE**; **`PHASE-01`** requires explicit owner authorization.
+  - Step 01, Step 02, and Step 03 (`18/18` quality gates) are **COMPLETE** ([STEP_02_EXIT_CRITERIA.md](./06-project-governance/STEP_02_EXIT_CRITERIA.md), [STEP_03_EXIT_CRITERIA.md](./06-project-governance/STEP_03_EXIT_CRITERIA.md)). Step 04 **`PHASE-00`** (`TSK-0000-01`–`TSK-0000-03`) and **`PHASE-01`** (`TSK-0101-01`–`TSK-1503-01`) are **COMPLETE**; **`PHASE-02`** requires explicit owner authorization.
 
 ---
 
-## 2. Documentation Map (`61` Markdown Files + `4` Visual Plates)
+## 2. Documentation Map (`63` Markdown Files + `4` Visual Plates)
 
 ### 00 — Project Overview (`5`)
 | Document | Purpose | Link |
@@ -120,8 +120,14 @@ This `docs/` directory contains the complete Step 01, Step 02, and Step 03 docum
 | Quality Gates | Step 01 exit, PR merge, and release quality gates | [QUALITY_GATES.md](./07-testing-and-quality/QUALITY_GATES.md) |
 
 
+### 08 — Execution Reports (`2`)
+| Document | Purpose | Link |
+|---|---|---|
+| `PHASE-00` Android Smoke Test Report | Physical device Android 12 smoke test (`OPPO CPH2269`) for scaffold & native plugins | [PHASE_00_ANDROID_SMOKE_TEST_REPORT.md](./08-execution-reports/PHASE_00_ANDROID_SMOKE_TEST_REPORT.md) |
+| `PHASE-01` Execution & Device Verification Report | Encrypted SQLCipher `MIG-001`, Theme, Nav Shell, `31` UI primitives & App Lock verification | [PHASE_01_EXECUTION_REPORT.md](./08-execution-reports/PHASE_01_EXECUTION_REPORT.md) |
+
 ## 3. Owner Decisions and Step 03 Gate
 
 Owner-approved on 2026-12-09: `OD-001`–`OD-005` & `OD-010`–`OD-012` (Step 01/02 product baseline) plus `OD-006`–`OD-009`, `OD-013`–`OD-016` (Step 03 technical & FX ratification: Typed Repositories, Controlled State + Zod 4, `expo-notifications` local-only + `"Preferred Window"` WorkManager copy, Biometric + Wipe & Restore `.fzbak` with independent passphrase, Custom `react-native-svg` + `fflate` OOXML `.xlsx` adapter, Budget non-rollover, `<=12` catch-up cap, and `OD-016` Option B Hybrid FX store separating tx-date snapshot vs current valuation rate).
 
-**Step 03 status: `COMPLETE` (`18/18` Quality Gates PASS) · Step 04 `PHASE-00` status: `COMPLETED` (`TSK-0000-01`–`TSK-0000-03` verified) — Awaiting explicit owner authorization to begin `PHASE-01`.**
+**Step 03 status: `COMPLETE` (`18/18` Quality Gates PASS) · Step 04 `PHASE-00` & `PHASE-01` status: `COMPLETED` (`TSK-0000-01`–`TSK-1503-01` verified) — Awaiting explicit owner authorization to begin `PHASE-02`.**

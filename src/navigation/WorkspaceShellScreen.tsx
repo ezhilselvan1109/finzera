@@ -1,0 +1,228 @@
+import { useCallback, useEffect, useState } from 'react';
+import { BackHandler, StyleSheet, Text, View } from 'react-native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useSessionStore } from '@core/session/SessionStore';
+import type { MainTabKey, RootStackParamList } from '@navigation/types';
+import {
+  BottomTabBar,
+  EmptyState,
+  GradientHeader,
+  ListCard,
+  PageSurface,
+  SectionHeader,
+  SettingsRow,
+  StatusPill,
+} from '@shared/components';
+import { useAppTheme } from '@theme/theme';
+
+type Props = NativeStackScreenProps<RootStackParamList, 'WorkspaceShell'>;
+
+function PlaceholderTabView({
+  title,
+  subtitle,
+  emptyTitle,
+  emptyDescription,
+}: {
+  title: string;
+  subtitle: string;
+  emptyTitle: string;
+  emptyDescription: string;
+}) {
+  const { tokens } = useAppTheme();
+
+  return (
+    <View style={[styles.flex, { backgroundColor: tokens.colors.background }]}>
+      <GradientHeader title={title} subtitle={subtitle} showBrandMark includeTopSafeArea />
+      <PageSurface>
+        <EmptyState
+          icon={
+            title === 'Transactions'
+              ? 'transactions'
+              : title === 'Calendar'
+                ? 'calendar'
+                : title === 'Analysis'
+                  ? 'chart'
+                  : 'home'
+          }
+          title={emptyTitle}
+          description={emptyDescription}
+        />
+      </PageSurface>
+    </View>
+  );
+}
+
+export function WorkspaceShellScreen({ navigation, route }: Props) {
+  const { tokens } = useAppTheme();
+  const initialTabParam = route?.params?.initialTab;
+  const [activeTab, setActiveTab] = useState<MainTabKey>(initialTabParam ?? 'Home');
+  const [isShellFocused, setIsShellFocused] = useState(() =>
+    typeof navigation.isFocused === 'function' ? navigation.isFocused() : true
+  );
+  const isLocked = useSessionStore((s) => s.isLocked);
+  const displayName = useSessionStore((s) => s.preferences.regional.displayName);
+  const reportingCurrency = useSessionStore((s) => s.preferences.regional.reportingCurrencyCode);
+  const isPinConfigured = useSessionStore((s) => s.isPinConfigured);
+
+  useEffect(() => {
+    if (initialTabParam) {
+      setActiveTab(initialTabParam);
+    }
+  }, [initialTabParam]);
+
+  useEffect(() => {
+    const unsubFocus = navigation.addListener('focus', () => setIsShellFocused(true));
+    const unsubBlur = navigation.addListener('blur', () => setIsShellFocused(false));
+    return () => {
+      unsubFocus();
+      unsubBlur();
+    };
+  }, [navigation]);
+
+  useEffect(() => {
+    if (!isShellFocused || isLocked || activeTab === 'Home') {
+      return;
+    }
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setActiveTab('Home');
+      return true;
+    });
+    return () => sub.remove();
+  }, [isShellFocused, isLocked, activeTab]);
+
+  const handleSelectTab = useCallback((nextTab: MainTabKey) => {
+    setActiveTab(nextTab);
+  }, []);
+
+  const renderMoreHub = () => (
+    <View style={[styles.flex, { backgroundColor: tokens.colors.background }]}>
+      <GradientHeader
+        title="More"
+        subtitle={`${displayName} · Local Offline Vault (${reportingCurrency})`}
+        includeTopSafeArea
+      />
+      <PageSurface>
+        <ListCard>
+          <View style={styles.profileRow}>
+            <View style={{ flex: 1 }}>
+              <Text
+                style={{
+                  color: tokens.colors.textPrimary,
+                  fontSize: tokens.typography.headingMd.fontSize,
+                  fontWeight: '700',
+                }}
+              >
+                {displayName}
+              </Text>
+              <Text style={{ color: tokens.colors.textMuted, fontSize: tokens.typography.captionSm.fontSize }}>
+                Local Profile · Offline-First SQLCipher
+              </Text>
+            </View>
+            <StatusPill
+              label={isPinConfigured ? 'PIN Protected' : 'Unlocked'}
+              tone={isPinConfigured ? 'success' : 'info'}
+              iconName="shield"
+            />
+          </View>
+        </ListCard>
+
+        <SectionHeader title="App Preferences & Security" />
+        <SettingsRow
+          icon="settings"
+          title="Settings"
+          subtitle="Theme, currency, date/time formats, regional defaults"
+          testID="more-settings-row"
+          onPress={() => navigation.navigate('Settings')}
+        />
+        <SettingsRow
+          icon="shield"
+          title="Security & Privacy"
+          subtitle="App PIN, Biometrics, Hide Balances, FLAG_SECURE"
+          testID="more-security-row"
+          onPress={() => navigation.navigate('SecurityAndPrivacy')}
+        />
+        <SettingsRow
+          icon="database"
+          title="Vault Diagnostics"
+          subtitle="SQLCipher status & schema version health"
+          testID="more-diagnostics-row"
+          onPress={() => navigation.navigate('RecoveryDiagnostics')}
+        />
+
+        <SectionHeader title="Financial & Planning Modules" subtitle="Enabled sequentially in PHASE-02+" />
+        <SettingsRow icon="bank" title="Accounts & Cards" badgeText="Phase 02+" disabled />
+        <SettingsRow icon="budget" title="Budgets" badgeText="Phase 06" disabled />
+        <SettingsRow icon="category" title="Categories" badgeText="Phase 02" disabled />
+        <SettingsRow icon="tag" title="Tags" badgeText="Phase 02" disabled />
+        <SettingsRow icon="clock" title="Scheduled Transactions" badgeText="Phase 06" disabled />
+        <SettingsRow icon="users" title="Debts & Contacts" badgeText="Phase 06" disabled />
+        <SettingsRow icon="target" title="Savings Goals" badgeText="Phase 07" disabled />
+        <SettingsRow icon="repeat" title="Subscriptions" badgeText="Phase 06" disabled />
+        <SettingsRow icon="fileText" title="Receipts & Documents" badgeText="Phase 07" disabled />
+        <SettingsRow icon="bell" title="Notifications & Reminders" badgeText="Phase 06" disabled />
+        <SettingsRow icon="cloudUpload" title="Data Management & Backups" badgeText="Phase 08" disabled />
+        <SettingsRow icon="helpCircle" title="Help & About" badgeText="Phase 08" disabled />
+      </PageSurface>
+    </View>
+  );
+
+  const renderActiveTab = () => {
+    switch (activeTab) {
+      case 'Home':
+        return (
+          <PlaceholderTabView
+            title="Home"
+            subtitle={`${displayName} · ${reportingCurrency}`}
+            emptyTitle="Encrypted Vault Ready"
+            emptyDescription="Home balance cards and ledger summaries arrive in PHASE-03. Visit More -> Settings or Security & Privacy to configure themes and App Lock."
+          />
+        );
+      case 'Transactions':
+        return (
+          <PlaceholderTabView
+            title="Transactions"
+            subtitle="Local encrypted ledger"
+            emptyTitle="Transactions Shell Ready"
+            emptyDescription="Expense, Income, Transfer, Split, and Search workflows activate in PHASE-03."
+          />
+        );
+      case 'Calendar':
+        return (
+          <PlaceholderTabView
+            title="Calendar"
+            subtitle="Daily cashflow timeline"
+            emptyTitle="Calendar Shell Ready"
+            emptyDescription="Monthly indicators and Day View timelines activate in PHASE-06."
+          />
+        );
+      case 'Analysis':
+        return (
+          <PlaceholderTabView
+            title="Analysis"
+            subtitle="Spending & savings insights"
+            emptyTitle="Analysis Shell Ready"
+            emptyDescription="SVG charts, category breakdowns, and exports activate in PHASE-07."
+          />
+        );
+      case 'More':
+        return renderMoreHub();
+    }
+  };
+
+  return (
+    <View testID="workspace-shell" style={styles.flex}>
+      <View style={styles.flex}>{renderActiveTab()}</View>
+      <BottomTabBar
+        testID="workspace-bottom-tab-bar"
+        activeTab={activeTab}
+        onSelectTab={handleSelectTab}
+        includeBottomSafeArea
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  profileRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+});
