@@ -1,6 +1,6 @@
 # Finzera — Personal Finance & Expense Management Application
 
-> **Current Phase:** Step 01 documentation approved as a baseline; **Step 02 UI/UX documentation is READY but NOT STARTED**.  
+> **Current Phase:** Step 01 & Step 02 complete; **Step 03 implementation planning awaits owner sign-off on Step 03 decisions (`OD-006..009`, `OD-014`, `OD-016`)**.  
 > **Target Branch:** `dev`  
 > **V1 Platform:** Android-only  
 > **Product Direction:** Local-first, offline-capable, multi-currency personal finance application
@@ -41,10 +41,13 @@ The RUVILO project at `D:\learning\RUVILO` is a read-only reference foundation. 
 
 ## Documentation
 
-Start at [docs/README.md](./docs/README.md). Key governance documents:
+Start at [docs/README.md](./docs/README.md). Key design & governance documents:
 
+- [UI/UX Master Specification](./docs/02-product-design/UI_UX_MASTER_SPECIFICATION.md)
+- [Screen Specifications (`SCR-001..045`)](./docs/02-product-design/SCREEN_SPECIFICATIONS.md)
+- [Source UI Crosswalk (`123/123`)](./docs/02-product-design/SOURCE_UI_CROSSWALK.md)
 - [Source Reconciliation Report](./docs/06-project-governance/SOURCE_RECONCILIATION_REPORT.md)
 - [Open Decisions](./docs/06-project-governance/OPEN_DECISIONS.md)
-- [Step 01 Exit Criteria & Step 02 Readiness](./docs/06-project-governance/STEP_01_EXIT_CRITERIA.md)
+- [Step 02 Exit Criteria & Quality Gates](./docs/06-project-governance/STEP_02_EXIT_CRITERIA.md)
 
-**Current status:** Step 01 audit passed with remaining Step 03 implementation decisions. Step 02 is READY but has not started. No React Native application code has been created.
+**Current status:** Step 01 and Step 02 (UI/UX Design & Design System) are **COMPLETE** (`51` Markdown docs + `4` visual plates under `docs/`). No React Native application code has been created; waiting for owner approval before Step 03.

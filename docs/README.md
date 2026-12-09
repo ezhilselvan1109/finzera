@@ -1,8 +1,8 @@
 # Finzera — Step 01 Project Documentation Index
 
 > **Project:** Finzera — Personal Finance & Expense Management Application  
-> **Current Phase:** **Step 01 — Project Documentation & Architecture Specification (No Implementation Code Started)**  
-> **Documentation Approval Status:** **STEP 01 PASS WITH OPEN IMPLEMENTATION ITEMS** (`Step 02 Readiness: READY — NOT STARTED`)  
+> **Current Phase:** **Step 02 — UI/UX Design & Screen Specification COMPLETE (No Implementation Code Started)**  
+> **Documentation Status:** **STEP 01 & STEP 02 COMPLETE — Awaiting Owner Sign-Off Before Step 03**  
 > **Repository Branch:** `dev` (`D:\learning\finzera`)  
 > **Reference Foundation:** `D:\learning\RUVILO` (**ANALYZED** — read-only)  
 > **Last Updated:** 2026-12-09  
@@ -11,7 +11,7 @@
 
 ## 1. Step 01 Scope & Source Status
 
-This `docs/` directory contains the complete Step 01 requirements, information architecture, technical/database architecture, financial business rules, feature catalog, governance matrices, and testing specifications (`39` Markdown files under `docs/`).
+This `docs/` directory contains the complete Step 01 & Step 02 documentation (`51` Markdown files + `4` visual design plates under `docs/`).
 
 - **Source Materials Analyzed:**
   - Master Prompt & Final Audit Instructions (`SRC-MP`)
@@ -19,13 +19,13 @@ This `docs/` directory contains the complete Step 01 requirements, information a
   - Reference React Native Foundation (`D:\learning\RUVILO`) — inspected read-only and documented in [foundation-analysis.md](./04-technical-architecture/foundation-analysis.md)
 - **Source Reconciliation:**
   - `Expense App Specification.txt`, `Personal Finance UI UX List.txt`, and `Personal Finance Features List.txt` were supplied and reconciled. The additional `Personal Finance UI UX Design Specification.txt` and Revised Application Structure documents were waived by the owner. See [SOURCE_RECONCILIATION_REPORT.md](./06-project-governance/SOURCE_RECONCILIATION_REPORT.md).
-- **Open Decisions & Step 02 Entry Criteria:**
-  - `16` decisions (`OD-001`–`OD-016`) are tracked in [OPEN_DECISIONS.md](./06-project-governance/OPEN_DECISIONS.md). Eight former Step 02 blockers are owner-approved; `OD-016` is a Step 03 FX implementation decision.
-  - Step 02 (**Detailed UI/UX Documentation**) is **READY but NOT STARTED**. Begin only on a separate explicit instruction.
+- **Step 02 & Step 03 Readiness:**
+  - `16` decisions (`OD-001`–`OD-016`) are tracked in [OPEN_DECISIONS.md](./06-project-governance/OPEN_DECISIONS.md). All eight Step 02 blockers are owner-approved; Step 02 is **COMPLETE** ([STEP_02_EXIT_CRITERIA.md](./06-project-governance/STEP_02_EXIT_CRITERIA.md)).
+  - Step 03 (**Feature-Wise Implementation Planning**) is **BLOCKED** pending owner decisions on `OD-006`, `OD-007`, `OD-008`, `OD-009`, `OD-014`, and `OD-016` (FX policy).
 
 ---
 
-## 2. Documentation Map (`39` Files)
+## 2. Documentation Map (`51` Markdown Files + `4` Visual Plates)
 
 ### 00 — Project Overview (`5`)
 | Document | Purpose | Link |
@@ -46,7 +46,7 @@ This `docs/` directory contains the complete Step 01 requirements, information a
 | Non-Functional Requirements | `28` measurable security, performance, reliability, offline, accessibility specs (`NFR-*`) | [NON_FUNCTIONAL_REQUIREMENTS.md](./01-product-requirements/NON_FUNCTIONAL_REQUIREMENTS.md) |
 | Acceptance Criteria | Verifiable Given/When/Then criteria mapped to `PR-*`, `FR-*`, `NFR-*` | [ACCEPTANCE_CRITERIA.md](./01-product-requirements/ACCEPTANCE_CRITERIA.md) |
 
-### 02 — Product Design & Information Architecture (`6`)
+### 02 — Product Design & Information Architecture (`17` Docs + `4` Visuals)
 | Document | Purpose | Link |
 |---|---|---|
 | Information Architecture | 5-tab taxonomy (`Home/Transactions/Calendar/Analysis/More`), 14 `More` destinations | [INFORMATION_ARCHITECTURE.md](./02-product-design/INFORMATION_ARCHITECTURE.md) |
@@ -55,6 +55,17 @@ This `docs/` directory contains the complete Step 01 requirements, information a
 | User Flows | End-to-end operational flows including full transaction & backup lifecycles | [USER_FLOWS.md](./02-product-design/USER_FLOWS.md) |
 | Design System Requirements | Visual direction, brand tokens, typography, theme parity, accessibility | [DESIGN_SYSTEM_REQUIREMENTS.md](./02-product-design/DESIGN_SYSTEM_REQUIREMENTS.md) |
 | Reference Image Catalog | Detailed UI/UX analysis of all `20` unique mockups + `4` SHA-256 duplicates | [REFERENCE_IMAGE_CATALOG.md](./02-product-design/REFERENCE_IMAGE_CATALOG.md) |
+| UI/UX Master Specification | Step 02 master UI/UX principles, multi-currency UX contracts & visual index | [UI_UX_MASTER_SPECIFICATION.md](./02-product-design/UI_UX_MASTER_SPECIFICATION.md) |
+| Screen Specifications | Full 18-point UI/UX specification for all `45` routes (`SCR-001..045`) | [SCREEN_SPECIFICATIONS.md](./02-product-design/SCREEN_SPECIFICATIONS.md) |
+| Screen-Component Mapping | Maps `SCR-001..045` to reusable & domain UI components | [SCREEN_COMPONENT_MAPPING.md](./02-product-design/SCREEN_COMPONENT_MAPPING.md) |
+| UI Component Catalog | Complete inventory of `30` RUVILO-adapted + `14` new Finzera components | [UI_COMPONENT_CATALOG.md](./02-product-design/UI_COMPONENT_CATALOG.md) |
+| Design Tokens | Color keys, typography, spacing/density, sizing, radius, elevation, motion tokens | [DESIGN_TOKENS.md](./02-product-design/DESIGN_TOKENS.md) |
+| Theme Specification | Complete Light & Dark theme color tokens (Violet/Purple primary accent) | [THEME_SPECIFICATION.md](./02-product-design/THEME_SPECIFICATION.md) |
+| Navigation & Interaction Flows | Tab switching, `More` hub routes, modal/sheet precedence, Android Back rules | [NAVIGATION_INTERACTION_FLOWS.md](./02-product-design/NAVIGATION_INTERACTION_FLOWS.md) |
+| Form & Validation Specification | Form fields, validation rules, error messages, confirmations across all forms | [FORM_AND_VALIDATION_SPECIFICATION.md](./02-product-design/FORM_AND_VALIDATION_SPECIFICATION.md) |
+| UI State Specification | Loading, Empty, Error, Success, Disabled, Offline, and Unavailable-FX states | [UI_STATE_SPECIFICATION.md](./02-product-design/UI_STATE_SPECIFICATION.md) |
+| Accessibility & Responsive Spec | Android screen sizes, densities, font scaling, TalkBack & contrast rules | [ACCESSIBILITY_AND_RESPONSIVE_SPECIFICATION.md](./02-product-design/ACCESSIBILITY_AND_RESPONSIVE_SPECIFICATION.md) |
+| Source UI Crosswalk | Complete `123/123` Source B2 UI entries mapped to `SCR-001..045` | [SOURCE_UI_CROSSWALK.md](./02-product-design/SOURCE_UI_CROSSWALK.md) |
 
 ### 04 — Technical Architecture & Business Rules (`9`)
 | Document | Purpose | Link |
@@ -76,14 +87,15 @@ This `docs/` directory contains the complete Step 01 requirements, information a
 | Feature Dependencies | Module dependency DAG & prerequisites matrix | [FEATURE_DEPENDENCIES.md](./05-feature-catalog/FEATURE_DEPENDENCIES.md) |
 | Feature Priority | MoSCoW & Wave 1–3 implementation roadmap | [FEATURE_PRIORITY.md](./05-feature-catalog/FEATURE_PRIORITY.md) |
 
-### 06 — Project Governance (`5`)
+### 06 — Project Governance (`6`)
 | Document | Purpose | Link |
 |---|---|---|
-| Requirements Traceability | End-to-end matrix (`Source -> PR -> FR/NFR -> FEAT -> BR -> AC -> TC`) | [REQUIREMENTS_TRACEABILITY.md](./06-project-governance/REQUIREMENTS_TRACEABILITY.md) |
+| Requirements Traceability | End-to-end matrix (`Source -> PR -> FR/NFR -> FEAT -> BR -> AC -> TC -> UI/SCR`) | [REQUIREMENTS_TRACEABILITY.md](./06-project-governance/REQUIREMENTS_TRACEABILITY.md) |
 | Open Decisions | `16` decisions (`OD-001..016`) with blocking status | [OPEN_DECISIONS.md](./06-project-governance/OPEN_DECISIONS.md) |
 | Documentation Audit | Final Step 01 verification, corrections, and file count audit | [DOCUMENTATION_AUDIT.md](./06-project-governance/DOCUMENTATION_AUDIT.md) |
 | Source Reconciliation Report | Source-by-source availability & comparison matrix | [SOURCE_RECONCILIATION_REPORT.md](./06-project-governance/SOURCE_RECONCILIATION_REPORT.md) |
 | Step 01 Exit Criteria | Measurable exit checks & Step 02 readiness gate | [STEP_01_EXIT_CRITERIA.md](./06-project-governance/STEP_01_EXIT_CRITERIA.md) |
+| Step 02 Exit Criteria | Step 02 phase checklist, 18 quality gates & Step 03 blockers | [STEP_02_EXIT_CRITERIA.md](./06-project-governance/STEP_02_EXIT_CRITERIA.md) |
 
 ### 07 — Testing & Quality (`4`)
 | Document | Purpose | Link |
@@ -98,4 +110,4 @@ This `docs/` directory contains the complete Step 01 requirements, information a
 
 Owner-approved on 2026-12-09: OD-001 source reconciliation (three files reconciled; two unavailable optional docs waived), OD-002 five tabs with More, OD-003 purple accent, OD-004 official Finzera logo, OD-005 Android-only v1, OD-010 local-first with backup only, OD-011 multi-currency v1, and OD-012 Net Cash/Card Balance. OD-016 (FX implementation policy) remains open for Step 03.
 
-**Step 02 status: READY — NOT STARTED.**
+**Step 02 status: COMPLETE — Waiting for explicit owner approval of `OD-006..009`, `OD-014`, and `OD-016` before beginning Step 03.**

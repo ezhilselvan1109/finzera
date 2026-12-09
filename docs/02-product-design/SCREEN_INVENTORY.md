@@ -8,7 +8,7 @@
 
 ## 1. Route-Level Screen Register (`SCR-001` – `SCR-045`)
 
-**Source reconciliation note:** Source B2 contains 123 numbered UI entries. They are all mapped to this 45-route baseline in [SOURCE_RECONCILIATION_REPORT.md](../06-project-governance/SOURCE_RECONCILIATION_REPORT.md). A source entry may be a route, form variant, picker sheet, report tab, setting control, or section. The 45 IDs are not a claim that only 45 user-facing UI surfaces exist. Step 02 must validate which source entries need dedicated routes versus reusable states/sheets.
+**Source reconciliation note:** Source B2 contains 123 numbered UI entries. They are all mapped to this 45-route baseline in [SOURCE_RECONCILIATION_REPORT.md](../06-project-governance/SOURCE_RECONCILIATION_REPORT.md) and expanded with full UI classifications in [SOURCE_UI_CROSSWALK.md](./SOURCE_UI_CROSSWALK.md). Detailed 18-point UI/UX specifications for all `45` routes reside in [SCREEN_SPECIFICATIONS.md](./SCREEN_SPECIFICATIONS.md).
 
 Every route-level screen across all 21 modules is cataloged below with its exact ID, module, purpose, entry points, exit destinations, main actions, required information, related features, and dependencies.
 

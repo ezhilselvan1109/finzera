@@ -88,3 +88,19 @@
 | Source Ref | Product Req | Functional Req | Feature ID | Business Rule(s) | Acceptance Criteria | Test Case(s) | Future Wave |
 |---|---|---|---|---|---|---|---|
 | `SRC-B1 §12.3, §§18–20`, `SRC-B3 §11.4`, `OD-011` | `PR-026` | `FR-CUR-001` | `FEAT-05-05` | `BR-FIN-019` | `AC-CUR-001` | `TC-CUR-001`, `TC-FIN-014` | Wave 1 (account currency and original-value preservation); FX policy finalization in Step 03 under OD-016 |
+
+
+---
+
+## 3. Step 02 UI/UX & Component Traceability Summary
+
+| Step 02 Deliverable | Covered Identifiers | Cross-Referenced Step 01 Sources |
+|---|---|---|
+| [SOURCE_UI_CROSSWALK.md](../02-product-design/SOURCE_UI_CROSSWALK.md) | `UI-001..123` (`123/123` mapped) -> `SCR-001..045` | `SRC-B2`, `SCREEN_INVENTORY.md`, `SOURCE_RECONCILIATION_REPORT.md` |
+| [SCREEN_SPECIFICATIONS.md](../02-product-design/SCREEN_SPECIFICATIONS.md) | `SCR-001..045` (`45/45` routes, 18 attributes each) | `PR-001..026`, `FR-*`, `BR-FIN-001..019`, `AC-*`, `OD-016` |
+| [SCREEN_COMPONENT_MAPPING.md](../02-product-design/SCREEN_COMPONENT_MAPPING.md) | `SCR-001..045` -> `30` RUVILO-adapted + `14` new Finzera components | `UI_COMPONENT_CATALOG.md`, `foundation-analysis.md` |
+| [DESIGN_TOKENS.md](../02-product-design/DESIGN_TOKENS.md) & [THEME_SPECIFICATION.md](../02-product-design/THEME_SPECIFICATION.md) | `FinzeraLightTokens` & `FinzeraDarkTokens` (Violet/Purple accent `OD-003`) | `OD-003`, `OD-004`, `NFR-ACC-001..004` |
+| [NAVIGATION_INTERACTION_FLOWS.md](../02-product-design/NAVIGATION_INTERACTION_FLOWS.md) | 5 Tabs (`Home/Transactions/Calendar/Analysis/More`), Android Back & Sheets | `OD-002`, `OD-005`, `OD-010`, `NAVIGATION_SPECIFICATION.md` |
+| [FORM_AND_VALIDATION_SPECIFICATION.md](../02-product-design/FORM_AND_VALIDATION_SPECIFICATION.md) | All Create/Edit forms, splits, FX previews, confirmations | `FR-*`, `BR-FIN-001..019`, `OD-007`, `OD-016` |
+| [UI_STATE_SPECIFICATION.md](../02-product-design/UI_STATE_SPECIFICATION.md) | Loading, Empty, Error, Success, Disabled, Offline, Unavailable-FX | `NFR-OFF-001..003`, `BR-FIN-019`, `OD-016` |
+| [ACCESSIBILITY_AND_RESPONSIVE_SPECIFICATION.md](../02-product-design/ACCESSIBILITY_AND_RESPONSIVE_SPECIFICATION.md) | Small/Standard/Large Android widths, TalkBack, contrast, `tabular-nums` | `OD-005`, `NFR-ACC-001..004` |
