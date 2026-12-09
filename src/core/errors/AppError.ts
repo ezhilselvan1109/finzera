@@ -1,0 +1,105 @@
+export type AppErrorCode =
+  | 'VALIDATION_ERROR'
+  | 'DOMAIN_RULE_ERROR'
+  | 'DATABASE_ERROR'
+  | 'ENCRYPTION_KEY_ERROR'
+  | 'MIGRATION_ERROR'
+  | 'STORAGE_ERROR'
+  | 'SECURITY_ERROR'
+  | 'CRYPTO_PROVIDER_NOT_CONFIGURED'
+  | 'BACKUP_ERROR'
+  | 'RESTORE_ERROR'
+  | 'FX_RATE_UNAVAILABLE';
+
+export class AppError extends Error {
+  readonly code: AppErrorCode;
+  readonly causeDetail?: string;
+
+  constructor(code: AppErrorCode, message: string, causeDetail?: string) {
+    super(message);
+    Object.setPrototypeOf(this, new.target.prototype);
+    this.name = new.target.name;
+    this.code = code;
+    this.causeDetail = causeDetail;
+  }
+}
+
+export class ValidationError extends AppError {
+  constructor(message: string, causeDetail?: string) {
+    super('VALIDATION_ERROR', message, causeDetail);
+  }
+}
+
+export class DomainRuleError extends AppError {
+  constructor(message: string, causeDetail?: string) {
+    super('DOMAIN_RULE_ERROR', message, causeDetail);
+  }
+}
+
+export class DatabaseError extends AppError {
+  constructor(message: string, causeDetail?: string) {
+    super('DATABASE_ERROR', message, causeDetail);
+  }
+}
+
+export class EncryptionKeyError extends AppError {
+  constructor(message: string, causeDetail?: string) {
+    super('ENCRYPTION_KEY_ERROR', message, causeDetail);
+  }
+}
+
+export class MigrationError extends AppError {
+  constructor(message: string, causeDetail?: string) {
+    super('MIGRATION_ERROR', message, causeDetail);
+  }
+}
+
+export class StorageError extends AppError {
+  constructor(message: string, causeDetail?: string) {
+    super('STORAGE_ERROR', message, causeDetail);
+  }
+}
+
+export class SecurityError extends AppError {
+  constructor(message: string, causeDetail?: string) {
+    super('SECURITY_ERROR', message, causeDetail);
+  }
+}
+
+export class CryptoProviderNotConfiguredError extends AppError {
+  constructor(message: string, causeDetail?: string) {
+    super('CRYPTO_PROVIDER_NOT_CONFIGURED', message, causeDetail);
+  }
+}
+
+export class BackupError extends AppError {
+  constructor(message: string, causeDetail?: string) {
+    super('BACKUP_ERROR', message, causeDetail);
+  }
+}
+
+export class RestoreError extends AppError {
+  constructor(message: string, causeDetail?: string) {
+    super('RESTORE_ERROR', message, causeDetail);
+  }
+}
+
+export class FxRateUnavailableError extends AppError {
+  readonly fromCurrency: string;
+  readonly toCurrency: string;
+
+  constructor(
+    fromCurrency: string,
+    toCurrency: string,
+    message?: string,
+    causeDetail?: string
+  ) {
+    super(
+      'FX_RATE_UNAVAILABLE',
+      message ?? `Exchange rate unavailable for ${fromCurrency} -> ${toCurrency}.`,
+      causeDetail
+    );
+    this.fromCurrency = fromCurrency;
+    this.toCurrency = toCurrency;
+  }
+}

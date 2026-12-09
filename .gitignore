@@ -1,0 +1,15 @@
+node_modules/
+.expo/
+/android/
+/ios/
+build/
+.cxx/
+*.apk
+*.aab
+*.jks
+*.keystore
+coverage/
+.env
+.env.*
+!.env.example
+tmp-poc-artifacts/

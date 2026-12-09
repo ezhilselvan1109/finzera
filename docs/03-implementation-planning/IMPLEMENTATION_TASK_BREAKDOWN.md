@@ -3,7 +3,7 @@
 > **Document ID:** `DOC-IMP-005`  
 > **Step:** Step 03 — Sequential Feature-Level Task Blueprint  
 > **Workflow Adaptation:** Tasks are adapted strictly per feature's active architecture layers (Domain / Database / Repo & Use-Case / UI & Nav / Unit, Integration & UI Tests / AC & Docs Verification).  
-> **Status Governance:** All `OD-*` owner decisions are **CLOSED — OWNER APPROVED (2026-12-09)**. Pre-feature bootstrap `TSK-0000-01` is **`READY` *(Upon Explicit Step 04 Authorization)***; all downstream feature tasks remain **`BLOCKED`** strictly on sequential upstream task prerequisites (`0` tasks carry `OWNER_APPROVAL_REQUIRED`).  
+> **Status Governance:** All `OD-*` owner decisions are **CLOSED — OWNER APPROVED (2026-12-09)**. `PHASE-00` (`TSK-0000-01`–`TSK-0000-03`) is **`COMPLETED`**; all downstream feature tasks remain **`BLOCKED`** pending explicit owner authorization for `PHASE-01` and sequential upstream task prerequisites (`0` tasks carry `OWNER_APPROVAL_REQUIRED`).  
 > **Last Updated:** 2026-12-09  
 
 ---
@@ -12,9 +12,9 @@
 
 | Task ID | Feature / Area | Task Name | Description | Dependencies | Expected Output | Test Requirement | Acceptance Condition | Est | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| `TSK-0000-01` | `PHASE-00` | Expo SDK 55 Android Scaffold & Tooling | Initialize `app.json` (Android-only `OD-005`, `allowBackup:false`, `OD-004` emblem/splash), `tsconfig.json` (`strict:true`), `jest.config.js`, and ESLint pure-domain / screen-isolation gates (`OD-006` Option A approved). | None *(Step 04 auth)* | Clean RN `0.83` / TS `5.9` workspace config | `TC-MNT-001` | `npx tsc --noEmit` & `npm run lint` pass with `0` errors | M | `READY` *(Step 04 Entry)* |
-| `TSK-0000-02` | `PHASE-00` | CNG Native Android Config Plugins | Author `withSqlCipherOpenSsl.js`, `withFlagSecure.js`, `withGoogleDriveAuth.js` adapting RUVILO patterns to Finzera package identifiers. | `TSK-0000-01` | Deterministically generated `plugins/*.js` | `TC-MNT-001` | `npx expo prebuild --platform android --clean` succeeds | L | `BLOCKED` (`TSK-0000-01`) |
-| `TSK-0000-03` | `PHASE-00` | Pure Domain Primitives & Logger | Port & generalize `MoneyMinorUnits.ts` (`roundHalfUpBigInt`, multi-decimal), `LocalDate.ts`, `AppError.ts`, and `Logger.ts` secret redactor (`[Finzera]`). | `TSK-0000-01` | Pure TS primitives under `src/core/` | `TC-FIN-001`, `TC-SEC-005` | `100%` Jest pass on minor-unit rounding & regex redaction | M | `BLOCKED` (`TSK-0000-01`) |
+| `TSK-0000-01` | `PHASE-00` | Expo SDK 55 Android Scaffold & Tooling | Initialize `app.json` (Android-only `OD-005`, `allowBackup:false`, `OD-004` emblem/splash), `tsconfig.json` (`strict:true`), `jest.config.js`, and ESLint pure-domain / screen-isolation gates (`OD-006` Option A approved). | None *(Step 04 auth)* | Clean RN `0.83` / TS `5.9` workspace config | `TC-MNT-001` | `npx tsc --noEmit` & `npm run lint` pass with `0` errors | M | `COMPLETED` |
+| `TSK-0000-02` | `PHASE-00` | CNG Native Android Config Plugins | Author `withSqlCipherOpenSsl.js`, `withFlagSecure.js`, `withGoogleDriveAuth.js` adapting RUVILO patterns to Finzera package identifiers. | `TSK-0000-01` | Deterministically generated `plugins/*.js` | `TC-MNT-001` | `npx expo prebuild --platform android --clean` succeeds | L | `COMPLETED` |
+| `TSK-0000-03` | `PHASE-00` | Pure Domain Primitives & Logger | Port & generalize `MoneyMinorUnits.ts` (`roundHalfUpBigInt`, multi-decimal), `LocalDate.ts`, `AppError.ts`, and `Logger.ts` secret redactor (`[Finzera]`). | `TSK-0000-01` | Pure TS primitives under `src/core/` | `TC-FIN-001`, `TC-SEC-005` | `100%` Jest pass on minor-unit rounding & regex redaction | M | `COMPLETED` |
 
 ---
 
@@ -22,7 +22,7 @@
 
 | Task ID | Feature ID | Task Name | Description | Dependencies | Expected Output | Test Requirement | Acceptance Condition | Est | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| `TSK-0101-01` | `FEAT-01-01` | SQLCipher Client & KeyManager | Implement `KeyManager` (`finzera_sqlite_master_key_v1` in `SecureStore`) & `ExpoSQLiteClient` (`PRAGMA key`, fail-closed `cipher_version`, `WAL`, `foreign_keys`) using Typed Repositories (`OD-006` Option A). | `TSK-0000-03` | `src/database/ExpoSQLiteClient.ts`, `KeyManager.ts` | `TC-FND-001`, `TC-FND-002` | Fails closed on missing SQLCipher or bad hex key | L | `BLOCKED` (`TSK-0000-03`) |
+| `TSK-0101-01` | `FEAT-01-01` | SQLCipher Client & KeyManager | Implement `KeyManager` (`finzera_sqlite_master_key_v1` in `SecureStore`) & `ExpoSQLiteClient` (`PRAGMA key`, fail-closed `cipher_version`, `WAL`, `foreign_keys`) using Typed Repositories (`OD-006` Option A). | `TSK-0000-03` | `src/database/ExpoSQLiteClient.ts`, `KeyManager.ts` | `TC-FND-001`, `TC-FND-002` | Fails closed on missing SQLCipher or bad hex key | L | `BLOCKED` (`Awaiting explicit PHASE-01 authorization; TSK-0000-03 complete`) |
 | `TSK-0101-02` | `FEAT-01-01` | TransactionManager & MigrationRunner (`MIG-001`) | Implement serialized `BEGIN IMMEDIATE` queue + `MigrationRunner` (`VACUUM INTO` snapshot, `foreign_key_check`) + `MIG-001` 21-table DDL. | `TSK-0101-01` | `TransactionManager.ts`, `MigrationRunner.ts`, `MIG-001` | `TC-FND-003`, `TC-FIN-011` | `v0->v1` creates 21 tables with `0` FK violations; rollback test passes | L | `BLOCKED` (`TSK-0101-01`) |
 | `TSK-0101-03` | `FEAT-01-01` | Modular DI Containers & SessionStore | Wire `createDatabaseInfrastructure`, `createLedgerContainer`, `createPlatformContainer`, `useSessionStore`, and `DatabaseProvider`. | `TSK-0101-02` | `src/app/` containers + `SessionStore.ts` | `TC-FND-001` | `AppContainer` boots cleanly in Jest & device | M | `BLOCKED` (`TSK-0101-02`) |
 | `TSK-0101-04` | `FEAT-01-01` | Splash Boot (`SCR-001`) & Navigation Shell | Build `SCR-001` (`LoadingScreen` + pin-`F`), `RootNavigator`, `WorkspaceShell` (`Home/Transactions/Calendar/Analysis/More`, `OD-002`), and `BottomSheetPortalProvider`. | `TSK-0101-03`, `FEAT-12-01` | `SCR-001`, `SCR-033`, `Navigation` | `TC-NAV-001` | 5 tabs route properly; Back stack follows spec | L | `BLOCKED` (`TSK-0101-03`) |

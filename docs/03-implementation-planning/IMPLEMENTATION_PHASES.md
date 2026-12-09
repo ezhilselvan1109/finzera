@@ -29,7 +29,7 @@ flowchart TD
 ## 2. Phase Specifications (`PHASE-00` – `PHASE-08`)
 
 ### `PHASE-00` — Project Bootstrap, Build Tooling & Pure Domain Primitives *(Pre-Feature Foundation)*
-- **Status:** **`READY` *(Pre-Feature Scaffold — Execute Only Upon Explicit Step 04 Authorization; zero `OD-*` blockers remain)***
+- **Status:** **`COMPLETED`** *(Verified: `npm run typecheck`, `npm run lint`, `5` Jest suites / `23` tests pass, and `npx expo prebuild --platform android --clean` succeeds; zero `PHASE-01+` code started)*
 - **Entry Criteria:** `OD-006` (`CLOSED — OWNER APPROVED`), `OD-005` (`Android-only v1`), and explicit product-owner authorization to begin Step 04.
 - **Scope Included:**
   - Expo SDK `55` + RN `0.83` + TS `~5.9.2` (`strict: true`, path aliases) scaffold (`app.json`, `tsconfig.json`, `eslint.config.mjs` pure-domain & screen-isolation gates, `jest.config.js` + Node SQLite harness).
@@ -43,7 +43,7 @@ flowchart TD
 ---
 
 ### `PHASE-01` — Encrypted Persistence (`MIG-001`), Theme, Navigation Shell & App Lock (`6` Features)
-- **Status:** **`BLOCKED`** *(Upstream execution prerequisite: `PHASE-00` completion; `OD-006` & `OD-009` **APPROVED 2026-12-09**)*
+- **Status:** **`BLOCKED`** *(Awaiting explicit owner authorization for `PHASE-01`; `PHASE-00` technical prerequisite `COMPLETED`; `OD-006` & `OD-009` **APPROVED 2026-12-09**)*
 - **Entry Criteria:** `PHASE-00` `COMPLETED` (`OD-006` Option A & `OD-009` Option A ratified).
 - **Features Included:** `FEAT-01-01`, `FEAT-12-01`, `FEAT-12-02`, `FEAT-15-01`, `FEAT-15-02`, `FEAT-15-03`.
 - **Dependencies:** `PHASE-00`; `OD-006` (repository layer), `OD-009` (Forgot-PIN recovery/reset), `OD-002` (5-tab `WorkspaceShell`), `OD-003` (Violet light/dark tokens), `OD-004` (Finzera splash/emblem).

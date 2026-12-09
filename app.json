@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "Finzera",
+    "slug": "finzera",
+    "scheme": "finzera",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "platforms": [
+      "android"
+    ],
+    "newArchEnabled": true,
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFFFFF"
+    },
+    "android": {
+      "package": "com.finzera.app",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFFFFF"
+      }
+    },
+    "plugins": [
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true
+        }
+      ],
+      "expo-secure-store",
+      "expo-local-authentication",
+      "react-native-quick-crypto",
+      "./plugins/withSqlCipherOpenSsl",
+      "./plugins/withFlagSecure",
+      "./plugins/withGoogleDriveAuth",
+      "expo-sharing",
+      "expo-web-browser",
+      "expo-background-task"
+    ]
+  }
+}

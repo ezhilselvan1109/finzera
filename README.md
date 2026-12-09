@@ -1,6 +1,6 @@
 # Finzera — Personal Finance & Expense Management Application
 
-> **Current Phase:** Step 01 & Step 02 complete; **Step 03 implementation planning awaits owner sign-off on Step 03 decisions (`OD-006..009`, `OD-014`, `OD-016`)**.  
+> **Current Phase:** **Step 04 Execution — `PHASE-00` (Pre-Feature Scaffold & Pure Primitives) COMPLETE**; awaiting explicit owner authorization for **`PHASE-01`**.  
 > **Target Branch:** `dev`  
 > **V1 Platform:** Android-only  
 > **Product Direction:** Local-first, offline-capable, multi-currency personal finance application
@@ -33,11 +33,11 @@ Core financial data is stored locally. Google Drive is used for backup and resto
 - Currency: multi-currency included in v1.
 - Home balance card: Net Cash/Card Balance = converted Bank + Wallet balances − converted Credit Card outstanding, displayed in reporting currency.
 
-FX rate source, rate timestamps, cross-currency transfer rules, fees and rounding are tracked as OD-016 for Step 03.
+All `16` product and technical decisions (`OD-001`–`OD-016`) are owner-approved (see [Open Decisions](./docs/06-project-governance/OPEN_DECISIONS.md)).
 
 ## Technology & Foundation
 
-The RUVILO project at `D:\learning\RUVILO` is a read-only reference foundation. Its verified Expo/React Native stack is documented in [foundation-analysis.md](./docs/04-technical-architecture/foundation-analysis.md). Reuse choices remain subject to the decisions register; no application implementation code has started.
+The RUVILO project at `D:\learning\RUVILO` is a strictly read-only reference foundation. Its verified Expo SDK `55` / React Native `0.83.10` / TypeScript `5.9` stack is documented in [foundation-analysis.md](./docs/04-technical-architecture/foundation-analysis.md). In `PHASE-00`, the Android-only scaffold, CNG native plugins (`withSqlCipherOpenSsl`, `withFlagSecure`, `withGoogleDriveAuth`), and core domain primitives (`MoneyMinorUnits`, `LocalDate`, `AppError`, `Logger`) have been established and verified under unit tests, lint, typecheck, and Android prebuild. Feature screens and database implementation (`PHASE-01`+) have not started.
 
 ## Documentation
 
@@ -48,6 +48,8 @@ Start at [docs/README.md](./docs/README.md). Key design & governance documents:
 - [Source UI Crosswalk (`123/123`)](./docs/02-product-design/SOURCE_UI_CROSSWALK.md)
 - [Source Reconciliation Report](./docs/06-project-governance/SOURCE_RECONCILIATION_REPORT.md)
 - [Open Decisions](./docs/06-project-governance/OPEN_DECISIONS.md)
-- [Step 02 Exit Criteria & Quality Gates](./docs/06-project-governance/STEP_02_EXIT_CRITERIA.md)
+- [Step 03 Implementation Master Plan](./docs/03-implementation-planning/STEP_03_IMPLEMENTATION_MASTER_PLAN.md)
+- [Implementation Phases](./docs/03-implementation-planning/IMPLEMENTATION_PHASES.md)
+- [Implementation Task Breakdown](./docs/03-implementation-planning/IMPLEMENTATION_TASK_BREAKDOWN.md)
 
-**Current status:** Step 01 and Step 02 (UI/UX Design & Design System) are **COMPLETE** (`51` Markdown docs + `4` visual plates under `docs/`). No React Native application code has been created; waiting for owner approval before Step 03.
+**Current status:** Step 01, Step 02, and Step 03 (`61` Markdown docs + `4` visual plates under `docs/`) are **COMPLETE**, and Step 04 **`PHASE-00` (`TSK-0000-01`–`TSK-0000-03`) is COMPLETE**. Feature implementation (`PHASE-01`+) awaits explicit owner authorization.
