@@ -2,7 +2,7 @@
 
 > **Document ID:** `DOC-GOV-003`  
 > **Audit Date:** 2026-12-09  
-> **Step 01 Overall Status:** **PASS WITH OPEN ITEMS** (Draft — Not Approved; `OD-001..015` Pending Owner)  
+> **Step 01 Overall Status:** **PASS WITH OPEN ITEMS** (source reconciliation complete; Step 03 decisions remain pending)  
 > **Step 02 Readiness Status:** **READY — NOT STARTED** (OD-001 reconciled; all Step 02 owner decisions approved; see [STEP_01_EXIT_CRITERIA.md](./STEP_01_EXIT_CRITERIA.md))  
 
 ---
@@ -14,14 +14,14 @@
 | **Markdown File Count (`docs/`)** | **PASS** | **`39`** Markdown files under `docs/` (plus root [README.md](../../README.md) = `40` total `.md` files in repo). |
 | **Required Documents Presence** | **PASS** | All Step 01 deliverables present (`00-project-overview` 5, `01-product-requirements` 6, `02-product-design` 6, `04-technical-architecture` 9, `05-feature-catalog` 3, `06-project-governance` 5, `07-testing-and-quality` 4, `docs/README.md` 1). |
 | **Relative Markdown Link Validation** | **PASS** | Automated PowerShell link checker verified **`0` broken relative links** across all files under `docs/`. |
-| **Requirement ID & Field Completeness** | **PASS** | `25` `PR-*`, `35` `FR-*` (all 14 mandatory fields populated per FR), `28` `NFR-*`, `50` `FEAT-*` (all required attributes populated after fixing 21 partial lines). |
+| **Requirement ID & Field Completeness** | **PASS** | `26` `PR-*`, `36` `FR-*` (all 14 mandatory fields populated per FR), `28` `NFR-*`, `51` `FEAT-*` (all required attributes populated after fixing 21 partial lines). |
 | **Traceability Validation** | **PASS** | `REQUIREMENTS_TRACEABILITY.md` explicitly maps `100%` of `PR-*`, `FR-*`, `NFR-*`, `FEAT-*`, `BR-FIN-*`, and `TC-*` (zero unmapped IDs). |
-| **Financial Rules Validation** | **PASS** | All `10` mandatory baseline rules + `8` extended rules (`BR-FIN-001..018`) validated against `DATABASE_DESIGN.md`, `DATA_MODEL.md`, `USER_FLOWS.md`, and `TC-FIN-001..013`. |
-| **Screen & Navigation Validation** | **PASS** | `45` screens (`SCR-001..045`) reconciled with 5-tab `Home \| Transactions \| Calendar \| Analysis \| More` + 14 `More` items (`OD-002` logged). |
+| **Financial Rules Validation** | **PASS** | All `10` mandatory baseline rules + `8` extended rules (`BR-FIN-001..019`) validated against `DATABASE_DESIGN.md`, `DATA_MODEL.md`, `USER_FLOWS.md`, and `TC-FIN-001..014`. |
+| **Screen & Navigation Validation** | **PASS** | `45` route-level screens (`SCR-001..045`) plus all 123 Source B2 UI entries cross-mapped with 5-tab `Home \| Transactions \| Calendar \| Analysis \| More` + 14 `More` items (`OD-002` logged). |
 | **Reference Image Mapping** | **PASS** | All `24` PNGs (`20` unique `SRC-IMG-01..20` + `4` SHA-256 duplicates) + `3` logos inspected and mapped in `REFERENCE_IMAGE_CATALOG.md`. |
 | **RUVILO Foundation Verification** | **PASS** | `foundation-analysis.md` verified against `D:\learning\RUVILO` with exact file paths, versions, and `[VERIFIED FACT]` / `[RECOMMENDATION]` / `[GAP]` / `[NOT VERIFIED]` tags. |
 | **Source B Reconciliation** | **PASS** | Three supplied source files reconciled; B2 123/123 screen entries cross-mapped; B3 21/21 modules mapped; B4/B5 waived by owner (`OD-001` closed). |pecification.txt`, and Revised Application Structure were **unavailable** on disk; tracked in [SOURCE_RECONCILIATION_REPORT.md](./SOURCE_RECONCILIATION_REPORT.md). |
-| **Open Decisions & Blockers** | **PASS (Logged)** | `15` items (`OD-001..015`) classified into `BLOCKS STEP 02` (`8`), `BLOCKS STEP 03` (`5`), and `IMPLEMENTATION-TIME DECISION` (`2`). Zero unapproved choices marked `CONFIRMED`. |
+| **Open Decisions & Blockers** | **PASS (Logged)** | `16` items (`OD-001..016`): eight Step 02 decisions owner-approved; six Step 03 decisions pending (`OD-006..009`, `OD-014`, `OD-016`); two implementation-time decisions pending (`OD-013`, `OD-015`). Zero unapproved choices marked `CONFIRMED`. |
 
 ---
 
@@ -57,3 +57,12 @@
 - B4 and B5 were explicitly waived by the owner; no missing contents were invented.
 - Multi-currency v1 is now approved. FX provider and cross-currency implementation details are tracked as OD-016 (Step 03 blocker, not Step 02 blocker).
 - **Step 02 readiness: READY — NOT STARTED.** No Step 02 deliverables or application implementation are created by this audit amendment.
+
+
+## 6. Final Owner Approval and Source Gate Amendment (2026-12-09)
+
+- Source B1, B2, and B3 are reconciled. B2 has 123/123 entries mapped; B3's 14 core and 7 advanced modules map to the 21 Finzera modules.
+- B4 and B5 are owner-waived. OD-001 is closed.
+- OD-002, OD-003, OD-004, OD-005, OD-010, OD-011, and OD-012 are owner-approved.
+- New PR-026, FR-CUR-001, FEAT-05-05, BR-FIN-019, AC-CUR-001, TC-CUR-001, and TC-FIN-014 establish traceability for multi-currency v1. FX provider and detailed conversion policy remain OD-016.
+- **Step 02 readiness: READY — NOT STARTED.**

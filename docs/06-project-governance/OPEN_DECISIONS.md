@@ -15,7 +15,7 @@
 
 ---
 
-## 2. Summary Classification Table (`OD-001` – `OD-015`)
+## 2. Summary Classification Table (`OD-001` – `OD-016`)
 
 | ID | Topic | Classification | Current Status | Owner Approval |
 |---|---|---|---|---|
@@ -34,6 +34,7 @@
 | `OD-014` | Charting (`react-native-svg`) & XLSX Libraries | **BLOCKS STEP 03** | **PROPOSED** | **PENDING OWNER** |
 | `OD-013` | Budget Rollover Behavior | **IMPLEMENTATION-TIME DECISION** | **PROPOSED** | **PENDING OWNER** |
 | `OD-015` | Scheduled Auto-Post Catch-Up Cap | **IMPLEMENTATION-TIME DECISION** | **PROPOSED** | **PENDING OWNER** |
+| `OD-016` | FX Rate & Cross-Currency Transaction Policy | **BLOCKS STEP 03** | **OPEN** (multi-currency v1 approved; implementation policy pending) | **PENDING OWNER** |
 
 ---
 

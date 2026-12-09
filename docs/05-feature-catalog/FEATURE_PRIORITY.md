@@ -18,7 +18,7 @@
 
 | Wave | Scope & Modules Included | Exit Gate / Value Delivered |
 |---|---|---|
-| **Wave 1 — Core Foundation, Security & Ledger** | `M01` App Foundation (SQLCipher, Migrations, Onboarding), `M15` Security & Privacy (`P0` PIN/Biometrics/FLAG_SECURE/Hide), `M12` Core Settings (Theme & Currency), `M05` Accounts & Cards (`P0`), `M07` Categories (`P0`), `M08` Tags, `M03` Transactions (`Expense`, `Income`, `Transfer`, `Edit/Delete`), `M02` Home Dashboard, `M21` Basic Filters. | Users can safely open Finzera offline, create accounts/cards, record/edit/delete transactions with 100% accurate minor-unit accounting, and lock the app. |
+| **Wave 1 — Core Foundation, Security & Ledger** | `M01` App Foundation (SQLCipher, Migrations, Onboarding), `M15` Security & Privacy (`P0` PIN/Biometrics/FLAG_SECURE/Hide), `M12` Core Settings (Theme & Currency), `M05` Accounts & Cards (`P0`, including multi-currency v1 `FEAT-05-05`), `M07` Categories (`P0`), `M08` Tags, `M03` Transactions (`Expense`, `Income`, `Transfer`, `Edit/Delete`), `M02` Home Dashboard, `M21` Basic Filters. | Users can safely open Finzera offline, create accounts/cards, record/edit/delete transactions with 100% accurate minor-unit accounting, and lock the app. |
 | **Wave 2 — Planning, Calendar, Debts & Alerts** | `M03` Split Expenses & Partial Refunds, `M05` Balance Adjustments, `M06` Budgets & Thresholds, `M04` Scheduled Transactions & Auto-Post, `M09` Debts & Contacts (Lending/Borrowing/Partial Repayments), `M10` Calendar & Day View, `M19` Subscription Tracker, `M13` Local Notifications. | Full daily planning & debt lifecycle: recurring bills, budgets with alerts, friend loans/repayments, and temporal calendar timeline. |
 | **Wave 3 — Analytics, Wealth, Vault & Portability** | `M11` Analysis Charts & PDF/XLSX/CSV Reports, `M20` Financial Insights, `M16` Savings Goals, `M17` Net Worth, `M18` Receipt Management Gallery, `M14` Encrypted Google Drive & Local Backup/Restore + CSV/XLSX/JSON Import/Export, `M21` Full Multi-Facet Search, `M01` Help & Security Activity Log. | Complete 21-module product parity with charts, exports, zero-knowledge cloud recovery, and spreadsheet migration. |
 
@@ -32,7 +32,7 @@
 | 02 Home | `FEAT-02-01..04` | — | — |
 | 03 Transactions | `FEAT-03-01..03`, `05`, `07` | `FEAT-03-04`, `FEAT-03-06` | — |
 | 04 Scheduled Transactions | — | `FEAT-04-01`, `FEAT-04-02` | — |
-| 05 Accounts & Cards | `FEAT-05-01`, `FEAT-05-02` | `FEAT-05-03` | — |
+| 05 Accounts & Cards | `FEAT-05-01`, `FEAT-05-02`, `FEAT-05-05` | `FEAT-05-03` | — |
 | 06 Budgets | `FEAT-06-01`, `FEAT-06-02` | — | — |
 | 07 Categories | `FEAT-07-01`, `FEAT-07-02` | — | — |
 | 08 Tags | — | `FEAT-08-01` | — |
