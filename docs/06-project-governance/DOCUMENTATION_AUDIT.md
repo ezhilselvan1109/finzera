@@ -16,11 +16,11 @@
 | **Relative Markdown Link Validation** | **PASS** | Automated PowerShell link checker verified **`0` broken relative links** across all files under `docs/`. |
 | **Requirement ID & Field Completeness** | **PASS** | `26` `PR-*`, `36` `FR-*` (all 14 mandatory fields populated per FR), `28` `NFR-*`, `51` `FEAT-*` (all required attributes populated after fixing 21 partial lines). |
 | **Traceability Validation** | **PASS** | `REQUIREMENTS_TRACEABILITY.md` explicitly maps `100%` of `PR-*`, `FR-*`, `NFR-*`, `FEAT-*`, `BR-FIN-*`, and `TC-*` (zero unmapped IDs). |
-| **Financial Rules Validation** | **PASS** | All `10` mandatory baseline rules + `8` extended rules (`BR-FIN-001..019`) validated against `DATABASE_DESIGN.md`, `DATA_MODEL.md`, `USER_FLOWS.md`, and `TC-FIN-001..014`. |
-| **Screen & Navigation Validation** | **PASS** | `45` route-level screens (`SCR-001..045`) plus all 123 Source B2 UI entries cross-mapped with 5-tab `Home \| Transactions \| Calendar \| Analysis \| More` + 14 `More` items (`OD-002` logged). |
+| **Financial Rules Validation** | **PASS** | All `10` mandatory baseline rules + `9` extended rules (`BR-FIN-001..019`) validated against `DATABASE_DESIGN.md`, `DATA_MODEL.md`, `USER_FLOWS.md`, and `TC-FIN-001..014`. |
+| **Screen & Navigation Validation** | **PASS** | 45 route-level `SCR-001..045` records retained; all 123 Source B2 UI entries cross-mapped; owner-approved five-tab navigation is Home / Transactions / Calendar / Analysis / More. |
 | **Reference Image Mapping** | **PASS** | All `24` PNGs (`20` unique `SRC-IMG-01..20` + `4` SHA-256 duplicates) + `3` logos inspected and mapped in `REFERENCE_IMAGE_CATALOG.md`. |
 | **RUVILO Foundation Verification** | **PASS** | `foundation-analysis.md` verified against `D:\learning\RUVILO` with exact file paths, versions, and `[VERIFIED FACT]` / `[RECOMMENDATION]` / `[GAP]` / `[NOT VERIFIED]` tags. |
-| **Source B Reconciliation** | **PASS** | Three supplied source files reconciled; B2 123/123 screen entries cross-mapped; B3 21/21 modules mapped; B4/B5 waived by owner (`OD-001` closed). |pecification.txt`, and Revised Application Structure were **unavailable** on disk; tracked in [SOURCE_RECONCILIATION_REPORT.md](./SOURCE_RECONCILIATION_REPORT.md). |
+| **Source B Reconciliation** | **PASS** | B1/B2/B3 supplied source files fully reconciled; B2 123/123 screen entries cross-mapped; B3 21/21 feature modules mapped; B4/B5 owner-waived; OD-001 closed. |
 | **Open Decisions & Blockers** | **PASS (Logged)** | `16` items (`OD-001..016`): eight Step 02 decisions owner-approved; six Step 03 decisions pending (`OD-006..009`, `OD-014`, `OD-016`); two implementation-time decisions pending (`OD-013`, `OD-015`). Zero unapproved choices marked `CONFIRMED`. |
 
 ---

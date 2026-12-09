@@ -51,7 +51,7 @@ This `docs/` directory contains the complete Step 01 requirements, information a
 |---|---|---|
 | Information Architecture | 5-tab taxonomy (`Home/Transactions/Calendar/Analysis/More`), 14 `More` destinations | [INFORMATION_ARCHITECTURE.md](./02-product-design/INFORMATION_ARCHITECTURE.md) |
 | Navigation Specification | Root stack + 5-tab `WorkspaceShell` routing specification & deep-link rules | [NAVIGATION_SPECIFICATION.md](./02-product-design/NAVIGATION_SPECIFICATION.md) |
-| Screen Inventory | Complete register of `45` screens (`SCR-001..045`) with dependencies | [SCREEN_INVENTORY.md](./02-product-design/SCREEN_INVENTORY.md) |
+| Screen Inventory | 45 route-level screens (`SCR-001..045`) with all 123 Source B2 UI entries cross-mapped | [SCREEN_INVENTORY.md](./02-product-design/SCREEN_INVENTORY.md) |
 | User Flows | End-to-end operational flows including full transaction & backup lifecycles | [USER_FLOWS.md](./02-product-design/USER_FLOWS.md) |
 | Design System Requirements | Visual direction, brand tokens, typography, theme parity, accessibility | [DESIGN_SYSTEM_REQUIREMENTS.md](./02-product-design/DESIGN_SYSTEM_REQUIREMENTS.md) |
 | Reference Image Catalog | Detailed UI/UX analysis of all `20` unique mockups + `4` SHA-256 duplicates | [REFERENCE_IMAGE_CATALOG.md](./02-product-design/REFERENCE_IMAGE_CATALOG.md) |
@@ -63,7 +63,7 @@ This `docs/` directory contains the complete Step 01 requirements, information a
 | Application Architecture | Layered modular architecture, DI container, state & ESLint isolation | [APPLICATION_ARCHITECTURE.md](./04-technical-architecture/APPLICATION_ARCHITECTURE.md) |
 | Database Design | `21`-table SQLCipher schema, constraints, indexes, Mermaid `erDiagram` | [DATABASE_DESIGN.md](./04-technical-architecture/DATABASE_DESIGN.md) |
 | Data Model | Domain entities, minor-unit money semantics, invariants, state machines | [DATA_MODEL.md](./04-technical-architecture/DATA_MODEL.md) |
-| Financial Business Rules | `19` deterministic financial rules (`BR-FIN-001..018`) with worked math | [FINANCIAL_BUSINESS_RULES.md](./04-technical-architecture/FINANCIAL_BUSINESS_RULES.md) |
+| Financial Business Rules | `19` deterministic financial rules (`BR-FIN-001..019`) with worked math | [FINANCIAL_BUSINESS_RULES.md](./04-technical-architecture/FINANCIAL_BUSINESS_RULES.md) |
 | Security Architecture | SQLCipher, SecureStore, PIN/PBKDF2 (`600,000` iter), Biometrics, `FLAG_SECURE` | [SECURITY_ARCHITECTURE.md](./04-technical-architecture/SECURITY_ARCHITECTURE.md) |
 | Backup & Restore Architecture | Encrypted `.fzbak` streaming archive, Google Drive `appDataFolder`, atomic restore | [BACKUP_RESTORE_ARCHITECTURE.md](./04-technical-architecture/BACKUP_RESTORE_ARCHITECTURE.md) |
 | Error Handling | Typed error taxonomy, secret redaction, transaction rollback, UI recovery | [ERROR_HANDLING.md](./04-technical-architecture/ERROR_HANDLING.md) |
@@ -80,7 +80,7 @@ This `docs/` directory contains the complete Step 01 requirements, information a
 | Document | Purpose | Link |
 |---|---|---|
 | Requirements Traceability | End-to-end matrix (`Source -> PR -> FR/NFR -> FEAT -> BR -> AC -> TC`) | [REQUIREMENTS_TRACEABILITY.md](./06-project-governance/REQUIREMENTS_TRACEABILITY.md) |
-| Open Decisions | `15` conflicts & unresolved items (`OD-001..015`) with blocking status | [OPEN_DECISIONS.md](./06-project-governance/OPEN_DECISIONS.md) |
+| Open Decisions | `16` decisions (`OD-001..016`) with blocking status | [OPEN_DECISIONS.md](./06-project-governance/OPEN_DECISIONS.md) |
 | Documentation Audit | Final Step 01 verification, corrections, and file count audit | [DOCUMENTATION_AUDIT.md](./06-project-governance/DOCUMENTATION_AUDIT.md) |
 | Source Reconciliation Report | Source-by-source availability & comparison matrix | [SOURCE_RECONCILIATION_REPORT.md](./06-project-governance/SOURCE_RECONCILIATION_REPORT.md) |
 | Step 01 Exit Criteria | Measurable exit checks & Step 02 readiness gate | [STEP_01_EXIT_CRITERIA.md](./06-project-governance/STEP_01_EXIT_CRITERIA.md) |
