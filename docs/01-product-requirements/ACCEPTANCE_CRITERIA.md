@@ -123,3 +123,11 @@ This document defines **testable Given / When / Then acceptance criteria** mappe
 - **Given** Bank `₹1,00,000`, Wallet `₹5,000`, Lending Receivable `₹10,000`, Credit Card Outstanding `₹15,000`, Borrowing Liability `₹20,000`:
 - **When** the user opens Net Worth:
 - **Then** Assets = `₹1,15,000`, Liabilities = `₹35,000`, and Net Worth = `₹80,000`.
+
+
+### `AC-CUR-001` — Multi-Currency Preservation & Reporting (`PR-026`, `FR-CUR-001`, `BR-FIN-019`)
+- **Given** the user has Bank accounts in INR and USD, a Wallet in EUR, and has selected INR as the reporting currency:
+- **When** the Home balance and Analysis totals are calculated with valid stored FX snapshots:
+- **Then** original account/transaction values remain visible in their own currencies, consolidated totals are converted to INR using the applicable persisted snapshots, and the Home Net Cash/Card Balance subtracts converted credit-card outstanding from converted bank and wallet balances.
+- **And** if a required FX snapshot is missing or invalid, the app must not add raw amounts across currencies; it shows per-currency subtotals and a clear conversion-unavailable state.
+- **And** changing the reporting currency must not mutate any historical original amount or currency code.

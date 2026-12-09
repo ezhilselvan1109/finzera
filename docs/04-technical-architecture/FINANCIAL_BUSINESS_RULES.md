@@ -183,3 +183,17 @@ All monetary calculations operate exclusively on **signed/unsigned safe integers
    - `Total Liabilities = SUM(Credit Card outstanding_minor) + SUM(BORROWING remaining_minor)`
    - `Net Worth = Total Assets - Total Liabilities`
    - **Worked Example:** Bank `₹2,10,000` + Wallet `₹10,000` + Lent `₹5,000` = Assets `₹2,25,000`. Card Due `₹30,000` + Borrowed `₹3,000` = Liabilities `₹33,000`. **Net Worth = `₹1,92,000`**.
+
+
+## 7. `BR-FIN-019` — Multi-Currency Conversion & Aggregation Integrity
+
+**Owner-approved product scope:** Multi-currency is included in v1 (`OD-011`).
+
+1. **Original-currency preservation:** Account balances and transactions retain their original ISO-4217 currency code, minor-unit precision, and integer minor-unit amount. Changing the reporting currency never mutates historical values.
+2. **No raw mixed-currency arithmetic:** Amounts in different currencies MUST NOT be directly added, subtracted, compared, or included in a consolidated total.
+3. **Explicit FX conversion:** Any cross-currency aggregate or posting must use an explicit persisted FX snapshot with a defined rate direction, effective timestamp, and source/manual-entry metadata. The exact provider and rate policy remain `OD-016`.
+4. **Unavailable rates:** If a required rate is missing or invalid, show per-currency subtotals and an unavailable-conversion state. Never silently use 1:1, a stale rate, or an invented rate.
+5. **Home Net Cash/Card Balance:** In the selected reporting currency: `Σ(converted Bank balances) + Σ(converted Wallet balances) − Σ(converted Credit Card outstanding)`. Display liquid and card-outstanding subtotals separately.
+6. **Historical reproducibility:** Refunds, edits, deletions, and historical reports must use the relevant original FX snapshot or an explicitly documented valuation-date policy; they must not silently recalculate past transactions using today's rate.
+
+**Implementation dependency:** `OD-016` must be resolved before Step 03 implementation. It does not prevent Step 02 UI/UX documentation.

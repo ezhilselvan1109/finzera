@@ -654,3 +654,22 @@ Every functional requirement below specifies all 16 mandatory specification attr
 - **Priority:** P1 (Should Have)
 - **Source Ref:** `SRC-IMG-05`, `SRC-IMG-08`, `SRC-MP`
 - **Status:** CONFIRMED
+
+
+## Module 22 — Multi-Currency & FX Reporting
+
+### `FR-CUR-001` — Account Currency, Original Transaction Currency & Reporting Currency
+- **Description:** Support multi-currency accounts and transactions in v1. Preserve each account's currency and each transaction's original currency/amount in integer minor units, and calculate consolidated totals in a user-selected reporting currency using an explicit FX snapshot.
+- **Business Purpose:** Allow users to manage domestic and foreign-currency accounts without corrupting historical values or producing mathematically invalid cross-currency totals.
+- **Actors:** User; local Finzera domain services.
+- **Preconditions:** Database initialized; supported ISO-4217 currency metadata available.
+- **Inputs:** Account currency, transaction original currency, reporting currency, amount in minor units, and (when conversion is required) an FX rate snapshot.
+- **Processing Rules:** (1) Preserve original currency code, minor-unit precision, and original amount. (2) Never sum amounts denominated in different currencies directly. (3) Convert to the selected reporting currency only with an explicit, persisted FX snapshot. (4) Preserve the applied rate and effective timestamp/source metadata for reproducible historical reporting. (5) If a required rate is unavailable, retain per-currency subtotals and show an unavailable-conversion state; never invent a rate. (6) Changing reporting currency must not mutate original transaction or account values.
+- **Outputs:** Original-currency ledger values, per-currency account subtotals, converted reporting-currency totals, and conversion detail.
+- **Validations:** ISO-4217 currency code; valid minor-unit precision; positive/valid rate representation; source and destination currencies differ for FX conversion; no mixed-currency aggregate without conversion.
+- **Error Scenarios:** Missing rate; invalid rate; unsupported currency metadata; overflow/rounding failure; conversion snapshot absent for a cross-currency aggregate.
+- **Dependencies:** `FR-FND-001`, `FR-ACC-001`, `FR-TRN-001..003`, `OD-016` for implementation-level FX policy.
+- **Acceptance Criteria:** `AC-CUR-001`.
+- **Priority:** P0 (Must Have).
+- **Source Ref:** `SRC-B1 §12.3, §§18–20`, `SRC-B3 §11.4`, owner-approved `OD-011`.
+- **Status:** OWNER APPROVED — PRODUCT SCOPE; FX implementation policy pending `OD-016`.

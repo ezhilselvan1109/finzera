@@ -12,7 +12,7 @@ Finzera gives individuals a single, private, offline-first mobile application to
 
 ---
 
-## 2. Product Requirements Register (`PR-001` – `PR-025`)
+## 2. Product Requirements Register (`PR-001` – `PR-026`)
 
 | Product Req ID | Title | Description | Target Persona(s) | Priority | Source Ref | Governance Status |
 |---|---|---|---|---|---|---|
@@ -41,6 +41,7 @@ Finzera gives individuals a single, private, offline-first mobile application to
 | `PR-023` | Theme & Regional Personalization | Support Light, Dark, and System themes, accent color selection, currency display, date/time format, number/decimal grouping, week start day, and default transaction view. | All | Should Have | `SRC-IMG-12`, `SRC-RUV` | CONFIRMED |
 | `PR-024` | Advanced Multi-Facet Search | Enable fast keyword + multi-criteria filtering across descriptions, notes, amounts, accounts, categories, tags, dates, and scheduled inclusion. | `PER-001` | Should Have | `SRC-MP`, `SRC-IMG-08` | CONFIRMED |
 | `PR-025` | Help, Diagnostics & About | Provide offline FAQ/accounting guide, app version/license info, privacy commitment, and recovery diagnostics screen. | All | Could Have | `SRC-MP`, `SRC-RUV` | CONFIRMED |
+| `PR-026` | Multi-Currency Accounts & Reporting | Support account-specific and transaction-original currencies, preserve historical minor-unit amounts, and provide consolidated reporting in a user-selected reporting currency using explicit FX snapshots. Never sum different currencies without conversion. | All | Must Have | `SRC-B1`, `SRC-B3`, Owner Decision `OD-011` | OWNER APPROVED 2026-12-09 |
 
 ---
 
@@ -51,3 +52,13 @@ Finzera gives individuals a single, private, offline-first mobile application to
 - **Wave 3 (Analytics, Wealth & Portability):** Modules 11 (Analysis & Reports), 14 (Backup/Restore + Import/Export), 16 (Savings Goals), 17 (Net Worth), 18 (Receipts), 19 (Subscriptions), 20 (Insights), 21 (Advanced Search).
 
 See [FEATURE_PRIORITY.md](../05-feature-catalog/FEATURE_PRIORITY.md) for detailed prioritization and dependency ordering.
+
+
+## 4. Approved V1 Scope Amendments
+
+- **Platform:** Android-only v1; iOS deferred (OD-005).
+- **Navigation:** Home / Transactions / Calendar / Analysis / More; Settings inside More (OD-002).
+- **Brand:** Official Finzera pin-F logo and wordmark; violet/purple primary accent in both themes (OD-003, OD-004).
+- **Local-first:** No Log Out or live Data Sync. Google Drive is used for backup/restore only (OD-010).
+- **Currency:** Multi-currency is a v1 Must Have (PR-026). Original account and transaction currencies are preserved; consolidated totals use a selected reporting currency and explicit FX snapshots (OD-011, OD-016).
+- **Home KPI:** Net Cash/Card Balance in reporting currency, with liquid and card-outstanding breakdown (OD-012).
