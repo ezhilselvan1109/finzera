@@ -81,3 +81,10 @@
 | `NFR-MNT-002` | `SRC-RUV` | Jest unit + integration + financial validation suite | `TC-MNT-001` |
 | `NFR-CMP-001` | `SRC-MP`, `SRC-RUV` | Android target verified; iOS gated on `OD-005` | `TC-MNT-001` |
 | `NFR-CMP-002` | `PR-020`, `SRC-RUV` | `PRAGMA user_version` + forward-compatible restore migration | `TC-FND-003`, `TC-BAK-004` |
+
+
+## 2.1 Owner-Approved Multi-Currency Requirement Traceability
+
+| Source Ref | Product Req | Functional Req | Feature ID | Business Rule(s) | Acceptance Criteria | Test Case(s) | Future Wave |
+|---|---|---|---|---|---|---|---|
+| `SRC-B1 §12.3, §§18–20`, `SRC-B3 §11.4`, `OD-011` | `PR-026` | `FR-CUR-001` | `FEAT-05-05` | `BR-FIN-019` | `AC-CUR-001` | `TC-CUR-001`, `TC-FIN-014` | Wave 1 (account currency and original-value preservation); FX policy finalization in Step 03 under OD-016 |

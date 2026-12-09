@@ -65,3 +65,14 @@ Every capability is classified into one of five governance states:
 - **Single-User Local Ledger:** All data belongs to the local device user profile (`app_settings` + local SQLite/SQLCipher database). Multi-owner / multi-business workspace switching from RUVILO is **not** part of Finzera's product domain.
 - **No Remote Server:** Finzera never transmits telemetry, analytics, crash logs, or financial rows to any Finzera-owned server.
 - **User-Initiated Cloud Storage Only:** The sole network integration is optional Google Drive `appDataFolder` backup/restore authenticated directly from the user's device to Google's API using their own Google account.
+
+
+## 5. Owner-Approved V1 Scope Decisions (2026-12-09)
+
+- **Platform:** Android-only v1; iOS is deferred. All v1 acceptance criteria and test gates are Android-specific (OD-005).
+- **Navigation:** Home / Transactions / Calendar / Analysis / More; Settings inside More (OD-002).
+- **Brand:** Official Finzera pin-F logo/wordmark and violet/purple primary accent in both themes (OD-003, OD-004).
+- **Local-first:** No mandatory sign-in, Log Out, or live Data Sync. Google Drive is optional backup/restore only (OD-010).
+- **Currency:** Multi-currency is in v1. Accounts preserve their currencies, transactions preserve original currencies and minor-unit amounts, and consolidated totals use the selected reporting currency with explicit FX snapshots (PR-026 / OD-011 / BR-FIN-019).
+- **Home balance:** Net Cash/Card Balance = converted Bank + Wallet − converted Credit Card Outstanding, in reporting currency (OD-012).
+- **FX policy:** Rate provider, timestamp/effective-date rules, cross-currency transfer, fee, refund, and rounding details remain OD-016 for Step 03; this does not block Step 02 UI/UX specifications.

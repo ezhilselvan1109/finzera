@@ -70,4 +70,11 @@
 | `TC-SRC-002` | 21 Search | Compound Filter Sheet (`Type`+`Date`+`Account`+`Category`+`Tags`+`Amount Range`) + `No Results` state. | `FR-SRC-001`, `FR-TRN-007` | P0 |
 | `TC-NAV-001` | Navigation / Accessibility | 5-tab `WorkspaceShell` (`Home`, `Transactions`, `Calendar`, `Analysis`, `More`), stack push/pop, `AppLock` modal priority, `48dp` touch targets & screen reader labels. | `PR-004`, `NFR-ACC-001`, `NFR-ACC-002`, `NFR-ACC-003` | P0 |
 | `TC-PERF-001` | Performance | Cold boot `<= 2.0s`; `10,000`-row ledger/calendar queries `<= 100ms`; tx write `<= 150ms`; analysis charts `<= 250ms`. | `NFR-PERF-001`, `NFR-PERF-002`, `NFR-PERF-003`, `NFR-PERF-004` | P0 |
-| `TC-MNT-001` | Engineering / Platform | CI gate `tsc --noEmit`, ESLint pure-domain & screen-isolation rules, full Jest suite & platform build smoke check. | `NFR-MNT-001`, `NFR-MNT-002`, `NFR-CMP-001` | P0 |
+| `TC-MNT-001` | Engineering / Platform | CI gate `tsc --noEmit`, ESLint pure-domain & screen-isolation rules, full Jest suite & Android v1 build smoke check. | `NFR-MNT-001`, `NFR-MNT-002`, `NFR-CMP-001` | P0 |
+
+
+## Multi-Currency Test Cases (PR-026 / FR-CUR-001)
+
+| Test ID | Module / Area | Test Scenario | Linked Req(s) | Priority |
+|---|---|---|---|---|
+| `TC-CUR-001` | Currency / Reporting | Create INR, USD and EUR accounts; select INR reporting currency; verify source-currency amounts remain unchanged and consolidated totals use explicit FX snapshots. Remove one required rate and verify the app shows per-currency subtotals plus conversion-unavailable state instead of summing raw values. | `PR-026`, `FR-CUR-001`, `BR-FIN-019` | P0 |

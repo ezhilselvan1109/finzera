@@ -73,3 +73,8 @@
 | `NFR-MNT-002` | Automated Regression Gate | Pure domain policies, repository transactions, financial math, backup/restore, and screen UI flows covered by automated Jest unit & integration suites. | `npm test` gate | PROPOSED |
 | `NFR-CMP-001` | Target Platform Support | Android (API 26+) confirmed via RUVILO Expo SDK 55 / RN 0.83 foundation; iOS support (`OD-005`) gated on native plugin parity & Mac/iOS verification. | Platform prebuild & device tests | PENDING APPROVAL (`OD-005`) |
 | `NFR-CMP-002` | Forward-Compatible Schema & Backup Versioning | Database migrations use monotonic `PRAGMA user_version` with pre-migration backups; `.fzbak` manifest carries `schemaVersion` so older backups migrate cleanly on restore into newer app versions. | Migration restore tests (like RUVILO `v2ToV3RestoreMigration.test.ts`) | PROPOSED |
+
+
+## Platform Scope Amendment (OD-005 — OWNER APPROVED)
+
+V1 is Android-only. iOS is deferred to a later release and is not part of v1 compatibility, accessibility, permission, privacy, or release acceptance gates. The RUVILO Android-only native configuration is the reference baseline, subject to Finzera-specific verification during Step 03/04.
