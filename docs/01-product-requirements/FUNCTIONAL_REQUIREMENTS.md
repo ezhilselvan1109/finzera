@@ -61,7 +61,7 @@ Every functional requirement below specifies all 16 mandatory specification attr
 - **Outputs:** Rendered Total Balance card with unmasked or masked figures.
 - **Validations:** None (read-only derived aggregation).
 - **Error Scenarios:** Query failure shows inline retry state banner without crashing shell.
-- **Dependencies:** `FR-ACC-001`, `FR-SEC-004`.
+- **Dependencies:** `FR-ACC-001`, `FR-SEC-001`.
 - **Acceptance Criteria:** `AC-HOM-001`
 - **Priority:** P0 (Must Have)
 - **Source Ref:** `SRC-IMG-01`, `SRC-IMG-02`, `SRC-IMG-15`
@@ -213,7 +213,7 @@ Every functional requirement below specifies all 16 mandatory specification attr
 - **Outputs:** Scheduled rule record + upcoming schedule summary (`Active schedules`, `Upcoming this week`, `Monthly total`).
 - **Validations:** `end_date >= start_date` if provided; `amount_minor > 0`.
 - **Error Scenarios:** Archived account/category blocks activation until reassigned.
-- **Dependencies:** `FR-TRN-001..003`, `FR-NOT-002`.
+- **Dependencies:** `FR-TRN-001..003`, `FR-NOT-001`.
 - **Acceptance Criteria:** `AC-SCH-001`
 - **Priority:** P1 (Should Have)
 - **Source Ref:** `SRC-IMG-13`, `SRC-MP`

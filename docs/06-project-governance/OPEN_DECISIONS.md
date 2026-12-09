@@ -1,27 +1,152 @@
 # Open Decisions & Conflict Resolution Register — Finzera
 
 > **Document ID:** `DOC-GOV-002`  
-> **Status:** Active Governance Log (`PENDING APPROVAL` items require owner sign-off before Step 02/03)  
+> **Governance Rule:** No recommendation or provisional choice is marked `CONFIRMED` without explicit owner approval.  
 > **Last Updated:** 2026-12-09  
 
 ---
 
-## 1. Decision Register (`OD-001` – `OD-015`)
+## 1. Classification Legend
 
-| ID | Topic / Conflict | Source A Statement | Source B / Alternative Statement | Impact | Recommended Resolution | Status |
-|---|---|---|---|---|---|---|
-| `OD-001` | **Missing Source B Requirement Text Files** | Master Prompt lists `Expense App Specification.txt`, `Personal Finance UI UX List.txt`, `Personal Finance Features List.txt`, etc. as workspace sources. | None of those `.txt` files exist in `d:\learning\finzera` or user document directories during Step 01. | Detailed edge-case rules or specific screen/feature bullets present only in those `.txt` files are not yet reconciled. | Owner to upload/attach the `.txt` files for a quick delta audit before Step 02, or confirm Step 01 scope as complete baseline. | **PENDING APPROVAL** |
-| `OD-002` | **5th Bottom Tab (`More` vs `Settings`)** | Master Prompt explicitly specifies 5 tabs: `Home \| Transactions \| Calendar \| Analysis \| More` (with `Settings` inside `More`). | `SRC-IMG-02..19` mockups show `Home \| Transactions \| Calendar \| Analysis/Reports \| Settings`. | Affects root tab bar layout and navigation depth. | Follow **Source Priority #1**: implement `Home \| Transactions \| Calendar \| Analysis \| More`, placing `Settings` inside `More` (aligns with `SRC-IMG-01`'s `More` screen). | **CONFIRMED** (via Priority #1; note for Step 02 UI) |
-| `OD-003` | **Dark Theme Primary Accent Color** | Finzera mockups (`SRC-IMG-02..19`) use **Violet/Purple** primary accents & buttons in both Light and Dark themes. | RUVILO `src/theme/tokens.ts` uses Purple (`#6D28D9`) in `VioletLightTokens` but **Blue** (`#3B82F6`) in `DarkLedgerTokens`. | Visual inconsistency if RUVILO `DarkLedgerTokens` is reused unmodified. | Update Finzera dark theme primary accent & gradients to violet/purple (`#7C3AED`/`#6D28D9`) while preserving dark slate surfaces (`#0F172A`/`#1E293B`). | **PENDING APPROVAL** |
-| `OD-004` | **Canonical App Logo & Title** | `application logo/` contains 3 black-on-white map-pin `F` emblems + `Finzera` wordmark. | `SRC-IMG-01` header displays a purple wallet icon & title `Personal Finance Manager`. | Brand identity mismatch across splash, launcher icon, and About screens. | Use `application logo/` pin-`F` mark and `Finzera` name exclusively; treat `SRC-IMG-01` icon/title as early generic placeholder. | **PENDING APPROVAL** |
-| `OD-005` | **Target OS Scope (Android Only vs Android + iOS)** | Master Prompt Testing & Architecture sections reference both Android and iOS. | RUVILO (`app.json`, `withFlagSecure.js`, `withGoogleDriveAuth.js`, `withSqlCipherOpenSsl.js`) targets **Android only** (`platforms: ["android"]`). | iOS support requires Mac build tooling + iOS native equivalents for Drive OAuth PKCE, SQLCipher verification, and screen privacy overlay. | Confirm whether Finzera v1 ships **Android-first** (matching RUVILO) with iOS in v2, or requires full Android+iOS parity in v1. | **PENDING APPROVAL** |
-| `OD-006` | **SQLite Access Pattern (Drizzle ORM vs Typed Repositories)** | Original spec recommends "SQLite with Drizzle ORM or typed repositories". | RUVILO uses `expo-sqlite` + **hand-written typed repositories** + serialized `TransactionManager` (`BEGIN IMMEDIATE`), deliberately avoiding Drizzle & `withExclusiveTransactionAsync`. | Drizzle requires careful verification with SQLCipher's single-keyed connection constraint. | Adopt RUVILO's **Typed Repositories + `TransactionManager`** pattern for deterministic SQLCipher safety and zero ORM abstraction leaks. | **PENDING APPROVAL** |
-| `OD-007` | **Form Management (`react-hook-form` vs Controlled State + Zod)** | Original spec recommends `React Hook Form + Zod`. | RUVILO uses `Zod ^4.6.7` + controlled React state & `CurrencyInput`/`AppInput` (no `react-hook-form`). | Minor bundle/ergonomics difference for complex forms (Transaction splits, Budget form, Schedule form). | Retain `Zod` (confirmed) and allow `react-hook-form` (`@hookform/resolvers`) OR RUVILO's controlled state pattern uniformly per form complexity. | **PENDING APPROVAL** |
-| `OD-008` | **Local Notifications Package & Exact Backup Timing** | Finzera requires budget, bill, CC due, debt, and daily reminders; `SRC-IMG-17` shows `Backup Time: 02:00 AM`. | RUVILO has `expo-background-task` (Android WorkManager) but **no** `expo-notifications` package; WorkManager does not guarantee exact `02:00 AM` execution. | Needs Expo SDK 55 notification library selection and honest UX copy for auto-backup window. | Add `expo-notifications` (verify SDK 55 compatibility in Step 03/04); frame `02:00 AM` as a "Preferred Backup Window (best-effort)" in UI. | **PENDING APPROVAL** |
-| `OD-009` | **Forgot-PIN Recovery & App Reset Policy** | Users may forget a local 4–6 digit App PIN. | Local-first SQLCipher + SecureStore has no cloud password-reset email server. | User could lock themselves out permanently if recovery path isn't clear. | Document & implement explicit recovery rule: forgotten PIN cannot bypass local lock without device biometric (if enabled) or "Reset App & Restore from Encrypted Backup". | **PENDING APPROVAL** |
-| `OD-010` | **Screen 19 `Log Out` & `Data Sync` vs Local-First Privacy** | `SRC-IMG-20` (`Settings & Preferences UI Mockup.png`) displays email (`rahul.mehta@gmail.com`), `Data Sync` toggle, and `Log Out` button. | Master Prompt + `SRC-IMG-16` ("Your financial data stays on your device") mandate local-first offline architecture with no backend account. | Confuses users into expecting cloud multi-device real-time sync. | Exclude `Log Out` and cloud `Data Sync` (`OOS-001`); replace with local Profile Name and explicit Google Drive Backup Account link/unlink inside `Backup & Restore`. | **PENDING APPROVAL** |
-| `OD-011` | **Multi-Currency Support Scope** | `SRC-IMG-01` shows currency selection; Master Prompt mentions "Historical currency handling"; RUVILO stores `currency_code` + `currency_minor_units`. | Cross-currency accounts (e.g., INR Bank + USD Card) require either FX conversion rates for Total Balance/Analysis or single-currency restriction. | Significantly affects aggregation SQL, Home Total Balance, and Net Worth math. | Recommend **v1 Single Primary Currency** across accounts (with historical snapshot `currency_code` preserved on transactions if primary currency is later changed). Multi-currency FX deferred to v2 unless requested. | **PENDING APPROVAL** |
-| `OD-012` | **Home "Total Balance" Card Formula** | `SRC-IMG-02` & `SRC-IMG-12` show `Total Balance` at the top of Home and Accounts (`Credit Card` shown with `Outstanding` or `-₹10,000`). | Two valid interpretations: (A) **Liquid Balance** = `Bank + Wallet`; (B) **Net Cash/Card Balance** = `(Bank + Wallet) - Credit Card Outstanding`. | Changes the single largest hero number on Home & Accounts. | Recommend displaying **Net Cash/Card Balance (`Bank + Wallet - CC Outstanding`)** with a small subtitle breakdown (`Assets ₹X · Card Due ₹Y`), while keeping full `Net Worth` (incl. Loans) in Analysis/Net Worth. | **PENDING APPROVAL** |
-| `OD-013` | **Budget Rollover & Unbudgeted Rollups** | Budgets support Weekly/Monthly/Yearly/Custom periods (`SRC-IMG-10`). | Unspecified whether unused monthly budget balances carry forward ("rollover") to the next month. | Adds complexity to period boundary SQL calculations. | Keep v1 budgets **non-rollover** (strict per-period reset) for clarity, with optional rollover deferred post-v1. | **PENDING APPROVAL** |
-| `OD-014` | **Charting & XLSX Library Selection** | `SRC-IMG-11`, `15`, `18`, `19` require Donut, Grouped Bar, Line/Area charts and `.xlsx` Export/Import. | RUVILO only has horizontal bar charts (`ReportChartCard.tsx`) and CSV/HTML/`expo-print` PDF export (no XLSX parser/writer). | Requires evaluating Hermes/RN 0.83 compatible SVG chart and XLSX libraries. | Build Donut/Bar/Line using `react-native-svg` (already in RUVILO, zero native dep risk); evaluate lightweight Hermes-safe XLSX package (e.g. `xlsx` / SheetJS) in Step 03/04. | **PENDING APPROVAL** |
-| `OD-015` | **Scheduled Auto-Post Catch-Up Cap** | App may remain unopened for months before launch. | Uncapped catch-up could unexpectedly post 24+ overdue transactions silently on launch. | Risk of surprising users with huge balance shifts. | Cap silent auto-posting (e.g., up to 12 occurrences) or present a "Review Due Scheduled Transactions" batch confirmation modal when >3 occurrences are overdue. | **PENDING APPROVAL** |
+- **`BLOCKS STEP 02`**: Must be approved (or explicitly accepted as provisional) before Detailed UI/UX Documentation (`Step 02`) begins, because it changes screen layouts, navigation tabs, branding, currency displays, or platform UI rules.
+- **`BLOCKS STEP 03`**: Does not block UI/UX documentation, but must be resolved before Feature Implementation Planning & Foundation Setup (`Step 03`/`Step 04`).
+- **`IMPLEMENTATION-TIME DECISION`**: Technical package or behavior detail resolvable cleanly during coding/Step 04 without altering Step 02 UI specs.
+- **`NON-BLOCKING`**: Polish/deferred choice that does not block Step 02 or Step 03.
+
+---
+
+## 2. Summary Classification Table (`OD-001` – `OD-015`)
+
+| ID | Topic | Classification | Current Status | Owner Approval |
+|---|---|---|---|---|
+| `OD-001` | Source B Specification Documents Reconciliation | **BLOCKS STEP 02** | **OPEN** (`SRC-B1..B5` unavailable on disk) | **PENDING OWNER** |
+| `OD-002` | 5-Tab Navigation (`More` vs `Settings` tab) | **BLOCKS STEP 02** | **PROVISIONAL BASELINE** (Master Prompt vs mockups) | **PENDING OWNER** |
+| `OD-003` | Dark Theme Primary Accent (`Purple` vs RUVILO `Blue`) | **BLOCKS STEP 02** | **PROPOSED** | **PENDING OWNER** |
+| `OD-004` | Canonical Brand Identity & Pin-`F` Logo | **BLOCKS STEP 02** | **PROPOSED** | **PENDING OWNER** |
+| `OD-005` | Platform Scope (Android-Only vs Android+iOS v1) | **BLOCKS STEP 02** | **PENDING APPROVAL** | **PENDING OWNER** |
+| `OD-010` | Local-First Purity vs Screen 19 `Log Out` & `Data Sync` | **BLOCKS STEP 02** | **PROPOSED** | **PENDING OWNER** |
+| `OD-011` | Single-Currency vs Multi-Currency FX Scope | **BLOCKS STEP 02** | **PROPOSED** | **PENDING OWNER** |
+| `OD-012` | Home "Total Balance" Card Formula | **BLOCKS STEP 02** | **PROPOSED** | **PENDING OWNER** |
+| `OD-006` | SQLite Access (Typed Repositories vs Drizzle ORM) | **BLOCKS STEP 03** | **PROPOSED** | **PENDING OWNER** |
+| `OD-007` | Form State (Controlled State vs React Hook Form) | **BLOCKS STEP 03** | **PROPOSED** | **PENDING OWNER** |
+| `OD-008` | Local Notifications Package & Auto-Backup Timing Copy | **BLOCKS STEP 03** | **PROPOSED** | **PENDING OWNER** |
+| `OD-009` | Forgot-PIN Recovery & App Reset Policy | **BLOCKS STEP 03** | **PROPOSED** | **PENDING OWNER** |
+| `OD-014` | Charting (`react-native-svg`) & XLSX Libraries | **BLOCKS STEP 03** | **PROPOSED** | **PENDING OWNER** |
+| `OD-013` | Budget Rollover Behavior | **IMPLEMENTATION-TIME DECISION** | **PROPOSED** | **PENDING OWNER** |
+| `OD-015` | Scheduled Auto-Post Catch-Up Cap | **IMPLEMENTATION-TIME DECISION** | **PROPOSED** | **PENDING OWNER** |
+
+---
+
+## 3. Detailed Decision Records (`OD-001` – `OD-015`)
+
+### `OD-001` — Source B Document Reconciliation (`BLOCKS STEP 02`)
+- **Current Status:** `OPEN` — `Expense App Specification.txt`, `Personal Finance UI UX List.txt`, `Personal Finance Features List.txt`, `Personal Finance UI UX Design Specification.txt`, and Revised Application Structure were not found in `D:\learning\finzera` or user directories.
+- **Alternatives:** (A) Owner supplies the `.txt` files for full delta reconciliation; (B) Owner explicitly waives Source B and approves the current Master Prompt + Reference Images + RUVILO baseline.
+- **Impacts:** *Product:* Possible missing granular edge cases or custom fields. *UI/UX:* Possible missing screen sub-states. *Technical:* Low once schema is locked.
+- **Recommended Option:** Option A (supply files before Step 02), else explicit written waiver (Option B).
+- **Blocks Step 02:** Yes (`BLOCKS STEP 02`). **Blocks Step 03:** Yes. **Owner Approval:** Pending.
+
+### `OD-002` — 5-Tab Navigation (`More` vs `Settings` Tab) (`BLOCKS STEP 02`)
+- **Current Status:** `PROVISIONAL BASELINE` (Master Prompt specifies `Home | Transactions | Calendar | Analysis | More`, whereas `SRC-IMG-02..19` show `Settings` as 5th tab and `SRC-IMG-15/19` label 4th tab `Reports`).
+- **Alternatives:** (A) `Home | Transactions | Calendar | Analysis | More` (Settings inside More); (B) `Home | Transactions | Calendar | Analysis | Settings` (requiring entry points for Budgets/Debts/etc. on Home/Settings).
+- **Impacts:** *Product:* High (top-level IA). *UI/UX:* Directly dictates tab bar icons/labels in Step 02. *Technical:* Low (single `BottomTabBar` config).
+- **Recommended Option:** Option A (`Home | Transactions | Calendar | Analysis | More`) per Master Prompt Source Priority #1.
+- **Blocks Step 02:** Yes. **Blocks Step 03:** Yes. **Owner Approval:** Pending formal confirmation.
+
+### `OD-003` — Dark Theme Primary Accent (`Purple` vs RUVILO `Blue`) (`BLOCKS STEP 02`)
+- **Current Status:** `PROPOSED` (`SRC-IMG-02..19` show purple dark accents; RUVILO `DarkLedgerTokens` uses `#3B82F6` blue).
+- **Alternatives:** (A) Update Dark Theme primary accent to Violet/Purple (`#7C3AED`/`#6D28D9`); (B) Keep RUVILO's `#3B82F6` blue dark accent.
+- **Impacts:** *Product:* Brand consistency. *UI/UX:* Defines Step 02 Dark Design System tokens. *Technical:* Trivial token edit in `tokens.ts`.
+- **Recommended Option:** Option A (Purple accent across both Light and Dark themes to match Finzera UI mockups).
+- **Blocks Step 02:** Yes. **Blocks Step 03:** No. **Owner Approval:** Pending.
+
+### `OD-004` — Canonical Finzera Brand Identity & Logo (`BLOCKS STEP 02`)
+- **Current Status:** `PROPOSED` (`application logo/` has 3 black pin-`F` `Finzera` PNGs; `SRC-IMG-01` shows a generic purple wallet icon & `Personal Finance Manager`).
+- **Alternatives:** (A) Use `application logo/` black pin-`F` mark & `Finzera` name; (B) Commission purple-tinted pin-`F` variant.
+- **Impacts:** *Product:* Brand identity. *UI/UX:* Splash, Onboarding, About, PDF export header. *Technical:* Asset replacement only.
+- **Recommended Option:** Option A (canonical `Finzera` pin-`F` assets in `application logo/`).
+- **Blocks Step 02:** Yes. **Blocks Step 03:** No. **Owner Approval:** Pending.
+
+### `OD-005` — Target OS Scope: Android-Only vs Android + iOS v1 (`BLOCKS STEP 02`)
+- **Current Status:** `PENDING APPROVAL` (RUVILO `app.json` is `platforms: ["android"]` with Android-only Kotlin plugins; Master Prompt mentions Android & iOS testing).
+- **Alternatives:** (A) **Android-first v1** (matching RUVILO), iOS in v2; (B) **Full Android + iOS parity in v1**.
+- **Impacts:** *Product:* Release timeline. *UI/UX:* iOS SafeArea/Face ID/Share Sheet/Date-picker conventions in Step 02. *Technical:* High (iOS requires Drive PKCE OAuth, iOS SQLCipher verification, and iOS screen-privacy overlay).
+- **Recommended Option:** Option A (Android-first v1) unless Mac/iOS test hardware is available for Step 03–05.
+- **Blocks Step 02:** Yes. **Blocks Step 03:** Yes. **Owner Approval:** Pending.
+
+### `OD-006` — SQLite Access Pattern: Typed Repositories vs Drizzle ORM (`BLOCKS STEP 03`)
+- **Current Status:** `PROPOSED` (Original spec mentions Drizzle or typed repositories; RUVILO uses typed repositories + `TransactionManager`).
+- **Alternatives:** (A) RUVILO Typed Repositories + serialized `TransactionManager`; (B) Drizzle ORM over `expo-sqlite`.
+- **Impacts:** *Product:* None. *UI/UX:* None. *Technical:* High — RUVILO verified `withExclusiveTransactionAsync()` breaks SQLCipher; typed repositories guarantee single-keyed connection safety.
+- **Recommended Option:** Option A (Typed Repositories + `TransactionManager`).
+- **Blocks Step 02:** No. **Blocks Step 03:** Yes. **Owner Approval:** Pending.
+
+### `OD-007` — Form Management: Controlled React State + Zod vs React Hook Form (`BLOCKS STEP 03`)
+- **Current Status:** `PROPOSED` (Original spec mentions React Hook Form + Zod; RUVILO uses controlled state + `Zod ^4.6.7`).
+- **Alternatives:** (A) Add `react-hook-form` + `@hookform/resolvers` with `Zod`; (B) Reuse RUVILO's controlled state + `CurrencyInput` + `Zod`.
+- **Impacts:** *Product:* None. *UI/UX:* None. *Technical:* Medium (form boilerplate & dynamic split-row array handling).
+- **Recommended Option:** Option A (`react-hook-form`) for complex multi-split/schedule forms OR Option B uniformly; confirm single standard before Step 03.
+- **Blocks Step 02:** No. **Blocks Step 03:** Yes. **Owner Approval:** Pending.
+
+### `OD-008` — Local Notifications Library & Auto-Backup Timing Copy (`BLOCKS STEP 03`)
+- **Current Status:** `PROPOSED` (RUVILO lacks `expo-notifications`; `SRC-IMG-17` shows exact `02:00 AM` backup time while Android WorkManager is best-effort).
+- **Alternatives:** (A) Integrate `expo-notifications` + frame backup time as "Preferred Window (best-effort)"; (B) In-app alerts only without OS notifications.
+- **Impacts:** *Product:* Reminder reliability. *UI/UX:* Minor copy label in `SCR-038` & permission prompt in `SCR-036`. *Technical:* SDK 55 plugin verification.
+- **Recommended Option:** Option A (`expo-notifications` + honest "Preferred Window" copy).
+- **Blocks Step 02:** No (minor copy note only). **Blocks Step 03:** Yes. **Owner Approval:** Pending.
+
+### `OD-009` — Forgot-PIN Recovery & Local Reset Policy (`BLOCKS STEP 03`)
+- **Current Status:** `PROPOSED` (No cloud password-reset server exists in local-first architecture).
+- **Alternatives:** (A) Biometric fallback (if enabled) or "Reset App & Restore from Encrypted `.fzbak` Backup"; (B) Device-credential fallback via `expo-local-authentication` (`disableDeviceFallback: false`).
+- **Impacts:** *Product:* Prevents permanent lockout ambiguity. *UI/UX:* Forgot-PIN help modal copy on `SCR-006`. *Technical:* Lockout & wipe handler.
+- **Recommended Option:** Option A (with clear onboarding warning when setting PIN).
+- **Blocks Step 02:** No (copy only). **Blocks Step 03:** Yes. **Owner Approval:** Pending.
+
+### `OD-010` — Local-First Behavior vs Screen 19 `Log Out` & `Data Sync` (`BLOCKS STEP 02`)
+- **Current Status:** `PROPOSED` (`SRC-IMG-20` shows `rahul.mehta@gmail.com`, `Data Sync`, `Log Out`; Master Prompt & `SRC-IMG-16` specify no backend).
+- **Alternatives:** (A) Remove `Log Out` and cloud `Data Sync`; keep local profile name + Google Drive backup disconnect inside `SCR-038`; (B) Keep cloud auth (violates offline-first scope).
+- **Impacts:** *Product:* Preserves privacy positioning. *UI/UX:* Changes `SCR-041` Settings layout in Step 02. *Technical:* Eliminates unnecessary auth backend.
+- **Recommended Option:** Option A.
+- **Blocks Step 02:** Yes. **Blocks Step 03:** Yes. **Owner Approval:** Pending.
+
+### `OD-011` — Single-Currency vs Multi-Currency FX Scope (`BLOCKS STEP 02`)
+- **Current Status:** `PROPOSED` (`SRC-IMG-01` has currency selector; Master Prompt mentions historical currency handling).
+- **Alternatives:** (A) Single primary currency across accounts in v1 (snapshotting `currency_code` on historical transactions); (B) Per-account foreign currencies with manual/FX conversion rates.
+- **Impacts:** *Product:* Complexity of totals & Net Worth. *UI/UX:* Account creation & transaction display badges in Step 02. *Technical:* High schema/query impact.
+- **Recommended Option:** Option A for v1.
+- **Blocks Step 02:** Yes. **Blocks Step 03:** Yes. **Owner Approval:** Pending.
+
+### `OD-012` — Home "Total Balance" Card Formula (`BLOCKS STEP 02`)
+- **Current Status:** `PROPOSED` (`SRC-IMG-02` & `SRC-IMG-12` show `Total Balance` header alongside Bank, Wallet, and Credit Card).
+- **Alternatives:** (A) **Net Cash/Card Balance** = `(Bank + Wallet) - Credit Card Outstanding`; (B) **Liquid Balance** = `Bank + Wallet` only (card shown separately).
+- **Impacts:** *Product:* Core KPI semantics. *UI/UX:* Hero card subtitle & breakdown label on `SCR-007` and `SCR-015` in Step 02. *Technical:* One SQL aggregation formula.
+- **Recommended Option:** Option A (`Bank + Wallet - CC Outstanding` with subtitle showing Liquid vs Card Due).
+- **Blocks Step 02:** Yes. **Blocks Step 03:** Yes. **Owner Approval:** Pending.
+
+### `OD-013` — Budget Rollover Behavior (`IMPLEMENTATION-TIME DECISION`)
+- **Current Status:** `PROPOSED`.
+- **Alternatives:** (A) Non-rollover (strict per-period reset) in v1; (B) Optional carry-over of unused surplus/deficit.
+- **Impacts:** *Product:* Simplicity vs advanced budgeting. *UI/UX:* Optional toggle in `SCR-020`. *Technical:* Period boundary SQL complexity.
+- **Recommended Option:** Option A (non-rollover in v1).
+- **Blocks Step 02:** No. **Blocks Step 03:** No. **Owner Approval:** Pending.
+
+### `OD-014` — Charting & XLSX Libraries (`BLOCKS STEP 03`)
+- **Current Status:** `PROPOSED` (RUVILO lacks Donut/Line SVG charts and XLSX parser/writer).
+- **Alternatives:** (A) Custom `react-native-svg` charts + Hermes-safe XLSX package (e.g., `xlsx` / `exceljs` evaluated in Step 03); (B) Third-party chart kit (`victory-native` / Skia).
+- **Impacts:** *Product:* Chart fidelity & Excel portability. *UI/UX:* None for Step 02 wireframes. *Technical:* Bundle size & RN 0.83 New Architecture compatibility.
+- **Recommended Option:** Option A (`react-native-svg` already in RUVILO, zero new native deps).
+- **Blocks Step 02:** No. **Blocks Step 03:** Yes. **Owner Approval:** Pending.
+
+### `OD-015` — Scheduled Auto-Post Catch-Up Behavior (`IMPLEMENTATION-TIME DECISION`)
+- **Current Status:** `PROPOSED`.
+- **Alternatives:** (A) Auto-post up to 12 overdue occurrences silently, prompt batch confirmation if >12; (B) Always confirm overdue occurrences >3.
+- **Impacts:** *Product:* Prevents surprise balance jumps after long inactivity. *UI/UX:* Optional confirmation modal. *Technical:* Low.
+- **Recommended Option:** Option A (or prompt >3 overdue).
+- **Blocks Step 02:** No. **Blocks Step 03:** No. **Owner Approval:** Pending.
+
+---
+
+## 4. Decision History & Change Log
+
+- **2026-12-09 (Initial Step 01):** Created `OD-001`–`OD-015`.
+- **2026-12-09 (Final Audit Correction):** Removed premature `CONFIRMED` label on `OD-002` (reclassified to `PROVISIONAL BASELINE — PENDING OWNER`), added full impact/alternative fields and Step 02/03 blocking classifications to all 15 decisions.

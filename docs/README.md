@@ -1,89 +1,94 @@
-# Finzera — Project Documentation Index (Step 01)
+# Finzera — Step 01 Project Documentation Index
 
-> **Stage:** Step 01 — Complete Project Documentation  
 > **Project:** Finzera — Personal Finance & Expense Management Application  
-> **Repository Branch:** `dev` (`d:\learning\finzera`)  
-> **Reference Foundation:** `D:\learning\RUVILO` (**ANALYZED**)  
-> **Last Updated:** 2026-12-09
+> **Current Phase:** **Step 01 — Project Documentation & Architecture Specification (No Implementation Code Started)**  
+> **Documentation Approval Status:** **DRAFT — PENDING OWNER APPROVAL** (`Step 02 Readiness: NOT READY`)  
+> **Repository Branch:** `dev` (`D:\learning\finzera`)  
+> **Reference Foundation:** `D:\learning\RUVILO` (**ANALYZED** — read-only)  
+> **Last Updated:** 2026-12-09  
 
 ---
 
-## 1. Documentation Governance & Status
+## 1. Step 01 Scope & Source Status
 
-All documentation in this directory follows strict requirement governance:
+This `docs/` directory contains the complete Step 01 requirements, information architecture, technical/database architecture, financial business rules, feature catalog, governance matrices, and testing specifications (`39` Markdown files under `docs/`).
 
-- **CONFIRMED**: Derived directly from explicit user instructions, verified repository assets (`application logo/`, `reference image/`), or inspected RUVILO reference code.
-- **PROPOSED**: Technical or product recommendations authored in Step 01 awaiting owner confirmation.
-- **ASSUMED**: Reasonable baseline assumptions explicitly documented in [ASSUMPTIONS_AND_CONSTRAINTS.md](./00-project-overview/ASSUMPTIONS_AND_CONSTRAINTS.md).
-- **PENDING APPROVAL**: Conflicting or open architectural/product choices recorded in [OPEN_DECISIONS.md](./06-project-governance/OPEN_DECISIONS.md).
-- **OUT OF SCOPE**: Explicitly excluded capabilities for Finzera v1.
-
-> **Important Source Note:** Source B external text specifications (`Expense App Specification.txt`, `Personal Finance UI UX List.txt`, `Personal Finance Features List.txt`, `Personal Finance UI UX Design Specification.txt`, and Revised Application Structure) were not present in the workspace during Step 01. No details from absent files have been fabricated; this gap is formally tracked in `OD-001`.
+- **Source Materials Analyzed:**
+  - Master Prompt & Final Audit Instructions (`SRC-MP`)
+  - Finzera Repository (`LICENSE`, `application logo/*.png` [3 logos], `reference image/*.png` [24 files = 20 unique UI/UX mockups + 4 exact SHA-256 duplicates])
+  - Reference React Native Foundation (`D:\learning\RUVILO`) — inspected read-only and documented in [foundation-analysis.md](./04-technical-architecture/foundation-analysis.md)
+- **Missing Source Materials:**
+  - `Expense App Specification.txt`, `Personal Finance UI UX List.txt`, `Personal Finance Features List.txt`, `Personal Finance UI UX Design Specification.txt`, and Revised Application Structure were **not found** in the workspace or local user directories during Step 01 (see [SOURCE_RECONCILIATION_REPORT.md](./06-project-governance/SOURCE_RECONCILIATION_REPORT.md) and `OD-001`).
+- **Open Decisions & Step 02 Entry Criteria:**
+  - `15` open decisions (`OD-001`–`OD-015`) are tracked in [OPEN_DECISIONS.md](./06-project-governance/OPEN_DECISIONS.md), including **`8` Step 02 blockers** (`OD-001`, `OD-002`, `OD-003`, `OD-004`, `OD-005`, `OD-010`, `OD-011`, `OD-012`).
+  - Step 02 (**Detailed UI/UX Documentation**) may begin only after all conditions in [STEP_01_EXIT_CRITERIA.md](./06-project-governance/STEP_01_EXIT_CRITERIA.md) are satisfied and signed off by the owner.
 
 ---
 
-## 2. Documentation Map
+## 2. Documentation Map (`39` Files)
 
-### 00 — Project Overview
+### 00 — Project Overview (`5`)
 | Document | Purpose | Link |
 |---|---|---|
 | Project Overview | Executive summary, problem statement, objectives, architecture summary | [PROJECT_OVERVIEW.md](./00-project-overview/PROJECT_OVERVIEW.md) |
-| Product Vision | Target users, personas, value proposition, long-term direction | [PRODUCT_VISION.md](./00-project-overview/PRODUCT_VISION.md) |
+| Product Vision | Target users, personas, value proposition, brand direction | [PRODUCT_VISION.md](./00-project-overview/PRODUCT_VISION.md) |
 | Project Scope | In-scope modules, v1 boundaries, out-of-scope exclusions | [PROJECT_SCOPE.md](./00-project-overview/PROJECT_SCOPE.md) |
 | Assumptions & Constraints | Technical/product assumptions, constraints, external dependencies | [ASSUMPTIONS_AND_CONSTRAINTS.md](./00-project-overview/ASSUMPTIONS_AND_CONSTRAINTS.md) |
 | Glossary | Canonical domain, accounting, and technical terminology | [GLOSSARY.md](./00-project-overview/GLOSSARY.md) |
 
-### 01 — Product Requirements
+### 01 — Product Requirements (`6`)
 | Document | Purpose | Link |
 |---|---|---|
-| Product Requirements Document | Strategic product goals, product requirements (`PR-*`), release framing | [PRD.md](./01-product-requirements/PRD.md) |
+| Product Requirements Document | Strategic product goals, product requirements (`PR-001..025`), release framing | [PRD.md](./01-product-requirements/PRD.md) |
 | Functional Requirements Document | End-to-end module functional behaviors & lifecycles | [FRD.md](./01-product-requirements/FRD.md) |
 | Software Requirements Specification | IEEE-style system interfaces, constraints, and formal spec | [SRS.md](./01-product-requirements/SRS.md) |
-| Functional Requirements Catalog | Atomic, numbered functional requirements (`FR-*`) with full attributes | [FUNCTIONAL_REQUIREMENTS.md](./01-product-requirements/FUNCTIONAL_REQUIREMENTS.md) |
-| Non-Functional Requirements | Measurable security, performance, reliability, offline, accessibility (`NFR-*`) | [NON_FUNCTIONAL_REQUIREMENTS.md](./01-product-requirements/NON_FUNCTIONAL_REQUIREMENTS.md) |
+| Functional Requirements Catalog | `35` atomic functional requirements (`FR-*`) with 16 attributes each | [FUNCTIONAL_REQUIREMENTS.md](./01-product-requirements/FUNCTIONAL_REQUIREMENTS.md) |
+| Non-Functional Requirements | `28` measurable security, performance, reliability, offline, accessibility specs (`NFR-*`) | [NON_FUNCTIONAL_REQUIREMENTS.md](./01-product-requirements/NON_FUNCTIONAL_REQUIREMENTS.md) |
 | Acceptance Criteria | Verifiable Given/When/Then criteria mapped to `PR-*`, `FR-*`, `NFR-*` | [ACCEPTANCE_CRITERIA.md](./01-product-requirements/ACCEPTANCE_CRITERIA.md) |
 
-### 02 — Product Design & Information Architecture
+### 02 — Product Design & Information Architecture (`6`)
 | Document | Purpose | Link |
 |---|---|---|
-| Information Architecture | 5-tab taxonomy, More hub hierarchy, data/entity domain grouping | [INFORMATION_ARCHITECTURE.md](./02-product-design/INFORMATION_ARCHITECTURE.md) |
-| Navigation Specification | Stack/tab/modal/sheet routing specification & deep-link contracts | [NAVIGATION_SPECIFICATION.md](./02-product-design/NAVIGATION_SPECIFICATION.md) |
-| Screen Inventory | Complete register of screens (`SCR-001`..`SCR-045`) with dependencies | [SCREEN_INVENTORY.md](./02-product-design/SCREEN_INVENTORY.md) |
-| User Flows | End-to-end operational flows including full transaction lifecycles | [USER_FLOWS.md](./02-product-design/USER_FLOWS.md) |
+| Information Architecture | 5-tab taxonomy (`Home/Transactions/Calendar/Analysis/More`), 14 `More` destinations | [INFORMATION_ARCHITECTURE.md](./02-product-design/INFORMATION_ARCHITECTURE.md) |
+| Navigation Specification | Root stack + 5-tab `WorkspaceShell` routing specification & deep-link rules | [NAVIGATION_SPECIFICATION.md](./02-product-design/NAVIGATION_SPECIFICATION.md) |
+| Screen Inventory | Complete register of `45` screens (`SCR-001..045`) with dependencies | [SCREEN_INVENTORY.md](./02-product-design/SCREEN_INVENTORY.md) |
+| User Flows | End-to-end operational flows including full transaction & backup lifecycles | [USER_FLOWS.md](./02-product-design/USER_FLOWS.md) |
 | Design System Requirements | Visual direction, brand tokens, typography, theme parity, accessibility | [DESIGN_SYSTEM_REQUIREMENTS.md](./02-product-design/DESIGN_SYSTEM_REQUIREMENTS.md) |
-| Reference Image Catalog | Detailed UI/UX analysis of all 20 unique mockups + 4 duplicates | [REFERENCE_IMAGE_CATALOG.md](./02-product-design/REFERENCE_IMAGE_CATALOG.md) |
+| Reference Image Catalog | Detailed UI/UX analysis of all `20` unique mockups + `4` SHA-256 duplicates | [REFERENCE_IMAGE_CATALOG.md](./02-product-design/REFERENCE_IMAGE_CATALOG.md) |
 
-### 04 — Technical Architecture & Business Rules
+### 04 — Technical Architecture & Business Rules (`9`)
 | Document | Purpose | Link |
 |---|---|---|
-| Technical Architecture | Tech stack, offline-first runtime, encryption, Drive backup integration | [TECHNICAL_ARCHITECTURE.md](./04-technical-architecture/TECHNICAL_ARCHITECTURE.md) |
-| Application Architecture | Layered modular architecture, DI container, state & navigation boundary | [APPLICATION_ARCHITECTURE.md](./04-technical-architecture/APPLICATION_ARCHITECTURE.md) |
-| Database Design | SQLite/SQLCipher schema, DDL specs, constraints, indexes, Mermaid ERD | [DATABASE_DESIGN.md](./04-technical-architecture/DATABASE_DESIGN.md) |
+| Technical Architecture | Evaluated tech stack, offline-first runtime, encryption, Drive backup | [TECHNICAL_ARCHITECTURE.md](./04-technical-architecture/TECHNICAL_ARCHITECTURE.md) |
+| Application Architecture | Layered modular architecture, DI container, state & ESLint isolation | [APPLICATION_ARCHITECTURE.md](./04-technical-architecture/APPLICATION_ARCHITECTURE.md) |
+| Database Design | `21`-table SQLCipher schema, constraints, indexes, Mermaid `erDiagram` | [DATABASE_DESIGN.md](./04-technical-architecture/DATABASE_DESIGN.md) |
 | Data Model | Domain entities, minor-unit money semantics, invariants, state machines | [DATA_MODEL.md](./04-technical-architecture/DATA_MODEL.md) |
-| Financial Business Rules | 18 deterministic financial rules (`BR-FIN-001`..`018`) with worked math | [FINANCIAL_BUSINESS_RULES.md](./04-technical-architecture/FINANCIAL_BUSINESS_RULES.md) |
-| Security Architecture | SQLCipher, KeyStore/SecureStore, PIN/PBKDF2, Biometrics, FLAG_SECURE | [SECURITY_ARCHITECTURE.md](./04-technical-architecture/SECURITY_ARCHITECTURE.md) |
-| Backup & Restore Architecture | Encrypted `.fzbak` streaming archive, Google Drive AppData, crash recovery | [BACKUP_RESTORE_ARCHITECTURE.md](./04-technical-architecture/BACKUP_RESTORE_ARCHITECTURE.md) |
-| Error Handling | Typed error taxonomy, redaction, transaction rollback, UI recovery | [ERROR_HANDLING.md](./04-technical-architecture/ERROR_HANDLING.md) |
+| Financial Business Rules | `18` deterministic financial rules (`BR-FIN-001..018`) with worked math | [FINANCIAL_BUSINESS_RULES.md](./04-technical-architecture/FINANCIAL_BUSINESS_RULES.md) |
+| Security Architecture | SQLCipher, SecureStore, PIN/PBKDF2 (`600,000` iter), Biometrics, `FLAG_SECURE` | [SECURITY_ARCHITECTURE.md](./04-technical-architecture/SECURITY_ARCHITECTURE.md) |
+| Backup & Restore Architecture | Encrypted `.fzbak` streaming archive, Google Drive `appDataFolder`, atomic restore | [BACKUP_RESTORE_ARCHITECTURE.md](./04-technical-architecture/BACKUP_RESTORE_ARCHITECTURE.md) |
+| Error Handling | Typed error taxonomy, secret redaction, transaction rollback, UI recovery | [ERROR_HANDLING.md](./04-technical-architecture/ERROR_HANDLING.md) |
 | Foundation Analysis (RUVILO) | Evidence-based audit of `D:\learning\RUVILO` (**ANALYZED**) | [foundation-analysis.md](./04-technical-architecture/foundation-analysis.md) |
 
-### 05 — Feature Catalog
+### 05 — Feature Catalog (`3`)
 | Document | Purpose | Link |
 |---|---|---|
-| Feature Catalog | Complete 21-module feature register (`FEAT-*`) with full lifecycle specs | [FEATURE_CATALOG.md](./05-feature-catalog/FEATURE_CATALOG.md) |
-| Feature Dependencies | Dependency DAG, module coupling, build-order prerequisites | [FEATURE_DEPENDENCIES.md](./05-feature-catalog/FEATURE_DEPENDENCIES.md) |
-| Feature Priority | MoSCoW & phased wave prioritization for implementation | [FEATURE_PRIORITY.md](./05-feature-catalog/FEATURE_PRIORITY.md) |
+| Feature Catalog | `50` features across all `21` modules (`FEAT-*`) with full attributes | [FEATURE_CATALOG.md](./05-feature-catalog/FEATURE_CATALOG.md) |
+| Feature Dependencies | Module dependency DAG & prerequisites matrix | [FEATURE_DEPENDENCIES.md](./05-feature-catalog/FEATURE_DEPENDENCIES.md) |
+| Feature Priority | MoSCoW & Wave 1–3 implementation roadmap | [FEATURE_PRIORITY.md](./05-feature-catalog/FEATURE_PRIORITY.md) |
 
-### 06 — Project Governance
+### 06 — Project Governance (`5`)
 | Document | Purpose | Link |
 |---|---|---|
-| Requirements Traceability | End-to-end matrix (`Source -> PR -> FR -> FEAT -> BR -> TC`) | [REQUIREMENTS_TRACEABILITY.md](./06-project-governance/REQUIREMENTS_TRACEABILITY.md) |
-| Open Decisions | Conflicts, unresolved technical/product decisions (`OD-001`..`OD-015`) | [OPEN_DECISIONS.md](./06-project-governance/OPEN_DECISIONS.md) |
-| Documentation Audit | Step 01 completeness, consistency, and source-gap validation report | [DOCUMENTATION_AUDIT.md](./06-project-governance/DOCUMENTATION_AUDIT.md) |
+| Requirements Traceability | End-to-end matrix (`Source -> PR -> FR/NFR -> FEAT -> BR -> AC -> TC`) | [REQUIREMENTS_TRACEABILITY.md](./06-project-governance/REQUIREMENTS_TRACEABILITY.md) |
+| Open Decisions | `15` conflicts & unresolved items (`OD-001..015`) with blocking status | [OPEN_DECISIONS.md](./06-project-governance/OPEN_DECISIONS.md) |
+| Documentation Audit | Final Step 01 verification, corrections, and file count audit | [DOCUMENTATION_AUDIT.md](./06-project-governance/DOCUMENTATION_AUDIT.md) |
+| Source Reconciliation Report | Source-by-source availability & comparison matrix | [SOURCE_RECONCILIATION_REPORT.md](./06-project-governance/SOURCE_RECONCILIATION_REPORT.md) |
+| Step 01 Exit Criteria | Measurable exit checks & Step 02 readiness gate | [STEP_01_EXIT_CRITERIA.md](./06-project-governance/STEP_01_EXIT_CRITERIA.md) |
 
-### 07 — Testing & Quality
+### 07 — Testing & Quality (`4`)
 | Document | Purpose | Link |
 |---|---|---|
 | Testing Strategy | Test pyramid, offline/device/encryption/backup test methodology | [TESTING_STRATEGY.md](./07-testing-and-quality/TESTING_STRATEGY.md) |
-| Test Cases | Functional, navigation, security, backup/restore test suite (`TC-*`) | [TEST_CASES.md](./07-testing-and-quality/TEST_CASES.md) |
-| Financial Validation Tests | Ledger math, integer paise, transfers, CC & debt precision tests | [FINANCIAL_VALIDATION_TESTS.md](./07-testing-and-quality/FINANCIAL_VALIDATION_TESTS.md) |
-| Quality Gates | Pre-implementation, PR, and release quality criteria | [QUALITY_GATES.md](./07-testing-and-quality/QUALITY_GATES.md) |
+| Test Cases | Functional, navigation, security, backup/restore, NFR test suite (`TC-*`) | [TEST_CASES.md](./07-testing-and-quality/TEST_CASES.md) |
+| Financial Validation Tests | Minor-unit ledger math, transfers, CC & debt precision tests (`TC-FIN-001..013`) | [FINANCIAL_VALIDATION_TESTS.md](./07-testing-and-quality/FINANCIAL_VALIDATION_TESTS.md) |
+| Quality Gates | Step 01 exit, PR merge, and release quality gates | [QUALITY_GATES.md](./07-testing-and-quality/QUALITY_GATES.md) |

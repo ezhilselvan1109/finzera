@@ -1,46 +1,83 @@
 # Requirements Traceability Matrix — Finzera
 
 > **Document ID:** `DOC-GOV-001`  
-> **Chain:** `Source -> Product Req (PR) -> Functional Req (FR) -> Feature (FEAT) -> Business Rule (BR) -> Test Case (TC) -> Future Task Wave`  
+> **Chain:** `Source -> Product Req (PR) -> Functional / Non-Functional Req (FR / NFR) -> Feature (FEAT) -> Business Rule (BR) -> Acceptance Criteria (AC) -> Test Case (TC) -> Future Task`  
 > **Status:** Draft (Step 01)  
 > **Last Updated:** 2026-12-09  
 
 ---
 
-## 1. End-to-End Traceability Matrix
+## 1. Complete Functional & Product Traceability Matrix
 
-| Source Ref | Product Req | Functional / NFR | Feature ID | Business Rule(s) | Test Case(s) | Future Task Ref |
-|---|---|---|---|---|---|---|
-| `SRC-MP`, `SRC-IMG-16`, `SRC-RUV` | `PR-001` | `NFR-OFF-001..003` | `FEAT-01-01..21-02` | — | `TC-FND-001..TC-SRC-002` | Wave 1–3 (`W1-T01`) |
-| `SRC-MP`, `SRC-RUV` | `PR-002` | `NFR-REL-001` | `FEAT-03-01..06`, `FEAT-05-01..03` | `BR-FIN-011` | `TC-FIN-001..011` | Wave 1 (`W1-T02`) |
-| `SRC-RUV`, `SRC-IMG-01` | `PR-003` | `FR-FND-001`, `FR-FND-002` | `FEAT-01-01`, `FEAT-01-02` | — | `TC-FND-001..004` | Wave 1 (`W1-T03`) |
-| `SRC-MP`, `SRC-IMG-01` | `PR-004` | `FR-HOM-002`, `NFR-ACC-001` | `FEAT-02-01..04` | — | `TC-NAV-001` | Wave 1 (`W1-T04`) |
-| `SRC-IMG-01`, `SRC-IMG-02` | `PR-005` | `FR-HOM-001`, `FR-HOM-002` | `FEAT-02-01..04` | `BR-FIN-001`, `BR-FIN-018` | `TC-HOM-001..004` | Wave 1 (`W1-T08`) |
-| `SRC-MP`, `SRC-IMG-03..05` | `PR-006` | `FR-TRN-001..006` | `FEAT-03-01..06` | `BR-FIN-001..003`, `009`, `013`, `014` | `TC-TRN-001..006`, `TC-FIN-001..006` | Wave 1 (`W1-T07`) / Wave 2 (`W2-T01`) |
-| `SRC-MP`, `SRC-IMG-12` | `PR-007` | `FR-ACC-001..003` | `FEAT-05-01..03` | `BR-FIN-002`, `003`, `010`, `012`, `016` | `TC-ACC-001..003`, `TC-FIN-003`, `009` | Wave 1 (`W1-T05`) / Wave 2 (`W2-T02`) |
-| `SRC-MP` | `PR-008` | `FR-TRN-001..006`, `FR-DBT-002` | `FEAT-03-01..06`, `FEAT-09-02..03` | `BR-FIN-001..018` | `TC-FIN-001..011` | Wave 1–2 |
-| `SRC-MP`, `SRC-IMG-01`, `05` | `PR-009` | `FR-CAT-001`, `FR-TAG-001` | `FEAT-07-01..02`, `FEAT-08-01` | `BR-FIN-010` | `TC-CAT-001..002`, `TC-TAG-001` | Wave 1 (`W1-T06`) |
-| `SRC-IMG-10`, `SRC-MP` | `PR-010` | `FR-BUD-001` | `FEAT-06-01`, `FEAT-06-02` | `BR-FIN-001`, `013`, `014` | `TC-BUD-001..002` | Wave 2 (`W2-T03`) |
-| `SRC-IMG-14`, `SRC-MP` | `PR-011` | `FR-SCH-001`, `FR-SCH-002` | `FEAT-04-01`, `FEAT-04-02` | `BR-FIN-001..003` | `TC-SCH-001..002` | Wave 2 (`W2-T04`) |
-| `SRC-MP`, `SRC-IMG-01` | `PR-012` | `FR-DBT-001`, `FR-DBT-002` | `FEAT-09-01..03` | `BR-FIN-004..009`, `015` | `TC-DBT-001..003`, `TC-FIN-007..008` | Wave 2 (`W2-T05`) |
-| `SRC-IMG-06`, `SRC-IMG-07` | `PR-013` | `FR-CAL-001` | `FEAT-10-01`, `FEAT-10-02` | `BR-FIN-001` | `TC-CAL-001..002` | Wave 2 (`W2-T06`) |
-| `SRC-IMG-11`, `15`, `19` | `PR-014` | `FR-ANA-001`, `FR-INS-001` | `FEAT-11-01..02`, `FEAT-20-01` | `BR-FIN-001`, `011`, `013`, `014` | `TC-ANA-001..002`, `TC-INS-001` | Wave 3 (`W3-T01`) |
-| `SRC-IMG-01`, `SRC-MP` | `PR-015` | `FR-SAV-001` | `FEAT-16-01` | `BR-FIN-017` | `TC-SAV-001` | Wave 3 (`W3-T02`) |
-| `SRC-IMG-01`, `SRC-MP` | `PR-016` | `FR-SUB-001` | `FEAT-19-01` | `BR-FIN-011` | `TC-SUB-001` | Wave 2 (`W2-T07`) |
-| `SRC-IMG-01`, `SRC-MP` | `PR-017` | `FR-NW-001` | `FEAT-17-01` | `BR-FIN-018` | `TC-NW-001`, `TC-FIN-009` | Wave 3 (`W3-T03`) |
-| `SRC-IMG-05`, `SRC-RUV` | `PR-018` | `FR-RCP-001` | `FEAT-18-01` | `NFR-REL-005` | `TC-RCP-001` | Wave 3 (`W3-T04`) |
-| `SRC-IMG-13`, `SRC-MP` | `PR-019` | `FR-NOT-001` | `FEAT-13-01`, `FEAT-13-02` | — | `TC-NOT-001..002` | Wave 2 (`W2-T08`) |
-| `SRC-IMG-17`, `SRC-RUV` | `PR-020` | `FR-BAK-001`, `FR-BAK-002` | `FEAT-14-01`, `FEAT-14-02` | `NFR-SEC-003`, `NFR-REL-004` | `TC-BAK-001..006` | Wave 3 (`W3-T05`) |
-| `SRC-IMG-18`, `SRC-MP` | `PR-021` | `FR-BAK-003` | `FEAT-14-03`, `FEAT-14-04` | `BR-FIN-009` | `TC-BAK-007..008` | Wave 3 (`W3-T06`) |
-| `SRC-IMG-16`, `SRC-RUV` | `PR-022` | `FR-SEC-001`, `NFR-SEC-001..007` | `FEAT-15-01..04` | — | `TC-SEC-001..006` | Wave 1 (`W1-T03`) / Wave 3 (`W3-T07`) |
-| `SRC-IMG-13`, `SRC-RUV` | `PR-023` | `FR-SET-001` | `FEAT-12-01`, `FEAT-12-02` | — | `TC-SET-001..002` | Wave 1 (`W1-T03`) / Wave 2 |
-| `SRC-IMG-03`, `08`, `09` | `PR-024` | `FR-TRN-007`, `FR-SRC-001` | `FEAT-03-07`, `FEAT-21-01..02` | — | `TC-TRN-007`, `TC-SRC-001..002` | Wave 1 (`W1-T07`) / Wave 3 (`W3-T08`) |
-| `SRC-MP`, `SRC-RUV` | `PR-025` | `FR-FND-001`, `NFR-REL-004` | `FEAT-01-03` | — | `TC-FND-005` | Wave 3 (`W3-T09`) |
+| Source Ref | Product Req | Functional Req | Feature ID | Business Rule(s) | Acceptance Criteria | Test Case(s) | Future Wave |
+|---|---|---|---|---|---|---|---|
+| `SRC-RUV`, `SRC-MP` | `PR-001`, `PR-025` | `FR-FND-001` | `FEAT-01-01`, `FEAT-01-03` | — | `AC-FND-001` | `TC-FND-001`, `TC-FND-002`, `TC-FND-003`, `TC-FND-005` | Wave 1 / 3 |
+| `SRC-IMG-01`, `SRC-RUV` | `PR-003` | `FR-FND-002` | `FEAT-01-02` | `ASM-003` | `AC-FND-002` | `TC-FND-004` | Wave 1 |
+| `SRC-IMG-02`, `SRC-IMG-16` | `PR-005` | `FR-HOM-001` | `FEAT-02-01` | `BR-FIN-018` | `AC-HOM-001` | `TC-HOM-001` | Wave 1 |
+| `SRC-MP`, `SRC-IMG-01..02` | `PR-004`, `PR-005` | `FR-HOM-002` | `FEAT-02-02`, `FEAT-02-03`, `FEAT-02-04` | `BR-FIN-001`, `BR-FIN-004`, `BR-FIN-005`, `BR-FIN-010` | `AC-HOM-002` | `TC-HOM-002`, `TC-HOM-003`, `TC-HOM-004`, `TC-NAV-001` | Wave 1 |
+| `SRC-MP`, `SRC-IMG-04` | `PR-006`, `PR-008` | `FR-TRN-001` | `FEAT-03-01` | `BR-FIN-002`, `BR-FIN-011` | `AC-TRN-001` | `TC-TRN-001`, `TC-FIN-001`, `TC-FIN-003` | Wave 1 |
+| `SRC-MP`, `SRC-IMG-04` | `PR-006`, `PR-008` | `FR-TRN-002` | `FEAT-03-02` | `BR-FIN-011` | `AC-TRN-002` | `TC-TRN-002` | Wave 1 |
+| `SRC-MP`, `SRC-IMG-04` | `PR-006`, `PR-008` | `FR-TRN-003` | `FEAT-03-03` | `BR-FIN-001`, `BR-FIN-003`, `BR-FIN-016` | `AC-TRN-003` | `TC-TRN-003`, `TC-FIN-002`, `TC-FIN-003`, `TC-FIN-012` | Wave 1 |
+| `SRC-MP` | `PR-006`, `PR-008` | `FR-TRN-004` | `FEAT-03-04` | `BR-FIN-014` | `AC-TRN-004` | `TC-TRN-004`, `TC-FIN-004` | Wave 2 |
+| `SRC-MP`, `SRC-IMG-05` | `PR-006`, `PR-008` | `FR-TRN-005` | `FEAT-03-05` | `BR-FIN-009`, `BR-FIN-015` | `AC-TRN-005` | `TC-TRN-005`, `TC-FIN-005`, `TC-FIN-012` | Wave 1 |
+| `SRC-MP` | `PR-006`, `PR-008` | `FR-TRN-006` | `FEAT-03-06` | `BR-FIN-013` | `AC-TRN-006` | `TC-TRN-006`, `TC-FIN-006` | Wave 2 |
+| `SRC-IMG-03`, `SRC-IMG-08` | `PR-006`, `PR-024` | `FR-TRN-007` | `FEAT-03-07`, `FEAT-21-02` | `BR-FIN-001` | `AC-TRN-007` | `TC-TRN-007`, `TC-SRC-002` | Wave 1 |
+| `SRC-IMG-14`, `SRC-MP` | `PR-011` | `FR-SCH-001` | `FEAT-04-01` | `BR-FIN-001` | `AC-SCH-001` | `TC-SCH-001` | Wave 2 |
+| `SRC-IMG-14`, `SRC-MP` | `PR-011` | `FR-SCH-002` | `FEAT-04-02` | `BR-FIN-001`, `BR-FIN-002`, `BR-FIN-003` | `AC-SCH-002` | `TC-SCH-002` | Wave 2 |
+| `SRC-IMG-12`, `SRC-MP` | `PR-007` | `FR-ACC-001` | `FEAT-05-01` | `BR-FIN-010`, `BR-FIN-012` | `AC-ACC-001` | `TC-ACC-001`, `TC-FIN-010` | Wave 1 |
+| `SRC-IMG-01`, `SRC-IMG-12` | `PR-007`, `PR-008` | `FR-ACC-002` | `FEAT-05-02` | `BR-FIN-002`, `BR-FIN-003`, `BR-FIN-016` | `AC-ACC-002` | `TC-ACC-002`, `TC-FIN-003` | Wave 1 |
+| `SRC-MP` | `PR-007` | `FR-ACC-003` | `FEAT-05-03` | `BR-FIN-012` | `AC-ACC-003` | `TC-ACC-003`, `TC-FIN-009` | Wave 2 |
+| `SRC-IMG-10`, `SRC-MP` | `PR-010` | `FR-BUD-001` | `FEAT-06-01`, `FEAT-06-02` | `BR-FIN-001`, `BR-FIN-011`, `BR-FIN-013`, `BR-FIN-014` | `AC-BUD-001` | `TC-BUD-001`, `TC-BUD-002` | Wave 2 |
+| `SRC-IMG-01`, `SRC-MP` | `PR-009` | `FR-CAT-001` | `FEAT-07-01`, `FEAT-07-02` | `BR-FIN-010` | `AC-CAT-001` | `TC-CAT-001`, `TC-CAT-002`, `TC-FIN-010` | Wave 1 |
+| `SRC-IMG-05`, `SRC-IMG-09`, `SRC-MP` | `PR-009` | `FR-TAG-001` | `FEAT-08-01` | — | `AC-TAG-001` | `TC-TAG-001` | Wave 1 |
+| `SRC-MP` | `PR-012` | `FR-DBT-001` | `FEAT-09-01` | — | `AC-DBT-001` | `TC-DBT-001` | Wave 2 |
+| `SRC-MP`, `SRC-IMG-01` | `PR-008`, `PR-012` | `FR-DBT-002` | `FEAT-09-02`, `FEAT-09-03` | `BR-FIN-004`, `BR-FIN-005`, `BR-FIN-006`, `BR-FIN-007`, `BR-FIN-008`, `BR-FIN-009`, `BR-FIN-015` | `AC-DBT-002` | `TC-DBT-002`, `TC-DBT-003`, `TC-FIN-007`, `TC-FIN-008`, `TC-FIN-012` | Wave 2 |
+| `SRC-IMG-06`, `SRC-IMG-07` | `PR-013` | `FR-CAL-001` | `FEAT-10-01`, `FEAT-10-02` | `BR-FIN-001` | `AC-CAL-001` | `TC-CAL-001`, `TC-CAL-002` | Wave 2 |
+| `SRC-IMG-11`, `15`, `19` | `PR-014` | `FR-ANA-001` | `FEAT-11-01`, `FEAT-11-02` | `BR-FIN-001`, `BR-FIN-011`, `BR-FIN-013`, `BR-FIN-014`, `BR-FIN-018` | `AC-ANA-001` | `TC-ANA-001`, `TC-ANA-002` | Wave 3 |
+| `SRC-IMG-13`, `SRC-RUV` | `PR-023` | `FR-SET-001` | `FEAT-12-01`, `FEAT-12-02` | `BR-FIN-011` | `AC-SET-001` | `TC-SET-001`, `TC-SET-002`, `TC-FIN-013` | Wave 1 / 2 |
+| `SRC-IMG-13`, `SRC-MP` | `PR-019` | `FR-NOT-001` | `FEAT-13-01`, `FEAT-13-02` | — | `AC-NOT-001` | `TC-NOT-001`, `TC-NOT-002` | Wave 2 |
+| `SRC-IMG-17`, `SRC-RUV` | `PR-020` | `FR-BAK-001` | `FEAT-14-01` | — | `AC-BAK-001` | `TC-BAK-001`, `TC-BAK-002`, `TC-BAK-003` | Wave 3 |
+| `SRC-IMG-17`, `SRC-RUV` | `PR-020` | `FR-BAK-002` | `FEAT-14-02` | — | `AC-BAK-002` | `TC-BAK-004`, `TC-BAK-005`, `TC-BAK-006` | Wave 3 |
+| `SRC-IMG-18`, `SRC-MP` | `PR-021` | `FR-BAK-003` | `FEAT-14-03`, `FEAT-14-04` | `BR-FIN-001`, `BR-FIN-011` | `AC-BAK-003` | `TC-BAK-007`, `TC-BAK-008` | Wave 3 |
+| `SRC-IMG-16`, `SRC-RUV` | `PR-022` | `FR-SEC-001` | `FEAT-15-01`, `FEAT-15-02`, `FEAT-15-03`, `FEAT-15-04` | — | `AC-SEC-001` | `TC-SEC-001`, `TC-SEC-002`, `TC-SEC-003`, `TC-SEC-004`, `TC-SEC-005`, `TC-SEC-006` | Wave 1 / 3 |
+| `SRC-IMG-01`, `SRC-MP` | `PR-015` | `FR-SAV-001` | `FEAT-16-01` | `BR-FIN-017` | `AC-SAV-001` | `TC-SAV-001` | Wave 3 |
+| `SRC-IMG-01`, `SRC-MP` | `PR-017` | `FR-NW-001` | `FEAT-17-01` | `BR-FIN-018` | `AC-NW-001` | `TC-NW-001`, `TC-FIN-009` | Wave 3 |
+| `SRC-IMG-05`, `SRC-RUV` | `PR-018` | `FR-RCP-001` | `FEAT-18-01` | — | `AC-RCP-001` | `TC-RCP-001` | Wave 3 |
+| `SRC-IMG-01`, `SRC-IMG-14`, `SRC-MP` | `PR-016` | `FR-SUB-001` | `FEAT-19-01` | `BR-FIN-011` | `AC-SUB-001` | `TC-SUB-001` | Wave 2 |
+| `SRC-IMG-11`, `SRC-IMG-19` | `PR-014` | `FR-INS-001` | `FEAT-20-01` | `BR-FIN-011` | `AC-INS-001` | `TC-INS-001` | Wave 3 |
+| `SRC-IMG-03`, `08`, `09`, `SRC-MP` | `PR-024` | `FR-SRC-001` | `FEAT-21-01`, `FEAT-21-02` | — | `AC-SRC-001` | `TC-SRC-001`, `TC-SRC-002` | Wave 1 / 3 |
 
 ---
 
-## 2. Uncovered Requirements, Duplications & Conflicts Summary
+## 2. Complete Non-Functional Traceability Matrix (`NFR-*`)
 
-1. **Missing Source B Gap (`OD-001`):** External text files (`Expense App Specification.txt`, `Personal Finance UI UX List.txt`, `Personal Finance Features List.txt`, etc.) were not in the workspace during Step 01. All requirements currently trace to `SRC-MP` (Master Prompt + Confirmation Prompt), `SRC-REPO`, `SRC-IMG-01..20`, and `SRC-RUV`. Once Source B `.txt` files are added, a traceability reconciliation pass must verify every granular bullet against this matrix.
-2. **Duplicated Reference Assets Detected:** 4 exact duplicate PNG files in `reference image/` (`Budget Management (1)`, `Calendar View (1)`, `Calendar View (2)`, `Transaction Details (1)`) were consolidated to canonical IDs (`SRC-IMG-10`, `SRC-IMG-07`, `SRC-IMG-05`).
-3. **Unresolved Conflicts:** Recorded in [OPEN_DECISIONS.md](./OPEN_DECISIONS.md) (`OD-001`..`OD-015`). Zero conflicts were silently merged.
+| NFR ID | Product Req / Source | Architectural Control | Linked Test Case(s) |
+|---|---|---|---|
+| `NFR-PERF-001` | `PR-001`, `SRC-RUV` | Lazy container init + indexed startup queries | `TC-PERF-001` |
+| `NFR-PERF-002` | `PR-006`, `PR-024` | SQLite composite indexes (`idx_tx_*`) | `TC-PERF-001` |
+| `NFR-PERF-003` | `PR-006` | Single `BEGIN IMMEDIATE` write cycle | `TC-PERF-001` |
+| `NFR-PERF-004` | `PR-014`, `SRC-RUV` | Pre-aggregated SQL queries & `expo-print`/CSV writer | `TC-PERF-001`, `TC-ANA-002` |
+| `NFR-PERF-005` | `PR-020`, `SRC-RUV` | Streaming 1 MiB chunk `.fzbak` (`ChunkedArchiveFormat`) | `TC-BAK-001` |
+| `NFR-SEC-001` | `PR-022`, `SRC-RUV` | SQLCipher AES-256 + fail-closed `PRAGMA cipher_version` | `TC-FND-001`, `TC-FND-002` |
+| `NFR-SEC-002` | `PR-022`, `SRC-RUV` | `expo-secure-store` + CSPRNG/`randomblob(32)` + `FORBIDDEN_SECRET_PATTERNS` | `TC-SEC-001` |
+| `NFR-SEC-003` | `PR-020`, `SRC-RUV` | AES-256-GCM + PBKDF2 (`600,000` iter) + non-SQLite magic check | `TC-BAK-001`, `TC-BAK-005` |
+| `NFR-SEC-004` | `PR-022`, `SRC-RUV` | `Logger` & `ErrorBoundary` secret redaction | `TC-SEC-005` |
+| `NFR-SEC-005` | `PR-022`, `SRC-RUV` | `allowBackup: false` + `withFlagSecure.js` | `TC-SEC-005` |
+| `NFR-SEC-006` | `PR-022`, `SRC-RUV` | `AppPinPolicy` exponential throttling (`30s..300s`) | `TC-SEC-002` |
+| `NFR-SEC-007` | `PR-020`, `SRC-RUV` | Native Play Services `drive.appdata` only, zero `client_secret` | `TC-BAK-001` |
+| `NFR-REL-001` | `PR-002`, `SRC-MP` | Integer minor-unit storage + `BigInt` rounding | `TC-FIN-001` |
+| `NFR-REL-002` | `PR-008`, `SRC-RUV` | Serialized `TransactionManager` (`BEGIN IMMEDIATE` / `ROLLBACK`) | `TC-FIN-011` |
+| `NFR-REL-003` | `PR-002`, `SRC-RUV` | `PRAGMA foreign_keys = ON` + `PRAGMA foreign_key_check` | `TC-FND-003` |
+| `NFR-REL-004` | `PR-020`, `SRC-RUV` | `RestoreStateStore` safety snapshot & startup rollback | `TC-BAK-006` |
+| `NFR-REL-005` | `PR-018`, `SRC-RUV` | SHA-256 & byte-size manifest verification | `TC-BAK-003`, `TC-RCP-001` |
+| `NFR-OFF-001` | `PR-001`, `SRC-MP` | Zero-network core runtime across 20 modules | `TC-FND-004`, `TC-FND-005` |
+| `NFR-OFF-002` | `PR-001`, `PR-020` | `DEFERRED_OFFLINE` / `DEFERRED_WIFI_ONLY` in backup scheduler | `TC-BAK-002` |
+| `NFR-OFF-003` | `PR-001`, `SRC-MP` | Zero proprietary Finzera backend servers | `TC-FND-004` |
+| `NFR-ACC-001` | `PR-004`, `SRC-RUV` | `minTouchTargetDp: 48` token enforcement | `TC-NAV-001` |
+| `NFR-ACC-002` | `PR-023`, `SRC-IMG-02..19` | WCAG AA contrast across Light & Dark tokens | `TC-SET-001`, `TC-NAV-001` |
+| `NFR-ACC-003` | `PR-004` | Screen-reader `accessibilityRole` / `accessibilityLabel` | `TC-NAV-001` |
+| `NFR-ACC-004` | `PR-023`, `SRC-RUV` | `tabular-nums` + locale date/number formatting | `TC-SET-002` |
+| `NFR-MNT-001` | `SRC-RUV` | `tsc --noEmit` + ESLint domain/screen isolation rules | `TC-MNT-001` |
+| `NFR-MNT-002` | `SRC-RUV` | Jest unit + integration + financial validation suite | `TC-MNT-001` |
+| `NFR-CMP-001` | `SRC-MP`, `SRC-RUV` | Android target verified; iOS gated on `OD-005` | `TC-MNT-001` |
+| `NFR-CMP-002` | `PR-020`, `SRC-RUV` | `PRAGMA user_version` + forward-compatible restore migration | `TC-FND-003`, `TC-BAK-004` |

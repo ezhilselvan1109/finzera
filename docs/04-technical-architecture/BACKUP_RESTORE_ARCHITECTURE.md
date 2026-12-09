@@ -20,7 +20,7 @@
 
 | Component | Specification | Purpose |
 |---|---|---|
-| **Archive Header** | Magic (`FZBAK1` / versioned), KDF salt (`16–32 bytes`), PBKDF2 iterations (`210,000`), DEK wrapped with KEK (AES-256-GCM) | Allows password verification before decrypting payload; separates user passphrase (KEK) from random 256-bit Data Encryption Key (DEK). |
+| **Archive Header** | Magic (`FZBAK1` / versioned), KDF salt (`16` bytes, `APPROVED_SALT_BYTES`), PBKDF2 iterations (`600,000`, `APPROVED_KDF_ITERATIONS`), DEK wrapped with KEK (AES-256-GCM) | Allows password verification before decrypting payload; separates user passphrase (KEK) from random 256-bit Data Encryption Key (DEK). |
 | **Payload Stream** | Chunked `fflate` DEFLATE/ZIP stream -> per-chunk AES-256-GCM with unique nonce + chunk-index AAD + 16-byte GCM authentication tag | Prevents chunk reordering, truncation, or tampering; allows streaming decryption without buffering whole file. |
 | **Archive Contents** | `database.sqlite` (decrypted consistent snapshot re-encrypted at rest on restore into device SQLCipher), `manifest.json` (appVersion, schemaVersion, createdAtUtc, counts, SHA-256 checksums), optional `attachments/<id>.<ext>` | Self-describing portable archive across devices and future schema versions. |
 

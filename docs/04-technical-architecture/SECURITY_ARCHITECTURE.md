@@ -23,8 +23,8 @@ Finzera protects sensitive personal financial history on user-owned mobile devic
 | Layer | Mechanism | Details & Source |
 |---|---|---|
 | **Database at Rest** | SQLCipher AES-256 (`expo-sqlite` `useSQLCipher: true` + `withSqlCipherOpenSsl.js`) | 256-bit random hex key generated via OS CSPRNG / OpenSSL `randomblob(32)`; verified via `PRAGMA cipher_version` + `sqlite_master` read on every open. Zero plaintext fallback. |
-| **Key Custody** | `expo-secure-store` (Android Keystore / iOS Keychain) | Stores `finzera_sqlite_master_key_v1`, PIN PBKDF2 salt + verifier digest, Drive OAuth token state, and wrapped auto-backup recovery credential. |
-| **App PIN** | 4–6 digit numeric PIN + PBKDF2-HMAC-SHA256 (`QuickCryptoProvider`) | Salt (16+ bytes CSPRNG) + high iteration count (`210,000` per RUVILO); verified via `constantTimeBytesEqual`. |
+| **Key Custody** | `expo-secure-store` (Android Keystore / iOS Keychain) | Stores `finzera_sqlite_master_key_v1`, PIN PBKDF2 salt + verifier digest, Drive OAuth token state, and wrapped auto-backup recovery credential. SQLite settings repository enforces `FORBIDDEN_SECRET_PATTERNS` guard (`ApplicationSettingsRepository.ts`) blocking accidental plaintext secret storage in SQLite. |
+| **App PIN** | 4–6 digit numeric PIN + PBKDF2-HMAC-SHA256 (`QuickCryptoProvider`) | Salt (16 bytes CSPRNG) + `600,000` iterations (`APPROVED_KDF_ITERATIONS` in RUVILO `CryptoService.ts`); verified via `constantTimeBytesEqual`. |
 | **Lockout Policy** | Exponential cooldown (`AppPinPolicy.ts`) | Failures 1–4: `0s`; 5: `30s`; 6: `60s`; 7: `120s`; 8+: `300s` cap. Persisted across app restarts so killing app cannot bypass lockout. |
 | **Biometric Auth** | `expo-local-authentication` (`BiometricAuthService.ts`) | Opt-in convenience unlock when PIN is configured; hardware changes or biometric lockout fall back cleanly to App PIN. |
 | **Screen & Recents Privacy** | Android `WindowManager.LayoutParams.FLAG_SECURE` (`withFlagSecure.js`) | Blocks screenshots, screen recordings, and Recent Apps thumbnail leakage whenever `App Switcher Privacy` is enabled (and on App Lock screen). |

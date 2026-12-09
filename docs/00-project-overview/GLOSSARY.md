@@ -46,7 +46,7 @@
 | **KeyStore / SecureStore** | Hardware-backed OS credential vault (Android Keystore / iOS Keychain via `expo-secure-store`) storing the 256-bit DB master key, PIN KDF metadata, and OAuth tokens. |
 | **`.fzbak` (Proposed Archive)** | Finzera's streaming chunked AES-256-GCM encrypted backup archive format, adapted from RUVILO's `RVBAK2` format (`ChunkedArchiveFormat.ts`). |
 | **`appDataFolder`** | Google Drive's hidden, app-scoped storage folder accessible only by the creating application (`drive.appdata` OAuth scope), invisible in the user's normal My Drive UI. |
-| **PBKDF2-HMAC-SHA256** | Password-based key derivation function used with high iteration counts (100,000+ / RUVILO 210,000) and random salt to derive App PIN verifiers and backup Key Encryption Keys (KEKs). |
+| **PBKDF2-HMAC-SHA256** | Password-based key derivation function used with high iteration counts (RUVILO `APPROVED_KDF_ITERATIONS = 600,000`) and random salt to derive App PIN verifiers and backup Key Encryption Keys (KEKs). |
 | **FLAG_SECURE** | Android `WindowManager.LayoutParams.FLAG_SECURE` flag preventing screenshots, screen recording, and sensitive content previews in the OS Recent Apps switcher. |
 | **Soft Delete** | Marking a row (`deleted_at_utc` or `status = 'ARCHIVED'`) rather than executing hard `DELETE`, preserving referential integrity and reversal safety where needed (while ensuring balances/budgets exclude deleted rows). |
 | **Atomic Restore** | Crash-safe database replacement protocol using a verified pre-restore safety snapshot + `restore_state.json` marker to guarantee automatic rollback if power is lost mid-restore. |
