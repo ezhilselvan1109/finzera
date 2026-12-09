@@ -2,7 +2,7 @@
 
 > **Document ID:** `DOC-IMP-004`  
 > **Step:** Step 03 — Feature-by-Feature Implementation Blueprint (`51` Features Across `21` Modules)  
-> **Attribute Schema:** Every feature specifies all `23` mandatory blueprint attributes plus required architecture layers & tracking status (`OWNER_APPROVAL_REQUIRED` or `BLOCKED`).  
+> **Attribute Schema:** Every feature specifies all `23` mandatory blueprint attributes plus required architecture layers & tracking status (`BLOCKED` strictly on sequential upstream execution prerequisites; `0` features remain `OWNER_APPROVAL_REQUIRED` after **2026-12-09** owner ratification).  
 > **Last Updated:** 2026-12-09  
 
 ---
@@ -10,7 +10,7 @@
 ## Module 01 — App Foundation
 
 ### `FEAT-01-01` — Encrypted Local Runtime & Migrations
-- **Feature ID & Name:** `FEAT-01-01` — Encrypted Local Runtime & Migrations *(Phase: `PHASE-01` · Layers: `App, Domain, Data, Platform` · Status: **`OWNER_APPROVAL_REQUIRED` [`OD-006`]**)*
+- **Feature ID & Name:** `FEAT-01-01` — Encrypted Local Runtime & Migrations *(Phase: `PHASE-01` · Layers: `App, Domain, Data, Platform` · Status: **`BLOCKED` [Upstream: `PHASE-00`; `OD-006` Approved Opt A]**)*
 - **Business Objective:** Guarantee zero-plaintext SQLCipher encryption at rest, KeyStore custody, and crash-safe schema evolution across app upgrades.
 - **User Workflow:** App cold starts (`SCR-001`) -> splash displays pin-`F` emblem while `AppContainer` verifies recovery marker, unlocks SQLCipher, runs migrations -> routes cleanly to Onboarding, App Lock, or Home.
 - **PRD / Functional Req:** `PR-001`, `PR-002` / `FR-FND-001` (`NFR-SEC-001`, `NFR-REL-003`)
@@ -77,7 +77,7 @@
 ## Module 02 — Home
 
 ### `FEAT-02-01` — Hero Balance Card & Privacy Mask
-- **Feature ID & Name:** `FEAT-02-01` — Hero Balance Card & Privacy Mask *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`OWNER_APPROVAL_REQUIRED` [`OD-006`, `OD-016`]**)*
+- **Feature ID & Name:** `FEAT-02-01` — Hero Balance Card & Privacy Mask *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream: `FEAT-05-01..02, 15-03`; `OD-012/016` Approved]**)*
 - **Business Objective:** Show consolidated Net Cash/Card Balance (`OD-012`) with liquid vs card-due breakdown and shoulder-surfing eye toggle.
 - **User Workflow:** User opens `Home` (`SCR-007`) -> views Net Cash/Card Balance + `Liquid Cash` vs `Card Due` pills -> taps Eye icon to mask/unmask -> taps FX pill if multi-currency (`FxRateDetailSheet`).
 - **PRD / Functional Req:** `PR-005`, `PR-026` / `FR-HOM-001`, `FR-CUR-001`
@@ -98,7 +98,7 @@
 - **Completion Definition:** Single-currency formula passes `OD-012`, eye mask toggles cleanly, multi-currency waits on `OD-016`.
 
 ### `FEAT-02-02` — Period Cashflow Summary (`Today/Week/Month/Year`)
-- **Feature ID & Name:** `FEAT-02-02` — Period Cashflow Summary (`Today/Week/Month/Year`) *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`OWNER_APPROVAL_REQUIRED` [`OD-006`, `OD-016`]**)*
+- **Feature ID & Name:** `FEAT-02-02` — Period Cashflow Summary (`Today/Week/Month/Year`) *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream: `FEAT-03-01..03, 12-02`; `OD-016` Approved Opt B]**)*
 - **Business Objective:** Give instant Income, Expense, and Net Savings metrics for the selected window without transfer/debt distortion.
 - **User Workflow:** User taps `Today | Week | Month | Year` pill on `SCR-007` -> KPI cards update instantly from local SQLite.
 - **PRD / Functional Req:** `PR-005` / `FR-HOM-002`
@@ -165,7 +165,7 @@
 ## Module 03 — Transactions
 
 ### `FEAT-03-01` — Expense Recording
-- **Feature ID & Name:** `FEAT-03-01` — Expense Recording *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`OWNER_APPROVAL_REQUIRED` [`OD-006`, `OD-007`]**)*
+- **Feature ID & Name:** `FEAT-03-01` — Expense Recording *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream: `PHASE-02`; `OD-006/007` Approved Opt A]**)*
 - **Business Objective:** Capture expenses from Bank, Wallet, or Credit Card with category, subcategory, tags, contact, attachment, and note atomically.
 - **User Workflow:** Open `SCR-010` (`Expense`) -> type amount -> pick Category/Subcategory -> pick Account -> adjust Date/Time -> add optional Tags/Contact/Attachment/Note -> `Save Expense` -> updates DB & `goBack()`.
 - **PRD / Functional Req:** `PR-006`, `PR-008` / `FR-TRN-001`
@@ -186,7 +186,7 @@
 - **Completion Definition:** Bank expense decrements balance, CC expense increments `outstanding_minor`, zero float drift, atomic rollback verified.
 
 ### `FEAT-03-02` — Income Recording
-- **Feature ID & Name:** `FEAT-03-02` — Income Recording *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`OWNER_APPROVAL_REQUIRED` [`OD-006`, `OD-007`]**)*
+- **Feature ID & Name:** `FEAT-03-02` — Income Recording *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream: `PHASE-02`; `OD-006/007` Approved Opt A]**)*
 - **Business Objective:** Log salary, freelance, interest, or cashback inflows into Bank, Wallet, or Credit Card statement credits accurately.
 - **User Workflow:** Open `SCR-010` (`Income`) -> enter amount -> pick `INCOME` Category -> pick destination Account -> Save.
 - **PRD / Functional Req:** `PR-006` / `FR-TRN-002`
@@ -207,7 +207,7 @@
 - **Completion Definition:** Income updates account balance & Calendar green activity state without touching Expense totals.
 
 ### `FEAT-03-03` — Inter-Account Transfer & Credit Card Bill Pay
-- **Feature ID & Name:** `FEAT-03-03` — Inter-Account Transfer & Credit Card Bill Pay *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`OWNER_APPROVAL_REQUIRED` [`OD-006`, `OD-007`, `OD-016`]**)*
+- **Feature ID & Name:** `FEAT-03-03` — Inter-Account Transfer & Credit Card Bill Pay *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream: `PHASE-02`; `OD-007` Opt A / `OD-016` Opt B Approved]**)*
 - **Business Objective:** Move liquidity between user accounts or pay credit card bills atomically without creating duplicate income or expenses.
 - **User Workflow:** Open `SCR-010` (`Transfer` or `Pay Now` from `SCR-016`) -> select `From` & `To` accounts -> enter amount (or dual FX amounts once `OD-016` resolves) -> confirm cash-advance or card-overpayment modal if triggered -> Save.
 - **PRD / Functional Req:** `PR-006`, `PR-007`, `PR-008` / `FR-TRN-003`, `FR-ACC-002`
@@ -362,7 +362,7 @@
 ## Module 05 — Accounts & Cards
 
 ### `FEAT-05-01` — Bank & Wallet Accounts CRUD + Archiving
-- **Feature ID & Name:** `FEAT-05-01` — Bank & Wallet Accounts CRUD + Archiving *(Phase: `PHASE-02` · Layers: `App, Domain, Data` · Status: **`OWNER_APPROVAL_REQUIRED` [`OD-006`, `OD-007`]**)*
+- **Feature ID & Name:** `FEAT-05-01` — Bank & Wallet Accounts CRUD + Archiving *(Phase: `PHASE-02` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream: `FEAT-01-01`; `OD-006/007` Approved Opt A]**)*
 - **Business Objective:** Create, organize, edit, and safely archive Bank Accounts and Cash/Digital Wallets with exact opening and running balances.
 - **User Workflow:** Open `More -> Accounts & Cards` (`SCR-015`) -> tap `+` (`SCR-017`) -> select Bank/Wallet, Name, Currency, Opening Balance -> Save; inspect ledger in `SCR-016`; archive when retired.
 - **PRD / Functional Req:** `PR-007`, `PR-026` / `FR-ACC-001`
@@ -383,7 +383,7 @@
 - **Completion Definition:** Accounts CRUD + archive preserve all historical transactions and exclude archived accounts from creation pickers.
 
 ### `FEAT-05-02` — Credit Card Management & Pay Now
-- **Feature ID & Name:** `FEAT-05-02` — Credit Card Management & Pay Now *(Phase: `PHASE-02` · Layers: `App, Domain, Data` · Status: **`OWNER_APPROVAL_REQUIRED` [`OD-006`, `OD-007`]**)*
+- **Feature ID & Name:** `FEAT-05-02` — Credit Card Management & Pay Now *(Phase: `PHASE-02` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream: `FEAT-05-01`; `OD-006/007` Approved Opt A]**)*
 - **Business Objective:** Track card credit limit, billing statement/due days, current `outstanding_minor`, available credit, and one-tap bill settlement.
 - **User Workflow:** Add Credit Card in `SCR-017` -> view utilization & billing cycle in `SCR-015`/`SCR-016` -> tap `Pay Now` -> opens `SCR-010` Transfer pre-filled `toAccount = Card, amount = outstanding_minor`.
 - **PRD / Functional Req:** `PR-007`, `PR-008` / `FR-ACC-002`
@@ -425,25 +425,25 @@
 - **Completion Definition:** Adjustment reconciles balance, leaves `opening_balance_minor` unchanged, and stays excluded from Expense/Income totals.
 
 ### `FEAT-05-05` — Multi-Currency Accounts & Reporting Currency (`FX Engine`)
-- **Feature ID & Name:** `FEAT-05-05` — Multi-Currency Accounts & Reporting Currency *(Phase: `PHASE-04` · Layers: `App, Domain, Data, [Platform if Option B]` · Status: **`OWNER_APPROVAL_REQUIRED` [`OD-016` CRITICAL BLOCKER]**)*
+- **Feature ID & Name:** `FEAT-05-05` — Multi-Currency Accounts & Reporting Currency *(Phase: `PHASE-04` · Layers: `App, Domain, Data, Platform [Optional Refresh]` · Status: **`BLOCKED` [Upstream: `PHASE-03`; `OD-016` Approved Opt B 2026-12-09]**)*
 - **Business Objective:** Support accounts and transactions in multiple ISO-4217 currencies while computing consolidated Home, Analysis, and Net Worth totals safely in the selected reporting currency.
-- **User Workflow:** Select `Reporting Currency` (`SCR-003`/`SCR-041`), assign per-account currency (`SCR-017`), enter transaction currency & view conversion/rate details (`SCR-010`, `SCR-011`, `FxRateDetailSheet`), inspect converted totals + per-currency subtotals (`SCR-007`, `SCR-030`, `SCR-032`).
+- **User Workflow:** Select `Reporting Currency` (`SCR-003`/`SCR-041`), assign per-account currency (`SCR-017`), enter transaction currency & optional manual FX rate/override (`SCR-010`, `SCR-011`, `FxRateDetailSheet`), trigger optional manual rate cache refresh, and inspect converted totals + per-currency subtotals (`SCR-007`, `SCR-030`, `SCR-032`).
 - **PRD / Functional Req:** `PR-026`, `PR-002` / `FR-CUR-001`
 - **Screens & UI Components:** `SCR-003`, `SCR-007`, `SCR-008`, `SCR-010`, `SCR-011`, `SCR-015`–`017`, `SCR-030`–`032`, `SCR-041` / `CurrencyPickerSheet`, `FxConversionBanner`, `FxRateDetailSheet`, `StateBanner`
-- **Business Rules:** `BR-FIN-019`, `BR-FIN-011`, `OD-011`, `OD-012`
-- **DB Entities:** `accounts`, `transactions`, `app_settings` + **`MIG-002` (`fx_rates` & snapshot columns — GATED ON `OD-016`)**
-- **Repository Responsibilities:** Persist currency metadata, store & lookup FX snapshots per `OD-016`, group ledger/balance queries by `currency_code` (never cross-currency `SUM(amount_minor)` in SQL!).
-- **Service/Use-Case Responsibilities:** `FxConversionService` (*policy finalized only after `OD-016` approval*): fixed-point `BigInt` currency conversion, dual-amount cross-currency transfer settlement, original-snapshot locking for edits/refunds, explicit unavailable-rate fallback.
-- **State Management:** `useSessionStore.reportingCurrency` triggers view-model recalculation cleanly without touching stored DB integers.
+- **Business Rules:** `BR-FIN-019`, `BR-FIN-011`, `OD-011`, `OD-012`, `OD-016` (Approved Option B)
+- **DB Entities:** `accounts`, `transactions`, `app_settings` + **`MIG-002` (`fx_rates`, immutable tx-date FX snapshots, dual cross-currency transfer amounts)**
+- **Repository Responsibilities:** Persist currency metadata, store & lookup separate **transaction-date FX snapshots** vs **current valuation rates** (`fx_rates` with effective date, retrieval timestamp & source metadata), group ledger/balance queries by `currency_code` (never cross-currency `SUM(amount_minor)` in SQL!).
+- **Service/Use-Case Responsibilities:** `FxConversionService` (`OD-016` Option B): fixed-point `BigInt` half-up conversion (`0/2/3`-decimal ISO-4217 precision), dual-amount cross-currency transfers (`from_amount_minor` + `to_amount_minor`), original-snapshot locking for edits/refunds/reversals, manual entry/override, optional user-triggered refresh, and explicit missing-rate fallback. *(Exact refresh frequency, multi-rate precedence & unavailable-rate UX precedence finalized as pre-coding specs before `PHASE-04` coding.)*
+- **State Management:** `useSessionStore.reportingCurrency` triggers view-model recalculation cleanly without mutating stored DB integers or historical snapshots.
 - **Navigation Integration:** `CurrencyPickerSheet` & `FxRateDetailSheet` accessible across Account/Transaction/Settings/Home/Analysis.
 - **Validation Rules:** Valid ISO-4217 code, currency minor-unit precision (`0/2/3`), `rate > 0`, never add mixed currencies directly.
-- **Error Handling:** Missing FX rate transitions consolidated UI gracefully to per-currency breakdown + `"Conversion rate unavailable"` state (`StateBanner`/`FxConversionBanner`).
-- **Offline Behavior:** 100% offline ledger & conversion using cached/manual FX snapshots; optional provider sync (if `OD-016` Option B) strictly manual/non-blocking.
+- **Error Handling:** Missing current or historical FX rate transitions consolidated UI cleanly to per-currency breakdown + `"Conversion rate unavailable"` state (`StateBanner`/`FxConversionBanner`); never fabricates `1:1`.
+- **Offline Behavior:** 100% offline ledger & conversion using persisted/manual FX snapshots; optional online refresh is strictly user-triggered and non-blocking.
 - **Security Considerations:** Zero silent rate fabrication or float math (`NFR-REL-001`).
-- **Test Scenarios & AC:** `TC-CUR-001`, `TC-FIN-013`, `TC-FIN-014` / `AC-CUR-001`
-- **Dependencies:** `FEAT-05-01..02`, `FEAT-03-01..03`, **`OD-016`**
-- **Implementation Tasks:** `TSK-0505-01..08` *(FX accounting tasks **BLOCKED** on `OD-016`)*
-- **Completion Definition:** Multi-currency accounts, immutable historical amounts, consolidated totals, and missing-rate fallbacks pass `TC-CUR-001` & `TC-FIN-014`.
+- **Test Scenarios & AC:** `TC-CUR-001`, `TC-CUR-002`, `TC-FIN-013`, `TC-FIN-014` / `AC-CUR-001`
+- **Dependencies:** `FEAT-05-01..02`, `FEAT-03-01..03` (`OD-016` Approved Opt B)
+- **Implementation Tasks:** `TSK-0505-01..03` *(Upstream: `PHASE-03`)*
+- **Completion Definition:** Multi-currency accounts, separated historical vs current valuations, dual-amount transfers, missing-rate fallbacks, and rounding boundaries pass `TC-CUR-001`, `TC-CUR-002`, `TC-FIN-013`, and `TC-FIN-014`.
 
 ---
 
@@ -496,7 +496,7 @@
 ## Module 07 — Categories
 
 ### `FEAT-07-01` — Default Seed & Custom Category/Subcategory CRUD
-- **Feature ID & Name:** `FEAT-07-01` — Default Seed & Custom Category/Subcategory CRUD *(Phase: `PHASE-02` · Layers: `App, Domain, Data` · Status: **`OWNER_APPROVAL_REQUIRED` [`OD-006`, `OD-007`]**)*
+- **Feature ID & Name:** `FEAT-07-01` — Default Seed & Custom Category/Subcategory CRUD *(Phase: `PHASE-02` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream: `FEAT-01-01`; `OD-006/007` Approved Opt A]**)*
 - **Business Objective:** Provide a curated starter taxonomy plus customizable 2-level (`Category -> Subcategory`) icons and colors.
 - **User Workflow:** Open `More -> Categories` (`SCR-021`) -> switch `Expense | Income` -> tap `+` (`SCR-022`) -> pick Parent (optional), Icon, Color, Name -> Save.
 - **PRD / Functional Req:** `PR-009` / `FR-CAT-001`
@@ -542,7 +542,7 @@
 ## Module 08 — Tags
 
 ### `FEAT-08-01` — Custom Tags CRUD & Multi-Tagging
-- **Feature ID & Name:** `FEAT-08-01` — Custom Tags CRUD & Multi-Tagging *(Phase: `PHASE-02` · Layers: `App, Domain, Data` · Status: **`OWNER_APPROVAL_REQUIRED` [`OD-006`, `OD-007`]**)*
+- **Feature ID & Name:** `FEAT-08-01` — Custom Tags CRUD & Multi-Tagging *(Phase: `PHASE-02` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream: `FEAT-01-01`; `OD-006/007` Approved Opt A]**)*
 - **Business Objective:** Allow cross-cutting multi-tag labeling (`#Essential`, `#Trip2026`) independent of strict categories.
 - **User Workflow:** Open `More -> Tags` (`SCR-023`) to create/rename/colorize/merge/delete tags, or select multiple chips via `TagSelectorSheet` inside `SCR-010`; tap a tag in `SCR-023` to view filtered transactions in `SCR-008`.
 - **PRD / Functional Req:** `PR-009` / `FR-TAG-001`
@@ -680,7 +680,7 @@
 ## Module 11 — Analysis & Reports
 
 ### `FEAT-11-01` — Visual Analytics Charts
-- **Feature ID & Name:** `FEAT-11-01` — Visual Analytics Charts *(Phase: `PHASE-07` · Layers: `App, Domain, Data` · Status: **`OWNER_APPROVAL_REQUIRED` [`OD-014`, `OD-016`]**)*
+- **Feature ID & Name:** `FEAT-11-01` — Visual Analytics Charts *(Phase: `PHASE-07` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream: `FEAT-03-04, 03-06, 05-05`; `OD-014/016` Approved]**)*
 - **Business Objective:** Render interactive category Donut, Income vs Expense Grouped Bar, and Monthly Trend Line SVG charts across flexible periods.
 - **User Workflow:** Open Tab 4 `Analysis` (`SCR-030`) -> switch `Day | Week | Month | Year | Custom`, tap filters (`SCR-012`), inspect Donut/Bar/Trend legends & tooltips, tap category slice -> drills to `SCR-008` filtered by category.
 - **PRD / Functional Req:** `PR-014`, `PR-026` / `FR-ANA-001`, `FR-CUR-001`
@@ -701,7 +701,7 @@
 - **Completion Definition:** Custom `react-native-svg` Donut/Bar/Line charts match SQLite totals (`<=250ms`) and pass accessible legend & `TC-ANA-001` tests.
 
 ### `FEAT-11-02` — Detailed Financial Summary & Report Export
-- **Feature ID & Name:** `FEAT-11-02` — Detailed Financial Summary & Report Export *(Phase: `PHASE-07` · Layers: `App, Domain, Data, Platform` · Status: **`OWNER_APPROVAL_REQUIRED` [`OD-014`, `OD-016`]**)*
+- **Feature ID & Name:** `FEAT-11-02` — Detailed Financial Summary & Report Export *(Phase: `PHASE-07` · Layers: `App, Domain, Data, Platform` · Status: **`BLOCKED` [Upstream: `FEAT-11-01, 06-01, 09-02`; `OD-014/016` Approved]**)*
 - **Business Objective:** Deliver multi-tab detailed reporting (`Overview | Income | Expense | Category`) plus balance-sheet Financial Summary (`Net Savings`, `CC Due`, `Lent`, `Borrowed`) and `PDF`/`XLSX`/`CSV` export.
 - **User Workflow:** Tap `Detailed Reports / See All` on `SCR-030` -> inspect tabs in `SCR-031` -> tap `Export Report` (`ExportOptionsSheet`) -> select `PDF`/`XLSX`/`CSV` -> share via Android Share Sheet.
 - **PRD / Functional Req:** `PR-014` / `FR-ANA-001`
@@ -793,7 +793,7 @@
 - **Completion Definition:** Deduplicated alerts populate Inbox, unread badge decrements, and deep-links route cleanly (`TC-NOT-001`).
 
 ### `FEAT-13-02` — Local OS Reminder Scheduling
-- **Feature ID & Name:** `FEAT-13-02` — Local OS Reminder Scheduling *(Phase: `PHASE-06` · Layers: `App, Domain, Data, Platform` · Status: **`OWNER_APPROVAL_REQUIRED` [`OD-008`]**)*
+- **Feature ID & Name:** `FEAT-13-02` — Local OS Reminder Scheduling *(Phase: `PHASE-06` · Layers: `App, Domain, Data, Platform` · Status: **`BLOCKED` [Upstream: `FEAT-13-01, 04-01`; `OD-008` Approved Opt A]**)*
 - **Business Objective:** Schedule Android local OS notifications for upcoming bills, credit card due dates, debt due dates, subscription renewals, and optional daily expense logging.
 - **User Workflow:** Switch to `Preferences` tab in `SCR-036` -> toggle per-category reminders, set Daily Reminder time (`UI-101`), adjust Budget thresholds -> OS schedules future local triggers offline; if OS permission denied, banner links to Android App Settings cleanly.
 - **PRD / Functional Req:** `PR-019` / `FR-NOT-001` (`NFR-OFF-001`, `OD-008`)
@@ -818,7 +818,7 @@
 ## Module 14 — Backup, Restore, Import & Export
 
 ### `FEAT-14-01` — Encrypted Google Drive & Local Backup
-- **Feature ID & Name:** `FEAT-14-01` — Encrypted Google Drive & Local Backup *(Phase: `PHASE-08` · Layers: `App, Domain, Data, Platform` · Status: **`OWNER_APPROVAL_REQUIRED` [`OD-008`, `OD-006`]**)*
+- **Feature ID & Name:** `FEAT-14-01` — Encrypted Google Drive & Local Backup *(Phase: `PHASE-08` · Layers: `App, Domain, Data, Platform` · Status: **`BLOCKED` [Upstream: `FEAT-01-01, 18-01`; `OD-008` Approved Opt A]**)*
 - **Business Objective:** Create zero-knowledge AES-256-GCM `.fzbak` snapshots streamed to Google Drive `appDataFolder` or local device files (manual or best-effort automatic cadence).
 - **User Workflow:** Open `More -> Data Management -> Backup & Restore` (`SCR-038`) -> set Recovery Passphrase -> Connect Google Drive (`drive.appdata` only; zero `Log Out`) -> toggle Auto Backup / Wi-Fi Only / Include Attachments -> tap `Back Up Now` (watch `ProgressBar` & contextual offline `StateBanner` if offline) or `Local File Backup`.
 - **PRD / Functional Req:** `PR-020`, `PR-001` / `FR-BAK-001` (`NFR-SEC-003`, `NFR-SEC-007`, `NFR-PERF-005`)
@@ -860,7 +860,7 @@
 - **Completion Definition:** Valid v1->vN restore, tampered-byte rejection, and simulated crash rollback all pass `TC-BAK-004..006`.
 
 ### `FEAT-14-03` — Filtered Data Export (`CSV/XLSX/PDF/JSON`)
-- **Feature ID & Name:** `FEAT-14-03` — Filtered Data Export (`CSV/XLSX/PDF/JSON`) *(Phase: `PHASE-08` · Layers: `App, Domain, Data, Platform` · Status: **`OWNER_APPROVAL_REQUIRED` [`OD-014`]**)*
+- **Feature ID & Name:** `FEAT-14-03` — Filtered Data Export (`CSV/XLSX/PDF/JSON`) *(Phase: `PHASE-08` · Layers: `App, Domain, Data, Platform` · Status: **`BLOCKED` [Upstream: `FEAT-03-07, 21-02, 18-01`; `OD-014` Approved Opt A]**)*
 - **Business Objective:** Empower portable local data ownership across filtered date ranges and facets.
 - **User Workflow:** Open `SCR-040 Export` tab -> select `CSV | XLSX | PDF | JSON`, Date Range, Filter Sheet (`SCR-012`), optional Attachments bundle -> `Export Data` -> `ProgressBar` -> OS Share Sheet.
 - **PRD / Functional Req:** `PR-021` / `FR-BAK-003`
@@ -881,50 +881,50 @@
 - **Completion Definition:** All 4 export formats match active filters & neutralize formula prefixes cleanly.
 
 ### `FEAT-14-04` — Guided Import (`CSV/XLSX/JSON`)
-- **Feature ID & Name:** `FEAT-14-04` — Guided Import (`CSV/XLSX/JSON`) *(Phase: `PHASE-08` · Layers: `App, Domain, Data, Platform` · Status: **`OWNER_APPROVAL_REQUIRED` [`OD-014`, `OD-007`, `OD-016`]**)*
+- **Feature ID & Name:** `FEAT-14-04` — Guided Import (`CSV/XLSX/JSON`) *(Phase: `PHASE-08` · Layers: `App, Domain, Data, Platform` · Status: **`BLOCKED` [Upstream: `PHASE-04`; `OD-014/007` Opt A, `OD-016` Opt B Approved]**)*
 - **Business Objective:** Migrate external bank/expense spreadsheets into Finzera accurately with column mapping, duplicate detection, and atomic batch commit.
 - **User Workflow:** Open `SCR-040 Import` tab -> pick `.csv`/`.xlsx`/`.json` -> map columns (`Date`, `Description`, `Category`, `Account`, `Amount`, `Type`, `Currency`) -> toggle Duplicate Detection -> `Preview Import` (`Total / Ready / Duplicates / Errors` + `View Errors` sheet) -> `Confirm Import`.
 - **PRD / Functional Req:** `PR-021` / `FR-BAK-003`
 - **Screens & UI Components:** `SCR-040` / `SelectDropdown`, `AppSwitch`, `MetricCard`, `ProgressBar`, `StateBanner`, `AppButton`
-- **Business Rules:** `BR-FIN-001`, `BR-FIN-011`, `BR-FIN-019` (`OD-016` for multi-currency columns)
+- **Business Rules:** `BR-FIN-001`, `BR-FIN-011`, `BR-FIN-019` (`OD-016` Approved Opt B)
 - **DB Entities:** `transactions`, `accounts`, `categories`
 - **Repository Responsibilities:** Batch atomic commit inside `TransactionManager` + deterministic account balance recalculation (`BR-FIN-012`).
-- **Service/Use-Case Responsibilities:** `ImportTransactionsUseCase`: streams/parses rows (`OD-014`), validates each row via Zod, checks deterministic fingerprint `(tx_date, amount_minor, normalized_title, account_id)`, rolls back entire batch if any DB error occurs.
-- **State Management:** Wizard state (`PICK -> MAP -> PREVIEW -> COMMITTING -> DONE`).
+- **Service/Use-Case Responsibilities:** `ImportTransactionsUseCase`: parses `.xlsx` via `fflate`-backed OOXML adapter (`OD-014`), validates each row via Zod 4 (`OD-007`), checks deterministic fingerprint `(tx_date, amount_minor, normalized_title, account_id)`, rolls back entire batch if any DB error occurs.
+- **State Management:** Controlled React wizard state (`PICK -> MAP -> PREVIEW -> COMMITTING -> DONE`).
 - **Navigation Integration:** `SCR-037 -> SCR-040 Import`.
 - **Validation Rules:** Mandatory columns mapped (`Date`, `Amount`, `Type`/`Account`); `Confirm Import` disabled when `readyCount === 0`.
-- **Error Handling:** Lists row numbers & exact validation failures cleanly in `View Errors` sheet without mutating DB on preview.
+- **Error Handling:** Lists row numbers & exact validation failures cleanly in `View Errors` sheet without mutating DB on preview; rejects malformed archives & oversized sheets cleanly.
 - **Offline Behavior:** 100% offline.
-- **Security Considerations:** Caps parsed spreadsheet cell count / file size to prevent OOM; safe integer minor-unit parser.
-- **Test Scenarios & AC:** `TC-BAK-008` / `AC-BAK-003`
-- **Dependencies:** `FEAT-03-01..03`, `FEAT-05-01`, `FEAT-07-01`, `FEAT-05-05`, **`OD-014`**
-- **Implementation Tasks:** `TSK-1404-01..06`
-- **Completion Definition:** Valid rows import atomically with recalculated balances, duplicates skipped, and invalid rows isolated (`TC-BAK-008`).
+- **Security Considerations:** Caps parsed ZIP compression ratio (ZIP bomb guard), worksheet rows/cells (oversized worksheet bound), rejects malformed OOXML archives, neutralizes formulas, and enforces integer minor-unit parser (`OD-014`).
+- **Test Scenarios & AC:** `TC-BAK-008`, `TC-BAK-009` (`OD-014` security/compat) / `AC-BAK-003`
+- **Dependencies:** `FEAT-03-01..03`, `FEAT-05-01`, `FEAT-07-01`, `FEAT-05-05`
+- **Implementation Tasks:** `TSK-1404-01`
+- **Completion Definition:** Valid rows import atomically with recalculated balances, duplicates skipped, malformed/ZIP-bomb/oversized/formula/compat XLSX tests pass (`TC-BAK-008`, `TC-BAK-009`).
 
 ---
 
 ## Module 15 — Security & Privacy
 
 ### `FEAT-15-01` — App Lock (4–6 Digit PIN) & Lockout
-- **Feature ID & Name:** `FEAT-15-01` — App Lock (4–6 Digit PIN) & Lockout *(Phase: `PHASE-01` · Layers: `App, Domain, Data, Platform` · Status: **`OWNER_APPROVAL_REQUIRED` [`OD-009`, `OD-006`]**)*
+- **Feature ID & Name:** `FEAT-15-01` — App Lock (4–6 Digit PIN) & Lockout *(Phase: `PHASE-01` · Layers: `App, Domain, Data, Platform` · Status: **`BLOCKED` [Upstream: `FEAT-01-01`; `OD-009` Approved Opt A]**)*
 - **Business Objective:** Protect app launch & background return against unauthorized physical access using PBKDF2-salted PIN verification and exponential lockout.
-- **User Workflow:** Enable/change PIN in `SCR-042` (`SCR-004` during onboarding) -> app locks when backgrounded past `auto_lock_seconds` -> `SCR-006` blocks all stack/tab/sheet portals until valid PIN or Biometric unlock (or Forgot-PIN reset flow per `OD-009`).
+- **User Workflow:** Enable/change PIN in `SCR-042` (`SCR-004` during onboarding with clear warning that a forgotten PIN cannot be recovered via email or OTP) -> app locks when backgrounded past `auto_lock_seconds` -> `SCR-006` blocks all stack/tab/sheet portals until valid PIN or Biometric unlock (only if explicitly enrolled/enabled), or guided Erase & Restore from `.fzbak` backup (`OD-009`).
 - **PRD / Functional Req:** `PR-022` / `FR-SEC-001` (`NFR-SEC-002`, `NFR-SEC-006`)
 - **Screens & UI Components:** `SCR-006`, `SCR-042`, `SCR-004` / `PageSurface`, `AppIcon`, `StateBanner`, `ConfirmationModal`, `AppButton`
 - **Business Rules:** None (`AppPinPolicy`)
 - **DB Entities:** `app_settings` (`auto_lock_seconds`), `security_events` *(PIN verifier & lockout timestamp live ONLY in `expo-secure-store`!)*
 - **Repository Responsibilities:** `ApplicationSettingsRepository` (`FORBIDDEN_SECRET_PATTERNS`), `SecurityEventRepository.append()`.
-- **Service/Use-Case Responsibilities:** `AppLockUseCase`: `QuickCryptoProvider` 16-byte CSPRNG salt + `600,000` iter PBKDF2-HMAC-SHA256, `constantTimeBytesEqual`, exponential cooldown (`0s` 1–4, `30s` 5, `60s` 6, `120s` 7, `300s` max persisted in SecureStore across restarts), `Forgot PIN` behavior (`OD-009`).
+- **Service/Use-Case Responsibilities:** `AppLockUseCase`: `QuickCryptoProvider` 16-byte CSPRNG salt + `600,000` iter PBKDF2-HMAC-SHA256, `constantTimeBytesEqual`, exponential cooldown (`0s` 1–4, `30s` 5, `60s` 6, `120s` 7, `300s` max persisted in SecureStore across restarts), `Forgot PIN` guided local erase & restore flow keeping `.fzbak` backup passphrase strictly independent of the App PIN (`OD-009` Opt A).
 - **State Management:** `useSessionStore` tracks `isLocked`, `lastBackgroundAtMs` via React Native `AppState`.
 - **Navigation Integration:** `SCR-006` overlay renders above `RootNavigator` & disables `BottomSheetPortalProvider`; Android Back backgrounds app without bypassing lock.
 - **Validation Rules:** `/^\d{4,6}$/`; change/disable PIN requires verifying current PIN.
 - **Error Handling:** Cooldown countdown banner (`"Too many attempts. Try again in 30s"`).
 - **Offline Behavior:** 100% offline.
-- **Security Considerations:** Constant-time compare, `FLAG_SECURE` forced ON during `SCR-006`, zero secrets in SQLite/logs.
+- **Security Considerations:** Constant-time compare, `FLAG_SECURE` forced ON during `SCR-006`, zero secrets in SQLite/logs, backup passphrase independent of PIN.
 - **Test Scenarios & AC:** `TC-SEC-001`, `TC-SEC-002`, `TC-SEC-003` / `AC-SEC-001`
-- **Dependencies:** `FEAT-01-01`, **`OD-009`**
-- **Implementation Tasks:** `TSK-1501-01..06`
-- **Completion Definition:** PBKDF2 storage, `30s..300s` persistent lockout, auto-lock timeout, and Forgot-PIN policy (`OD-009`) pass `TC-SEC-001..003`.
+- **Dependencies:** `FEAT-01-01` (`OD-009` Approved Opt A)
+- **Implementation Tasks:** `TSK-1501-01..02`
+- **Completion Definition:** PBKDF2 storage, `30s..300s` persistent lockout, auto-lock timeout, onboarding warning, independent backup passphrase, and Erase & Restore `.fzbak` recovery pass `TC-SEC-001..003`.
 
 ### `FEAT-15-02` — Biometric Authentication
 - **Feature ID & Name:** `FEAT-15-02` — Biometric Authentication *(Phase: `PHASE-01` · Layers: `App, Platform, Data` · Status: **`BLOCKED` [`FEAT-15-01` (`OD-009`)]**)*

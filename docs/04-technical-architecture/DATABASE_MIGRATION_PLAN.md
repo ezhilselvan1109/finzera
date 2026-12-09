@@ -3,7 +3,7 @@
 > **Document ID:** `DOC-ARC-010`  
 > **Step:** Step 03 — Database Implementation & Migration Strategy (Planning Only — Zero Migration Code Created)  
 > **Reference Schema:** [DATABASE_DESIGN.md](./DATABASE_DESIGN.md) · [DATA_MODEL.md](./DATA_MODEL.md)  
-> **Blockers:** `OD-006` (Typed Repositories vs Drizzle ORM), `OD-016` (`MIG-002` FX Schema Policy)  
+> **Blockers:** Zero decision blockers remain (`OD-006`, `OD-016`, `OD-013`, `OD-015` **CLOSED — OWNER APPROVED 2026-12-09**). Migrations await Step 04 authorization and sequential `MIG-001` -> `MIG-002` execution order.  
 > **Last Updated:** 2026-12-09  
 
 ---
@@ -24,17 +24,17 @@ Every migration executes sequentially inside the SQLCipher-keyed connection (`PR
 
 | Migration ID | Target `PRAGMA user_version` | Status | Blocking Decision(s) | Scope Summary |
 |---|---|---|---|---|
-| `MIG-001` | `v1` | **`OWNER_APPROVAL_REQUIRED`** | `OD-006` | Create all `21` baseline SQLCipher tables, constraints, partial unique indexes, query indexes, and seed system metadata keys. |
-| `MIG-002` | `v2` | **`BLOCKED`** | `OD-016` *(and `OD-006`)* | Multi-currency FX schema extension (`OD-011`/`FR-CUR-001`/`BR-FIN-019`): FX rates cache table, transaction FX snapshot columns, cross-currency dual-amount transfer legs & fees. |
-| `MIG-003` | `v3` *(Reserved)* | **`NOT_STARTED`** | `OD-013`, `OD-015` | Pre-release index tuning (`FTS`/search optimization if 10k benchmark needs it) & optional budget rollover / catch-up preference keys if `OD-013`/`OD-015` select non-default options. |
+| `MIG-001` | `v1` | **`BLOCKED`** *(Upstream: `PHASE-00`; `OD-006` Approved Opt A)* | `OD-006` *(Approved)* | Create all `21` baseline SQLCipher tables, constraints, partial unique indexes, query indexes, and seed system metadata keys (`OD-013` non-rollover: no rollover column needed). |
+| `MIG-002` | `v2` | **`BLOCKED`** *(Upstream: `MIG-001` & `PHASE-03`; `OD-016` Approved Opt B)* | `OD-016` *(Approved)* | Multi-currency FX schema (`OD-011`/`OD-016` Option B): local `fx_rates` current-valuation store, immutable tx-date FX snapshots, cross-currency dual-amount transfer legs & fees. |
+| `MIG-003` | `v3` *(Reserved)* | **`NOT_STARTED`** | None (`OD-013`/`OD-015` Opt A Approved) | Conditional pre-release index tuning (`FTS`/composite index optimization ONLY if `10,000`-row benchmark `TC-PERF-001` requires it). |
 
 ---
 
 ## 3. Detailed Migration Specifications
 
 ### `MIG-001` — Core Encrypted Personal Finance Foundation (`v0 -> v1`)
-- **Migration ID:** `MIG-001` | **Target Version:** `1` | **Status:** `OWNER_APPROVAL_REQUIRED` (`OD-006`)
-- **Purpose:** Establish the single-user local encrypted schema covering all 21 justified entities from [DATABASE_DESIGN.md](./DATABASE_DESIGN.md).
+- **Migration ID:** `MIG-001` | **Target Version:** `1` | **Status:** `BLOCKED` *(Upstream: `PHASE-00`; `OD-006` Option A & `OD-013` Option A Approved 2026-12-09)*
+- **Purpose:** Establish the single-user local encrypted schema covering all 21 justified entities from [DATABASE_DESIGN.md](./DATABASE_DESIGN.md) using hand-written typed repositories (`OD-006`) and strict non-rollover `budgets` (`OD-013`).
 - **Tables Affected (21):**
   1. Foundation & Config: `schema_migrations`, `app_settings`
   2. Classification & Containers: `accounts`, `categories`, `tags`, `contacts`
@@ -61,16 +61,16 @@ Every migration executes sequentially inside the SQLCipher-keyed connection (`PR
 
 ---
 
-### `MIG-002` — Multi-Currency V1 & FX Snapshot Extension (`v1 -> v2`)
-- **Migration ID:** `MIG-002` | **Target Version:** `2` | **Status:** `BLOCKED` (Depends on **`OD-016`** + **`OD-006`**)
-- **Purpose:** Fulfill owner-approved multi-currency v1 scope (`OD-011`, `OD-012`, `PR-026`, `FR-CUR-001`, `BR-FIN-019`) without violating backward compatibility for single-currency records created under `v1` semantics.
-- **Planned Scope (Exact Column & Rate-Format Finalization Gated on `OD-016`):**
+### `MIG-002` — Multi-Currency V1 & Dual-Valuation FX Snapshot Extension (`v1 -> v2`)
+- **Migration ID:** `MIG-002` | **Target Version:** `2` | **Status:** `BLOCKED` *(Upstream execution: `MIG-001` & `PHASE-03`; **`OD-016` Option B Approved 2026-12-09**)*
+- **Purpose:** Fulfill owner-approved multi-currency v1 scope (`OD-011`, `OD-012`, `OD-016` Option B, `PR-026`, `FR-CUR-001`, `BR-FIN-019`) while preserving full backward compatibility for `v1` records.
+- **Ratified Dual-Valuation Schema Capabilities (`OD-016` Option B):**
   1. `app_settings`: Persist `reporting_currency_code` and `reporting_currency_minor_units` alongside `default_account_currency_code`.
-  2. New FX snapshot/rate store (`fx_rates` candidate entity — pending `OD-016` approval): `(id, base_currency, quote_currency, rate_numerator_or_micros, effective_date, source ['MANUAL'|'CACHED_PROVIDER'], fetched_at_utc)` with lookup index on `(base_currency, quote_currency, effective_date DESC)`.
-  3. `transactions` additive columns (pending `OD-016` finalization):
-     - Dual-amount cross-currency transfer destination minor units (`to_amount_minor`) + optional explicit transfer fee classification (`fee_minor`, `fee_currency_code`).
-     - Immutable conversion snapshot metadata (`applied_fx_rate_*`, `fx_effective_utc`, `fx_source`, `reporting_currency_at_post`, `converted_reporting_minor`) so historical reports, edits, and refunds reproduce exact snapshots (`BR-FIN-019 §6`).
-  4. `budgets`, `debts`, `savings_goals`: Explicit currency scoping (`currency_code`) ensuring no mixed-currency summation occurs without conversion (`BR-FIN-019 §2`).
+  2. **Current Account-Balance Valuation Store (`fx_rates`):** Stores `(id, base_currency, quote_currency, rate_numerator, rate_denominator_or_scale, effective_date, retrieval_timestamp_utc, source ['MANUAL'|'CACHED_REFRESH'])` for Home, Net Cash/Card Balance (`OD-012`), and current Net Worth lookups without rewriting historical transaction snapshots. *(Exact current-balance refresh cadence & multi-source precedence rule specified as pre-coding contract before `PHASE-04` coding.)*
+  3. **Transaction-Date Immutable FX Snapshot (`transactions` additive columns):**
+     - Dual-amount cross-currency transfer legs (`to_amount_minor` alongside source `amount_minor`) + optional explicit transfer fee classification (`fee_minor`, `fee_currency_code`).
+     - Immutable conversion snapshot metadata (`applied_fx_numerator`, `applied_fx_scale`, `fx_effective_date`, `fx_retrieved_utc`, `fx_source`, `reporting_currency_at_post`, `converted_reporting_minor`) used exclusively by historical transaction-date reports, refunds, edits, and reversals (`BR-FIN-019 §6`).
+  4. `budgets`, `debts`, `savings_goals`: Explicit currency scoping (`currency_code`) ensuring fixed-point `BigInt` half-up conversion (`0/2/3`-decimal ISO-4217 currencies) and blocking raw mixed-currency addition (`BR-FIN-019 §2`).
 - **Up Migration Behavior:** Non-destructive `ALTER TABLE ... ADD COLUMN` + `CREATE TABLE fx_rates`; backfills `to_amount_minor = amount_minor` for existing same-currency `TRANSFER` rows and snapshots reporting currency onto existing rows cleanly without altering stored `amount_minor` (`ASM-003`).
 - **Rollback / Recovery Strategy:** Restore pre-migration `VACUUM INTO` snapshot created automatically by `MigrationRunner`.
 - **Data Preservation Requirements:** Zero mutation of historical `transactions.amount_minor`, `transactions.currency_code`, `accounts.current_balance_minor`, or `accounts.outstanding_minor`.
@@ -78,9 +78,9 @@ Every migration executes sequentially inside the SQLCipher-keyed connection (`PR
 
 ---
 
-### `MIG-003` — Optional Planning Rules & Performance Index Reserve (`v2 -> v3`)
-- **Migration ID:** `MIG-003` | **Target Version:** `3` | **Status:** `NOT_STARTED` (Conditional on `OD-013`, `OD-015`, & `10,000`-row benchmark `TC-PERF-001`)
-- **Purpose:** Add optional budget rollover column (`budgets.rollover_enabled`) ONLY if `OD-013` selects Option B, and composite covering/FTS5 search indexes if `10,000`-row search latency exceeds `100ms` (`NFR-PERF-002`).
+### `MIG-003` — Conditional Search & Performance Index Reserve (`v2 -> v3`)
+- **Migration ID:** `MIG-003` | **Target Version:** `3` | **Status:** `NOT_STARTED` *(Zero budget rollover column needed per `OD-013` Option A approval)*
+- **Purpose:** Add composite covering or `FTS5` search indexes ONLY if `10,000`-row benchmark (`TC-PERF-001`) exceeds latency bounds (`<=100ms` ledger / `<=250ms` analysis).
 - **Rollback / Recovery Strategy:** Pre-migration `VACUUM INTO` snapshot; pure additive indexes/nullable defaults require zero destructive drops.
 
 ---

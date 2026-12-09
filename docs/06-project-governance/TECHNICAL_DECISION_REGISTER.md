@@ -1,27 +1,27 @@
 # Technical Decision Register — Finzera (`OD-006`..`OD-016`)
 
 > **Document ID:** `DOC-GOV-007`  
-> **Step:** Step 03 — Feature-Wise Implementation Planning (Phase 2: Open Decision Analysis)  
-> **Governance Rule:** No decision may be treated as `APPROVED` without explicit product-owner sign-off. Features and phases dependent on `BLOCKS STEP 03` decisions remain marked `OWNER_APPROVAL_REQUIRED` / `BLOCKED`.  
+> **Step:** Step 03 — Feature-Wise Implementation Planning (Ratified Technical Decisions)  
+> **Governance Rule:** Decisions marked `CLOSED — OWNER APPROVED` were explicitly approved by the product owner on **2026-12-09**. Step 04 foundation setup awaits separate explicit authorization.  
 > **Related Register:** [OPEN_DECISIONS.md](./OPEN_DECISIONS.md) · [foundation-analysis.md](../04-technical-architecture/foundation-analysis.md)  
 > **Last Updated:** 2026-12-09  
 
 ---
 
-## 1. Decision Summary & Blocking Classification
+## 1. Decision Summary & Ratification Status
 
-Eight decisions remain `PENDING OWNER` at the start of Step 03 (`6` classified `BLOCKS STEP 03`, `2` classified `IMPLEMENTATION-TIME DECISION`). Eight prior decisions (`OD-001`–`OD-005`, `OD-010`–`OD-012`) are **CLOSED — OWNER APPROVED** and locked.
+All eight previously pending Step 03 technical and implementation-time decisions (`6` blocking + `2` implementation-time) were **OWNER APPROVED on 2026-12-09**, joining the eight previously closed decisions (`OD-001`–`OD-005`, `OD-010`–`OD-012`).
 
-| ID | Subject | Classification | Current Status | Recommended Option | Unlocks Upon Approval |
+| ID | Subject | Prior Classification | Current Status | Approved Decision (2026-12-09) | Unlocked Scope |
 |---|---|---|---|---|---|
-| `OD-016` | FX Rate & Cross-Currency Transaction Policy | **BLOCKS STEP 03** | **OPEN — PENDING OWNER** | Hybrid Local FX Snapshot Store (Manual Entry + Optional User-Triggered Refresh with Offline Cache) | `FEAT-05-05`, `MIG-002`, `FR-CUR-001`, `BR-FIN-019`, multi-currency Home/Ledger/Transfer/Analysis/Net Worth |
-| `OD-006` | SQLite Access: Typed Repositories vs Drizzle ORM | **BLOCKS STEP 03** | **PROPOSED — PENDING OWNER** | **Option A:** Hand-written Typed Repositories + serialized `TransactionManager` | `FEAT-01-01` & all 21 DB modules (`PHASE-00`–`PHASE-08`) |
-| `OD-007` | Form State: Controlled React State vs React Hook Form | **BLOCKS STEP 03** | **PROPOSED — PENDING OWNER** | **Option A (Scoped Hybrid)** or **Option B (Uniform Controlled)** — Recommend **Option B: Uniform Controlled State + Field Validators + Zod** *(matches RUVILO; see analysis)* | All form screens (`SCR-010`, `017`, `020`, `022`, `025`, `038`, `040`, sheets) |
-| `OD-008` | Local Notifications (`expo-notifications`) & WorkManager Copy | **BLOCKS STEP 03** | **PROPOSED — PENDING OWNER** | **Option A:** `expo-notifications` SDK 55 + "Preferred Window (best-effort)" WorkManager copy | `FEAT-13-02`, `FEAT-04-01/02` OS reminders, `FEAT-14-01` |
-| `OD-009` | Forgot-PIN Recovery & Local Reset Policy | **BLOCKS STEP 03** | **PROPOSED — PENDING OWNER** | **Option A:** Biometric Fallback (if enrolled) + Guided "Reset App & Restore from `.fzbak` Backup" | `FEAT-15-01`, `SCR-006` App Lock recovery |
-| `OD-014` | Charting (`react-native-svg`) & Hermes-Safe XLSX Library | **BLOCKS STEP 03** | **PROPOSED — PENDING OWNER** | **Option A:** Custom `react-native-svg` Donut/Bar/Line + Hermes-safe SheetJS/minimal OOXML writer/reader evaluated before Wave 3 | `FEAT-11-01`, `FEAT-11-02`, `FEAT-14-03`, `FEAT-14-04` |
-| `OD-013` | Budget Rollover Behavior | **IMPLEMENTATION-TIME DECISION** | **PROPOSED — PENDING OWNER** | **Option A:** Non-rollover strict per-period reset in v1 | Optional `SCR-020` carry-over toggle (`PHASE-06`) |
-| `OD-015` | Scheduled Auto-Post Catch-Up Cap | **IMPLEMENTATION-TIME DECISION** | **PROPOSED — PENDING OWNER** | **Option A:** Auto-post up to 12 overdue occurrences, prompt confirmation if >12 | `FEAT-04-02` scheduler loop (`PHASE-06`) |
+| `OD-016` | FX Rate & Cross-Currency Transaction Policy | Was `BLOCKS STEP 03` | **CLOSED — OWNER APPROVED** | **Option B:** Hybrid local FX store (manual entry/override + optional user-triggered refresh cache); separated transaction-date snapshot vs current account-balance valuation | `FEAT-05-05`, `MIG-002`, `FR-CUR-001`, `BR-FIN-019`, multi-currency Home/Ledger/Transfer/Analysis/Net Worth |
+| `OD-006` | SQLite Access: Typed Repositories vs Drizzle ORM | Was `BLOCKS STEP 03` | **CLOSED — OWNER APPROVED** | **Option A:** Hand-written Typed Repositories + serialized `TransactionManager` (atomic transaction boundaries) | `FEAT-01-01` & all 21 DB modules (`PHASE-00`–`PHASE-08`) |
+| `OD-007` | Form State: Controlled React State vs React Hook Form | Was `BLOCKS STEP 03` | **CLOSED — OWNER APPROVED** | **Option A:** Uniform Controlled React State + reusable field validation hooks + Zod 4 *(React Hook Form rejected)* | All form screens (`SCR-010`, `017`, `020`, `022`, `025`, `038`, `040`, sheets) |
+| `OD-008` | Local Notifications (`expo-notifications`) & WorkManager Copy | Was `BLOCKS STEP 03` | **CLOSED — OWNER APPROVED** | **Option A:** `expo-notifications` SDK 55 local-only (zero FCM/push token) + `"Preferred Window (Best-Effort)"` WorkManager copy | `FEAT-13-02`, `FEAT-04-01/02` OS reminders, `FEAT-14-01` |
+| `OD-009` | Forgot-PIN Recovery & Local Reset Policy | Was `BLOCKS STEP 03` | **CLOSED — OWNER APPROVED** | **Option A:** Biometric fallback (only when enrolled/enabled) + guided Erase & Restore `.fzbak` + independent backup passphrase + onboarding PIN warning | `FEAT-15-01`, `SCR-004`, `SCR-006`, `SCR-039`, `SCR-042` |
+| `OD-014` | Charting (`react-native-svg`) & Hermes-Safe XLSX Library | Was `BLOCKS STEP 03` | **CLOSED — OWNER APPROVED** | **Option A:** Custom `react-native-svg` Donut/Bar/Line charts + `fflate`-backed Hermes-safe OOXML `.xlsx` adapter + mandatory security/compat suite | `FEAT-11-01`, `FEAT-11-02`, `FEAT-14-03`, `FEAT-14-04` |
+| `OD-013` | Budget Rollover Behavior | Was `IMPLEMENTATION-TIME` | **CLOSED — OWNER APPROVED** | **Option A:** Strict non-rollover per-period budget reset in v1 | `FEAT-06-01`, `SCR-018`–`SCR-020` (`PHASE-06`) |
+| `OD-015` | Scheduled Auto-Post Catch-Up Cap | Was `IMPLEMENTATION-TIME` | **CLOSED — OWNER APPROVED** | **Option A:** Auto-post up to `12` overdue occurrences silently; require explicit confirmation when `> 12` overdue | `FEAT-04-02` scheduler loop (`PHASE-06`) |
 
 ---
 
@@ -29,9 +29,9 @@ Eight decisions remain `PENDING OWNER` at the start of Step 03 (`6` classified `
 
 ---
 
-### `OD-016` — FX Rate & Cross-Currency Transaction Policy (`BLOCKS STEP 03` — **CRITICAL PATH**)
+### `OD-016` — FX Rate & Cross-Currency Transaction Policy (`CLOSED — OWNER APPROVED`)
 
-- **Current Status:** `OPEN — PENDING OWNER` (Multi-currency v1 approved under `OD-011` and Home Net Cash/Card Balance under `OD-012`, but FX mechanics are undefined).
+- **Current Status:** `CLOSED — OWNER APPROVED (Option B — 2026-12-09)` (Multi-currency v1 approved under `OD-011`, Home formula under `OD-012`, FX policy approved under `OD-016`).
 - **Affected Scope:**
   - *Requirements:* `PR-026`, `FR-CUR-001`, `FR-HOM-001..002`, `FR-TRN-001..006`, `FR-ACC-001..002`, `FR-BUD-001`, `FR-DBT-002`, `FR-ANA-001`, `FR-NW-001`, `FR-SAV-001`, `AC-CUR-001`.
   - *Features:* `FEAT-05-05` (primary) and cross-currency touchpoints in `FEAT-02-01..02`, `FEAT-03-01..06`, `FEAT-06-01`, `FEAT-09-02..03`, `FEAT-11-01..02`, `FEAT-16-01`, `FEAT-17-01`.
@@ -70,20 +70,19 @@ Eight decisions remain `PENDING OWNER` at the start of Step 03 (`6` classified `
 - **Testing Complexity:** Option A trivial; Option B adds deterministic mock HTTP adapter tests.
 - **Long-Term Support:** Option A has zero external API deprecation risk; Option B requires pluggable provider interface + manual fallback if provider sunsets.
 
-- **Recommended Option:** **Option B (Hybrid: Local Persistent FX Snapshot Store + Manual Entry/Override + Optional On-Demand Cache Refresh)** — OR **Option A** if owner prefers zero network calls outside Google Drive Backup. In BOTH cases:
-  - Fixed-point `BigInt` ratio (`rate_numerator / rate_denominator` or `10^-6` micro-rate) with `roundHalfUpBigInt`.
-  - Cross-currency transfers record exact `from_amount_minor` + `to_amount_minor` (and optional separate fee).
-  - Edits and refunds lock onto the original transaction's FX snapshot.
-  - Missing rates always fail cleanly to per-currency breakdown + unavailable indicator (never `1:1`).
-- **Migration Consequence:** Blocks schema `MIG-002` until approved; **all multi-currency implementation planning remains `BLOCKED` until owner signs off**.
-
-> **OWNER DECISION BRIEF (`OD-016`):** Please confirm: (1) Should Finzera use **Option A (Pure manual/local FX rates)** or **Option B (Manual + optional on-demand refresh cached locally)**? (2) For cross-currency transfers, confirm storing exact `from_amount_minor` and `to_amount_minor` (with manual rate override)? (3) Confirm refunds/edits reverse using the original FX snapshot and reporting totals convert via fixed-point `BigInt` ratios while showing per-currency breakdown when any rate is missing?
+- **Approved Decision (`2026-12-09`):** **Option B — Hybrid Local FX Store (Manual Entry/Override + Optional User-Triggered Cached Rate Refresh)**.
+  - **Transaction-Date Valuation vs Current Account-Balance Valuation (Mandatory Separation):**
+    - *Transaction-Date Valuation:* Uses the immutable FX snapshot persisted on the transaction (`applied_fx_rate`, effective date, retrieval timestamp, source metadata) for historical transaction-date reports, edits, refunds, and reversals; never recalculated using today's exchange rate. Changing reporting currency never mutates historical original transaction currency or `amount_minor`.
+    - *Current Account-Balance Valuation:* Uses a separately identified current valuation rate (`fx_rates` with effective date, retrieval timestamp, and source metadata) for current Home balances, Net Cash/Card Balance (`OD-012`), and current Net Worth; updating current valuation rates never rewrites historical transaction snapshots.
+  - **Cross-Currency Transfers, Arithmetic & Missing Rates:** Cross-currency transfers preserve exact source and destination integer minor-unit amounts (`from_amount_minor`, `to_amount_minor`). All arithmetic uses fixed-point `BigInt` ratios with deterministic half-up rounding (`roundHalfUpBigInt`), supporting `0`-, `2`-, and `3`-decimal ISO-4217 currencies. Normal financial operations stay 100% offline (online refresh is optional and user-triggered only). Missing rates yield per-currency subtotals and an explicit unavailable state—never silent `1:1` or invented rates.
+- **Pre-Coding Implementation Specifications Required Before `PHASE-04` FX Coding:** The exact current-balance refresh frequency/cache policy, optional public FX endpoint selection, multi-source rate precedence rules (when both manual entry and cached rates exist for a date), and unavailable-rate UX precedence are NOT invented here and must be finalized as explicit `PHASE-04` implementation contracts before FX code is written.
+- **Migration Consequence:** `MIG-002` planning is unblocked structurally (`CLOSED — OWNER APPROVED`), with execution gated chronologically behind `MIG-001` and `PHASE-03` during future development.
 
 ---
 
-### `OD-006` — SQLite Access Pattern: Typed Repositories vs Drizzle ORM (`BLOCKS STEP 03`)
+### `OD-006` — SQLite Access Pattern: Typed Repositories vs Drizzle ORM (`CLOSED — OWNER APPROVED`)
 
-- **Current Status:** `PROPOSED — PENDING OWNER` (Step 01 `TECHNICAL_ARCHITECTURE.md`, `foundation-analysis.md`).
+- **Current Status:** `CLOSED — OWNER APPROVED (Option A — 2026-12-09)` (Step 01 `TECHNICAL_ARCHITECTURE.md`, `foundation-analysis.md`).
 - **Affected Scope:** `FEAT-01-01` and **ALL 21 modules** (`src/database/`, `src/features/*/repositories/*`, `MIG-001..003`).
 - **Alternatives:**
   - **Option A — Hand-written Typed Repositories + Serialized `TransactionManager` (`BEGIN IMMEDIATE`)** *(verified in RUVILO `ExpoSQLiteClient.ts`, `TransactionManager.ts`, `MigrationRunner.ts`)*.
@@ -99,16 +98,14 @@ Eight decisions remain `PENDING OWNER` at the start of Step 03 (`6` classified `
 | **Testing Complexity** | Reuses RUVILO's proven `nodeSqliteConnection.ts` adapter cleanly in Jest (`npm test` runs without Metro/Expo mocks). | Requires mocking/bridging Drizzle's Expo driver in Node Jest tests. |
 | **Long-Term Support** | Standard SQLite SQL + strict TypeScript interfaces never go stale. | Coupled to `drizzle-orm` & `drizzle-kit` tracking `expo-sqlite` breaking releases. |
 
-- **Recommended Option:** **Option A — Hand-written Typed Repositories + Serialized `TransactionManager`**.
-- **Migration Consequence:** Adopting Drizzle later requires rewriting repository & migration layers; Option A reuses RUVILO's battle-tested database core immediately.
-
-> **OWNER DECISION BRIEF (`OD-006`):** Approve **Option A (Hand-written Typed Repositories + Serialized `TransactionManager` matching RUVILO's SQLCipher-safe design)** instead of Drizzle ORM?
+- **Approved Decision (`2026-12-09`):** **Option A — Hand-written Typed Repositories + Serialized `TransactionManager` (`BEGIN IMMEDIATE` explicit atomic transaction boundaries)**.
+- **Migration Consequence:** Reuses RUVILO's SQLCipher-verified `ExpoSQLiteClient` and `TransactionManager` cleanly without Drizzle ORM wrappers or `withExclusiveTransactionAsync()` failures.
 
 ---
 
-### `OD-007` — Form State: Controlled React State + Zod vs React Hook Form (`BLOCKS STEP 03`)
+### `OD-007` — Form State: Controlled React State + Zod vs React Hook Form (`CLOSED — OWNER APPROVED`)
 
-- **Current Status:** `PROPOSED — PENDING OWNER` (RUVILO uses controlled state + `Zod ^4.6.7`; original spec mentioned React Hook Form + Zod).
+- **Current Status:** `CLOSED — OWNER APPROVED (Option A — 2026-12-09)` (RUVILO uses controlled state + `Zod ^4.6.7`).
 - **Affected Scope:** `FEAT-03-01..06`, `FEAT-04-01`, `FEAT-05-01..03`, `FEAT-06-01`, `FEAT-07-01`, `FEAT-08-01`, `FEAT-09-01..03`, `FEAT-16-01`, `FEAT-19-01` (`SCR-010`, `017`, `020`, `022`, `025`, `040`, sheets).
 - **Alternatives:**
   - **Option A — Controlled React State + Reusable Field Hooks + Zod 4** *(reuses RUVILO's exact pattern & `zod ^4.6.7`)*.
@@ -122,16 +119,14 @@ Eight decisions remain `PENDING OWNER` at the start of Step 03 (`6` classified `
 | **Performance** | Minimal form field counts (`5–10` fields max per Finzera screen); React 19 renders instantaneously with zero perceivable lag. | Main advantage (uncontrolled DOM refs preventing re-renders) is largely negated on RN where inputs are controlled components anyway. |
 | **Testing Complexity** | Pure Zod schemas tested in Node Jest; UI state hooks simple to test without FormProvider test wrappers. | Requires `FormProvider` / `act()` RHF wrapper utilities in tests. |
 
-- **Recommended Option:** **Option A — Uniform Controlled React State + Reusable `useFormValidation` Hook + Zod 4** *(for consistency with RUVILO, React 19.2, Zod 4.6.7, and Finzera's integer `AmountInput` & bottom-sheet selectors)*.
-- **Compatibility Consequence:** Eliminates `react-hook-form` dependency churn cleanly; all validation schemas remain 100% reusable either way.
-
-> **OWNER DECISION BRIEF (`OD-007`):** Approve **Option A (Uniform Controlled React State + Zod 4, matching RUVILO)** or prefer adding `react-hook-form`?
+- **Approved Decision (`2026-12-09`):** **Option A — Uniform Controlled React State + Reusable Field Validation Hooks + Zod 4** *(for consistency with RUVILO, React 19.2, Zod 4.6.7, `AmountInput`, and bottom-sheet selectors; React Hook Form is NOT adopted)*.
+- **Compatibility Consequence:** Eliminates `react-hook-form` dependency churn cleanly across all form screens and keeps validation schemas framework-free.
 
 ---
 
-### `OD-008` — Local Notifications Package & Auto-Backup WorkManager Timing Copy (`BLOCKS STEP 03`)
+### `OD-008` — Local Notifications Package & Auto-Backup WorkManager Timing Copy (`CLOSED — OWNER APPROVED`)
 
-- **Current Status:** `PROPOSED — PENDING OWNER` (RUVILO lacks `expo-notifications`; `SRC-IMG-17` shows exact `02:00 AM` backup schedule while Android WorkManager is best-effort).
+- **Current Status:** `CLOSED — OWNER APPROVED (Option A — 2026-12-09)` (RUVILO lacks `expo-notifications`; Android WorkManager scheduling is best-effort).
 - **Affected Scope:** `FEAT-13-01`, `FEAT-13-02`, `FEAT-04-01`, `FEAT-04-02`, `FEAT-14-01`, `FEAT-19-01` (`SCR-036`, `SCR-038`).
 - **Alternatives:**
   - **Option A — Integrate `expo-notifications` (`~55.x` SDK 55) + Honest "Preferred Window (Best-Effort)" WorkManager Copy**.
@@ -145,15 +140,13 @@ Eight decisions remain `PENDING OWNER` at the start of Step 03 (`6` classified `
 | **Security & Privacy** | Reminder copy uses generic non-sensitive text when `Hide Balances` / `App Lock` is active (never leaks transaction amounts on lockscreen). | Minimal risk. |
 | **Performance / Testing** | Wrapped behind `NotificationSchedulerPort` so unit/integration tests run offline without native OS triggers. | Trivial. |
 
-- **Recommended Option:** **Option A — `expo-notifications` (SDK 55 local-only plugin, no remote push token) + "Preferred Window (Best-Effort via Android WorkManager)" copy on `SCR-038`**.
-
-> **OWNER DECISION BRIEF (`OD-008`):** Approve **Option A (`expo-notifications` local-only + Android WorkManager "Preferred Window" copy)**?
+- **Approved Decision (`2026-12-09`):** **Option A — `expo-notifications` SDK 55 local-only notifications (zero remote push token or FCM dependency) + honest Android WorkManager `"Preferred Window (Best-Effort)"` copy on `SCR-038`**.
 
 ---
 
-### `OD-009` — Forgot-PIN Recovery & Local Reset Policy (`BLOCKS STEP 03`)
+### `OD-009` — Forgot-PIN Recovery & Local Reset Policy (`CLOSED — OWNER APPROVED`)
 
-- **Current Status:** `PROPOSED — PENDING OWNER` (Local-first app has no cloud email OTP or password reset server).
+- **Current Status:** `CLOSED — OWNER APPROVED (Option A — 2026-12-09)` (Local-first app has no cloud email OTP or password reset server).
 - **Affected Scope:** `FEAT-15-01`, `FEAT-15-02`, `FEAT-14-02`, `SCR-004`, `SCR-006`, `SCR-039`, `SCR-042`.
 - **Alternatives:**
   - **Option A — Biometric Fallback (if enabled) + Guided "Erase Local Data & Restore from Encrypted `.fzbak` Backup"** *(PIN-cannot-be-reset warning during `SCR-004` onboarding)*.
@@ -165,52 +158,49 @@ Eight decisions remain `PENDING OWNER` at the start of Step 03 (`6` classified `
 | **Offline & Android Compat** | 100% deterministic; requires clear onboarding notice (`"Write down your backup passphrase — forgotten Finzera PIN cannot be emailed"`). | Supported natively on Android via `BiometricPrompt` (`DEVICE_CREDENTIAL`), though behavior varies on older vendor ROMs without screen lock. |
 | **Data Recovery** | User resets local app storage -> lands on Onboarding -> restores from Google Drive or local `.fzbak` using backup passphrase. | Unlocks without wiping DB. |
 
-- **Recommended Option:** **Option A (Biometric Fallback if opted-in + Erase-and-Restore `.fzbak` flow, with explicit non-recoverable PIN notice on `SCR-004`/`SCR-006`)**.
-
-> **OWNER DECISION BRIEF (`OD-009`):** Approve **Option A (Biometric fallback if enabled + Reset & Restore from `.fzbak` backup)** or prefer **Option B (allow Android device screen-lock credential as Forgot-PIN fallback)**?
+- **Approved Decision (`2026-12-09`):** **Option A — Biometric Fallback (only when explicitly enrolled/enabled) + Guided Local Erase & Restore from Encrypted `.fzbak` Backup**, paired with a clear onboarding warning (`SCR-004`) that a forgotten Finzera PIN cannot be recovered via email or OTP, and keeping the `.fzbak` backup passphrase strictly independent of the App PIN.
 
 ---
 
-### `OD-014` — Charting (`react-native-svg`) & Hermes-Safe XLSX Library (`BLOCKS STEP 03`)
+### `OD-014` — Charting (`react-native-svg`) & Hermes-Safe XLSX Library (`CLOSED — OWNER APPROVED`)
 
-- **Current Status:** `PROPOSED — PENDING OWNER` (RUVILO already uses `react-native-svg: 15.15.3` for custom `ReportChartCard`, but lacks Donut/Line charts and XLSX export/import).
+- **Current Status:** `CLOSED — OWNER APPROVED (Option A — 2026-12-09)` (RUVILO already uses `react-native-svg: 15.15.3` and `fflate: ^0.8.3`).
 - **Affected Scope:** `FEAT-11-01`, `FEAT-11-02`, `FEAT-14-03`, `FEAT-14-04` (`SCR-030`, `SCR-031`, `SCR-040`).
 - **Alternatives:**
   - **Charts:** (A1) Custom `react-native-svg` Donut, Grouped Bar & Trend Line components vs (A2) Third-party chart library (`victory-native` / `@shopify/react-native-skia`).
-  - **XLSX:** (B1) Lightweight Hermes-safe XLSX builder/parser built over `fflate` (minimal OOXML worksheet XML inside `.zip` via `fflate`, already in RUVILO!) or SheetJS `xlsx` (`0.20.x` CDN tarball) vs (B2) `exceljs`.
+  - **XLSX:** (B1) Custom Hermes-safe OOXML `.xlsx` reader/writer adapter built over `fflate` (minimal OOXML worksheet XML inside `.zip` via `fflate`, already in RUVILO) vs (B2) `exceljs`.
 
-| Evaluation Criterion | Option A (Recommended): Custom `react-native-svg` + `fflate`-based/minimal XLSX (or pinned Hermes-verified `xlsx`) | Option B: `victory-native`/Skia + `exceljs` |
+| Evaluation Criterion | Option A (Approved): Custom `react-native-svg` + `fflate`-backed Hermes-Safe OOXML `.xlsx` Adapter | Option B: `victory-native`/Skia + `exceljs` |
 |---|---|---|
 | **Android / Hermes / RN 0.83 Compat** | `react-native-svg` `15.15.3` is **already verified in RUVILO** (`New Architecture` ready); zero extra Skia native `.so` bloat (`~8–12 MB` saved on APK!). Custom `fflate` OOXML writer/reader has **zero Node `stream`/`buffer` polyfill issues on Hermes**. | `react-native-skia` adds large C++ native binary size & prebuild coupling; `exceljs` depends on Node `fs`/`stream`/`Buffer` polyfills that frequently fail under Hermes. |
 | **Offline & Performance** | Instant `<250ms` SVG render; lightweight streaming zip generation via existing `fflate`. | Heavy JS bundle & slower boot parse. |
 | **Security** | Full control over formula-injection neutralization (`'=`/`'+`/`'-`/`'@`) and strict XLSX ZIP bomb / cell count bounds on import. | Harder to audit third-party parser vulnerabilities in large spreadsheet libs. |
 | **Testing** | Pure SVG geometry & XML generator tested directly in Jest (`roundHalfUpBigInt` sector angles, valid OOXML ZIP headers). | Requires extensive RN Skia mocks in Jest. |
 
-- **Recommended Option:** **Option A — Custom `react-native-svg` Charts (Donut, Grouped Bar, Trend Line) + Lightweight `fflate`-backed OOXML `.xlsx` Adapter** (zero new native dependencies beyond verified RUVILO stack, smallest Android APK footprint, and Hermes-guaranteed).
-
-> **OWNER DECISION BRIEF (`OD-014`):** Approve **Option A (Custom `react-native-svg` Donut/Bar/Line charts + `fflate`-backed Hermes-safe `.xlsx` reader/writer)**?
+- **Approved Decision (`2026-12-09`):** **Option A — Custom `react-native-svg` Donut/Grouped Bar/Trend Line Charts + `fflate`-Backed Hermes-Safe OOXML `.xlsx` Reader/Writer Adapter**, requiring automated tests for malformed archives, ZIP bomb/compression-ratio guards, oversized worksheet bounds, spreadsheet formula injection neutralization, and cross-tool Excel/Sheets compatibility.
 
 ---
 
-## 3. Implementation-Time Decisions (Non-Blocking for Step 03, Pending Owner)
+## 3. Implementation-Time Decisions (`CLOSED — OWNER APPROVED`)
 
-### `OD-013` — Budget Rollover Behavior (`IMPLEMENTATION-TIME DECISION` — `PENDING OWNER`)
-- **Alternatives:** (A) **Strict Per-Period Non-Rollover in v1** (recommended — every Weekly/Monthly/Yearly/Custom period starts at `₹0` spent, matching `SRC-IMG-09` and `FR-BUD-001` simplicity); (B) Optional `rollover_enabled` carry-over column in `budgets`.
-- **Recommendation:** **Option A** for clean v1 predictability; reserve nullable `rollover_enabled INTEGER NOT NULL DEFAULT 0` only if owner opts into (B) before `MIG-001` freezes.
+### `OD-013` — Budget Rollover Behavior (`CLOSED — OWNER APPROVED — 2026-12-09`)
+- **Approved Decision (`2026-12-09`):** **Option A — Strict Per-Period Budget Non-Rollover in v1** (every Weekly/Monthly/Yearly/Custom budget resets cleanly at period boundaries; zero carry-over column required in `MIG-001`).
 
-### `OD-015` — Scheduled Auto-Post Catch-Up Cap (`IMPLEMENTATION-TIME DECISION` — `PENDING OWNER`)
-- **Alternatives:** (A) **Auto-post up to 12 overdue occurrences silently, show batch confirmation modal if >12** (recommended — handles up to 1 year of missed monthly bills or ~1.5 weeks daily seamlessly while preventing runaway multi-year catch-up surprises); (B) Confirm any >3 overdue occurrences.
-- **Recommendation:** **Option A (`MAX_SILENT_CATCHUP_OCCURRENCES = 12`)**.
+### `OD-015` — Scheduled Auto-Post Catch-Up Cap (`CLOSED — OWNER APPROVED — 2026-12-09`)
+- **Approved Decision (`2026-12-09`):** **Option A — Automatically post up to `12` overdue occurrences; require explicit user confirmation when `> 12` are overdue** (`MAX_SILENT_CATCHUP_OCCURRENCES = 12`).
 
 ---
 
-## 4. Consolidated Owner Sign-Off Summary Sheet
+## 4. Consolidated Owner Ratification Ledger (`2026-12-09`)
 
-To unblock **Step 03 Completion** and authorize **Step 04 Foundation Setup**, the product owner only needs to confirm or override these 6 decisions:
+All sixteen decisions (`OD-001`–`OD-016`) are now **CLOSED — OWNER APPROVED**:
 
-1. **`OD-016` (FX Policy):** Option A *(manual/local FX only)* **OR** Option B *(Recommended: manual/local FX + optional manual refresh cache)* + dual-amount cross-currency transfers + original-snapshot refunds/edits.
-2. **`OD-006` (Database Access):** Option A *(Recommended: Typed Repositories + `TransactionManager`, matching RUVILO)*.
-3. **`OD-007` (Form Management):** Option A *(Recommended: Controlled State + Zod 4, matching RUVILO)* **OR** Option B *(add `react-hook-form`)*.
-4. **`OD-008` (Notifications & Auto-Backup Copy):** Option A *(Recommended: `expo-notifications` SDK 55 local-only + "Preferred Window" copy)*.
-5. **`OD-009` (Forgot-PIN Policy):** Option A *(Recommended: Biometric fallback if enabled + Reset & Restore from `.fzbak`)* **OR** Option B *(OS device screen-lock fallback)*.
-6. **`OD-014` (Charts & XLSX):** Option A *(Recommended: Custom `react-native-svg` charts + `fflate`-backed OOXML `.xlsx`)*.
+1. **`OD-001`–`OD-005`, `OD-010`–`OD-012`:** Previously approved during Step 01/02 (`2026-12-09`) — preserved intact.
+2. **`OD-016` (FX Policy):** **APPROVED — Option B** (`Hybrid local FX store`, separated transaction-date snapshot vs current account-balance valuation, dual cross-currency transfer amounts, fixed-point `BigInt` half-up rounding, offline core + optional user-triggered refresh).
+3. **`OD-006` (Database Access):** **APPROVED — Option A** (`Hand-written Typed Repositories + serialized TransactionManager`).
+4. **`OD-007` (Form Management):** **APPROVED — Option A** (`Uniform Controlled React State + reusable field hooks + Zod 4`; no React Hook Form).
+5. **`OD-008` (Notifications & WorkManager Copy):** **APPROVED — Option A** (`expo-notifications` SDK 55 local-only + `"Preferred Window (Best-Effort)"` copy).
+6. **`OD-009` (Forgot-PIN Policy):** **APPROVED — Option A** (`Enrolled biometric fallback + Erase & Restore .fzbak`; independent backup passphrase + onboarding PIN recovery warning).
+7. **`OD-014` (Charts & XLSX):** **APPROVED — Option A** (`Custom react-native-svg Donut/Bar/Line + fflate OOXML .xlsx adapter` + mandatory malformed/ZIP-bomb/oversized/formula/compat tests).
+8. **`OD-013` (Budget Rollover):** **APPROVED — Option A** (`Strict non-rollover per-period reset in v1`).
+9. **`OD-015` (Schedule Catch-Up Cap):** **APPROVED — Option A** (`Auto-post <=12 overdue; explicit confirmation if >12`).
