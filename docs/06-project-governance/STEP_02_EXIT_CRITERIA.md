@@ -34,7 +34,7 @@
 | 4 | All navigation destinations defined | **PASS** | [NAVIGATION_INTERACTION_FLOWS.md](../02-product-design/NAVIGATION_INTERACTION_FLOWS.md) defines 5-tab shell, 14 `More` destinations, sheets, notifications & Android Back rules. |
 | 5 | All required screen specifications documented | **PASS** | [SCREEN_SPECIFICATIONS.md](../02-product-design/SCREEN_SPECIFICATIONS.md) covers modules 01–22 across all 45 routes. |
 | 6 | Light and Dark Theme specifications complete | **PASS** | [THEME_SPECIFICATION.md](../02-product-design/THEME_SPECIFICATION.md) defines both themes with approved Violet/Purple primary accent (`OD-003`). |
-| 7 | Reusable components documented | **PASS** | `30` RUVILO-adapted + `14` new Finzera components documented in [UI_COMPONENT_CATALOG.md](../02-product-design/UI_COMPONENT_CATALOG.md). |
+| 7 | Reusable components documented | **PASS** | `28` RUVILO-adapted (`LoadingSkeleton` and `ToastBanner` excluded) + `16` new Finzera components (incl. `ProgressBar`, `UndoSnackbar`) documented in [UI_COMPONENT_CATALOG.md](../02-product-design/UI_COMPONENT_CATALOG.md). |
 | 8 | All interactive controls have defined behavior | **PASS** | Every button, tab, switch, picker, chip, and FAB specifies exact tap action. |
 | 9 | Form validation documented | **PASS** | [FORM_AND_VALIDATION_SPECIFICATION.md](../02-product-design/FORM_AND_VALIDATION_SPECIFICATION.md) defines validation timing, rules, messages, and confirmation dialogs. |
 | 10 | Loading, empty, error, success, disabled & offline states addressed | **PASS** | [UI_STATE_SPECIFICATION.md](../02-product-design/UI_STATE_SPECIFICATION.md). |
@@ -58,3 +58,13 @@ Step 03 (**Feature-Wise Implementation Planning**) and Step 04 (**Foundation Int
 4. **`OD-008`:** Local notifications package (`expo-notifications` SDK 55 check) & best-effort WorkManager wording.
 5. **`OD-009`:** Forgot-PIN recovery & local reset policy.
 6. **`OD-014`:** Custom `react-native-svg` chart primitives & Hermes-compatible XLSX package selection.
+
+---
+
+## 4. Targeted Refinement — Local-First Feedback Strategy (2026-12-09)
+- **Scope:** Targeted Step 02 documentation refinement preserving Step 02 **COMPLETE** status (`18/18` quality gates remain passing), all `45` screen IDs (`SCR-001..045`), all `123` source UI crosswalk entries (`UI-001..123`), approved decisions (`OD-001..005`, `OD-010..012`), unresolved `OD-016` boundary, and all financial business rules (`BR-FIN-001..019`).
+- **Refinements Applied:**
+  - Removed `LoadingSkeleton` from Finzera's active component catalog and screen specs; local SQLite reads render immediately without skeleton placeholders.
+  - Retained minimal loading indicators strictly for database init/unlock (`LoadingScreen` / PBKDF2 indicator), expensive multi-period report calculations, incomplete database writes (`AppButton` busy state), and Backup/Restore/Import/Export (`ProgressBar`).
+  - Replaced generic `ToastBanner` feedback with inline `StateBanner` status messages, `ConfirmationModal` dialogs for destructive/consequential actions, optional `UndoSnackbar` for reversible actions, and `ProgressBar` for long-running operations (prohibiting toast popups on routine taps, tab changes, and filter selections).
+  - Maintained contextual internet connectivity indicators strictly for Google Drive backup/restore workflows (`SCR-038`, `SCR-039`), without ever blocking local financial operations offline.

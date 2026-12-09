@@ -58,7 +58,7 @@ This `docs/` directory contains the complete Step 01 & Step 02 documentation (`5
 | UI/UX Master Specification | Step 02 master UI/UX principles, multi-currency UX contracts & visual index | [UI_UX_MASTER_SPECIFICATION.md](./02-product-design/UI_UX_MASTER_SPECIFICATION.md) |
 | Screen Specifications | Full 18-point UI/UX specification for all `45` routes (`SCR-001..045`) | [SCREEN_SPECIFICATIONS.md](./02-product-design/SCREEN_SPECIFICATIONS.md) |
 | Screen-Component Mapping | Maps `SCR-001..045` to reusable & domain UI components | [SCREEN_COMPONENT_MAPPING.md](./02-product-design/SCREEN_COMPONENT_MAPPING.md) |
-| UI Component Catalog | Complete inventory of `30` RUVILO-adapted + `14` new Finzera components | [UI_COMPONENT_CATALOG.md](./02-product-design/UI_COMPONENT_CATALOG.md) |
+| UI Component Catalog | Complete inventory of `28` RUVILO-adapted + `16` new Finzera components | [UI_COMPONENT_CATALOG.md](./02-product-design/UI_COMPONENT_CATALOG.md) |
 | Design Tokens | Color keys, typography, spacing/density, sizing, radius, elevation, motion tokens | [DESIGN_TOKENS.md](./02-product-design/DESIGN_TOKENS.md) |
 | Theme Specification | Complete Light & Dark theme color tokens (Violet/Purple primary accent) | [THEME_SPECIFICATION.md](./02-product-design/THEME_SPECIFICATION.md) |
 | Navigation & Interaction Flows | Tab switching, `More` hub routes, modal/sheet precedence, Android Back rules | [NAVIGATION_INTERACTION_FLOWS.md](./02-product-design/NAVIGATION_INTERACTION_FLOWS.md) |

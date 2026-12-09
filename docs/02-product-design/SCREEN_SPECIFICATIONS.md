@@ -112,7 +112,7 @@ Every screen entry specifies: `(1) ID & Name`, `(2) Purpose`, `(3) Entry Points`
 - **Fields & Defaults:** `period = defaultAnalysisPeriod` (default `Month`); `hideBalances` loaded from `SecurityPreferences`.
 - **User Actions:** Toggle eye icon (`hideBalances`), switch period pill, tap FX chip -> `FxRateDetailSheet`, tap Quick Action -> `SCR-010`, tap any account/budget/tx/debt/bell -> navigate, tap `+` FAB -> `SCR-010`.
 - **Validation & Business Rules:** `FR-HOM-001..002`, `FR-CUR-001`, `BR-FIN-001..005`, `BR-FIN-018`, `BR-FIN-019`, `OD-012`.
-- **States:** *Loading:* `LoadingSkeleton` cards matching KPI & list height. *Empty:* First-time prompt cards (`"Add your first account"`, `"Log your first expense"`). *Error:* `StateBanner` with `Retry`. *Success:* Live aggregated values. *Disabled:* N/A.
+- **States:** *Loading:* Instant local SQLite render (no loading skeletons for dashboard data). *Empty:* First-time prompt cards (`"Add your first account"`, `"Log your first expense"`). *Error:* `StateBanner` with `Retry`. *Success:* Live aggregated values. *Disabled:* N/A.
 - **Confirmations:** None.
 - **Accessibility:** Eye button announces `"Hide balances"` / `"Show balances"`; KPI cards announce `"Income, plus 75,000 rupees"`; Bell announces unread count.
 
@@ -126,11 +126,11 @@ Every screen entry specifies: `(1) ID & Name`, `(2) Purpose`, `(3) Entry Points`
 - **Navigation Destinations:** `SCR-010` (`+` FAB), `SCR-011` (row tap), `SCR-012` (`Filter` funnel), `SCR-013` (`Day` pill), `SCR-014` (`Custom` pill).
 - **Layout Structure:** Top Header (`Transactions` + Search icon + Filter icon with active-count badge) -> collapsible inline Search Bar (`UI-022`) -> Type Tabs (`All | Expense | Income | Transfer`) -> View Mode Pills (`Day | Calendar | Custom`) -> `< Date Range >` navigator -> active Filter Chips strip -> KPI Triplet (`Income | Expense | Net` in reporting currency, or FX-unavailable banner) -> `SectionList` grouped by date (`Today, Jan 23 · Net -₹2,700`) -> `+` FAB.
 - **Header & Navigation:** Tab root header; Android Back clears active Search/Filters first or returns to `Home` tab.
-- **Components:** `SegmentedControl`, `SearchField`, `FilterChipGroup`, `MetricCard`, `TransactionRow`, `SectionList`, `FloatingActionButton`, `EmptyState`, `LoadingSkeleton`.
+- **Components:** `SegmentedControl`, `SearchField`, `FilterChipGroup`, `MetricCard`, `TransactionRow`, `SectionList`, `FloatingActionButton`, `EmptyState`, `UndoSnackbar`.
 - **Fields & Defaults:** `typeTab = 'ALL'`, `viewMode = defaultTxView` (`Calendar`/Month default), `searchQuery = ''`.
 - **User Actions:** Toggle search bar & type query (`250ms` debounce), open Filter Sheet (`SCR-012`), switch type/view tabs, tap `<` / `>` period arrows, remove individual filter chips (`×`), tap tx -> `SCR-011`, tap `+` -> `SCR-010`.
 - **Validation & Business Rules:** `FR-TRN-007`, `FR-SRC-001`, `BR-FIN-001` (`Transfer` rows shown in `All`/`Transfer` lists, never included in Income/Expense KPIs), `BR-FIN-019`.
-- **States:** *Loading:* Skeleton rows. *Empty:* `"No transactions yet"` + `Add Transaction` button (or `"No results for current filters"` + `Clear Filters`). *Error:* `StateBanner` + `Retry`. *Success:* Instant filtered list. *Disabled:* N/A.
+- **States:** *Loading:* Instant local SQLite query render (no skeleton rows; zero toasts on tab/filter taps). *Empty:* `"No transactions yet"` + `Add Transaction` button (or `"No results for current filters"` + `Clear Filters`). *Error:* `StateBanner` + `Retry`. *Success:* Instant filtered list (optional `UndoSnackbar` when returning from a reversible soft-delete). *Disabled:* N/A.
 - **Confirmations:** None.
 - **Accessibility:** Filter button announces `"Filters, 2 active"`; daily section headers marked `accessibilityRole="header"`.
 
@@ -153,7 +153,7 @@ Every screen entry specifies: `(1) ID & Name`, `(2) Purpose`, `(3) Entry Points`
 - **User Actions:** Switch type, type amount, change tx currency, toggle Split mode & add/remove split rows, pick account(s)/category/date/time/tags/contact/receipts, tap FX rate chip, tap `Save`.
 - **Validation Rules:** `amount_minor > 0`; active non-archived account(s) & category; `fromAccount !== toAccount`; if Split ON: `splits.length >= 2` and `SUM(splits) === parent_amount_minor`; attachment `<= 15 MiB` & allowed MIME; cross-currency transfer requires valid rate state (`OD-016`).
 - **Business Rules:** `FR-TRN-001..005`, `FR-CUR-001`, `BR-FIN-001..003`, `BR-FIN-009`, `BR-FIN-014`, `BR-FIN-016`, `BR-FIN-019`.
-- **States:** *Loading:* Spinner on Save button during `TransactionManager` commit; skeleton on Edit load. *Error:* Inline field errors under invalid inputs + `StateBanner` on commit failure. *Success:* Toast confirmation + `goBack()`. *Disabled:* Save disabled while saving or if critical inputs blank/invalid (with accessible hint explaining why).
+- **States:** *Loading:* Instant local load on Edit (no skeleton); inline `ActivityIndicator` on Save button only while `TransactionManager` DB write has not completed. *Error:* Inline field errors under invalid inputs + inline `StateBanner` on commit failure. *Success:* Updates ledger immediately and navigates back (`goBack()`) without a routine save toast. *Disabled:* Save disabled while saving or if critical inputs blank/invalid (with accessible hint explaining why).
 - **Confirmations:** Dirty-form discard dialog; Credit Card cash-advance warning if `fromAccount.type === 'CREDIT_CARD'` (`BR-FIN-016`); Card overpayment warning if `transfer > card.outstanding`.
 - **Accessibility:** Required fields announce `"required"`; inline errors use `accessibilityLiveRegion="polite"`.
 
@@ -165,7 +165,7 @@ Every screen entry specifies: `(1) ID & Name`, `(2) Purpose`, `(3) Entry Points`
 - **Header & Navigation:** `<` Back + `Transaction Details` + `...` Overflow Menu (`Edit`, `Duplicate`, `Record Refund` [Expense only], `Add to Schedule`, `Share Text Summary`, `Delete`).
 - **Components:** `MetricCard`, `StatusPill`, `KeyValueRow`, `FxConversionBanner`, Attachment Thumbnails, `AppButton`, `ConfirmationModal`, Overflow Sheet.
 - **Validation & Business Rules:** `FR-TRN-005..006`, `BR-FIN-009`, `BR-FIN-013`, `BR-FIN-015` (debt-linked ledger entries disable `Edit`/`Delete` with link `"Manage via Debt Details"`).
-- **States:** *Loading:* Skeleton detail card. *Error:* Missing/deleted transaction fallback. *Success:* Updated details on edit return.
+- **States:** *Loading:* Instant local record load (no skeleton). *Error:* Missing/deleted transaction inline `StateBanner`. *Success:* Updated details immediately on edit return; soft-delete confirms via `ConfirmationModal` and returns with optional `UndoSnackbar`.
 - **Confirmations:** `"Delete transaction?"` explaining exact balance/card reversal (`"SBI Bank will be credited +₹2,450"`).
 - **Accessibility:** Overflow menu & thumbnail previews carry descriptive labels.
 
@@ -183,7 +183,7 @@ Every screen entry specifies: `(1) ID & Name`, `(2) Purpose`, `(3) Entry Points`
 - **Entry Points:** `Custom` view pill on `SCR-008`.
 - **Navigation Destinations:** `SCR-010`, `SCR-011`, `SCR-012`, `goBack()`.
 - **Layout Structure:** Collapsible top Filter Builder (`From`/`To` `DatePickerField`, `Type` 4-tile selector, `Account`, `Category`, `Tags`, `Amount Min/Max`, `Include Scheduled`, `Apply` / `Reset`) transitioning cleanly into Grouped Results (`Transactions (N)`, `Sort` selector, KPI Triplet, `SectionList`, `+` FAB).
-- **Validation & States:** Rejects `From > To` inline; shows `LoadingSkeleton`, `"No results for custom range"` (`Modify Filters`), or live results.
+- **Validation & States:** Rejects `From > To` inline; renders local results immediately without skeletons (brief inline `ActivityIndicator` only if a wide custom query takes noticeable time), `"No results for custom range"` (`Modify Filters`), or live results.
 
 ---
 
@@ -335,7 +335,7 @@ Every screen entry specifies: `(1) ID & Name`, `(2) Purpose`, `(3) Entry Points`
 - **Navigation Destinations:** `SCR-031` (`Detailed Reports` / `See All`), `SCR-040` (Export), `SCR-012` (Filter funnel), `SCR-008` (Category slice drilldown).
 - **Layout Structure:** Header (`Analysis` + Calendar/Custom icon + Filter icon) -> Period Pills (`Day | Week | Month | Year | Custom`) -> `< January 2025 >` bar -> KPI Triplet (`Income | Expense | Net` in reporting currency; shows `FxConversionBanner` if multi-currency snapshot unavailable) -> **Spending by Category** (`DonutChartCard` with center total + legend % + `See All`) -> **Income vs Expense** (`GroupedBarChartCard` 5-month or period bars) -> **Monthly Trend** (`TrendLineChartCard`) -> **Financial Insights** (`UI-122` deterministic % delta callouts).
 - **Business Rules:** `FR-ANA-001`, `FR-INS-001`, `BR-FIN-001`, `BR-FIN-013`, `BR-FIN-014`, `BR-FIN-019`.
-- **States:** *Empty:* `"No Data Found"` empty chart placeholder. *Accessibility:* Every chart renders a full tabular breakdown in the legend (`"Food & Dining, 38%, 12,350 rupees"`).
+- **States:** *Loading:* Immediate local render (brief inline calculating indicator only when an expensive multi-period range is computing). *Empty:* `"No Data Found"` empty chart placeholder. *Accessibility:* Every chart renders a full tabular breakdown in the legend (`"Food & Dining, 38%, 12,350 rupees"`).
 
 ### `SCR-031` — Detailed Reports & Financial Summary (`UI-077..082`, `UI-084..086`)
 - **Purpose:** Deep-dive multi-tab reporting (`Overview | Income | Expense | Category`) covering Cash Flow, Savings, Account, Credit Card, Debt, and Budget Performance reports plus one-tap `PDF/XLSX/CSV` export.
@@ -401,7 +401,7 @@ Every screen entry specifies: `(1) ID & Name`, `(2) Purpose`, `(3) Entry Points`
 - **Entry Points:** `SCR-037`, `SCR-041`.
 - **Navigation Destinations:** `SCR-039` (`Restore Backup`), Recovery Passphrase modal, `SCR-044` (Diagnostics).
 - **Layout Structure:** Green/Amber `Last Backup` status card (`Date`, `Size`, `Destination`) -> `Back Up Now` primary button + `Restore Backup` outline button -> `Google Drive Connection` card (`drive.appdata` status: `Disconnected` / `Connected` / `Needs Reauth`; `Connect Drive` / `Disconnect Drive` — **no `Log Out`**) -> `Backup Options` (`Automatic Backup` switch + `Frequency` Daily/Weekly + `Preferred Window` best-effort notice [`OD-008`], `Wi-Fi Only` switch, `Include Attachments` switch) -> `Local File Backup` export row -> `Backup History` (`UI-109` showing `Success`/`Failed`) -> Privacy reassurance footer.
-- **States:** Progress bar (`72%`), `DEFERRED_OFFLINE` / `DEFERRED_WIFI_ONLY` toast, `Backup Failed` + `Retry`, `Empty Backup History`.
+- **States:** Determinate `ProgressBar` (`72%`) during Drive/local backup; contextual inline `StateBanner` for `DEFERRED_OFFLINE` / `DEFERRED_WIFI_ONLY` (Drive only—never blocks local operations); inline `StateBanner` `Backup Completed` / `Backup Failed` + `Retry`; `Empty Backup History`.
 
 ### `SCR-039` — Restore Flow & Preview (`UI-110`)
 - **Purpose:** Guided crash-safe atomic restore from Google Drive `appDataFolder` or local `.fzbak` file.

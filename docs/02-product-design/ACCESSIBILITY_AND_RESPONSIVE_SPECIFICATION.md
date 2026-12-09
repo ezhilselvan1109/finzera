@@ -48,5 +48,5 @@
 - **Icon-Only Buttons:** Every `IconButton` (Eye privacy toggle, Notification Bell, Search, Filter, `<`/`>` chevrons, `+` FAB) MUST set a descriptive `accessibilityLabel` and `accessibilityRole="button"`.
 - **Accessible Chart Summaries (`SCR-030`, `SCR-031`):**
   - SVG Donut/Bar/Line canvases set `accessible={true}` with an aggregate `accessibilityLabel` (e.g., `"Spending by Category donut chart, total 32,500 rupees"`), paired with an ordered accessible legend list exposing each category's exact amount and percentage.
-- **Error & Toast Announcements:** Inline form errors and `ToastBanner` notifications use `accessibilityLiveRegion="polite"` / `AccessibilityInfo.announceForAccessibility()` so TalkBack users hear validation failures and save confirmations immediately.
+- **Error & Status Announcements:** Inline form errors, contextual inline `StateBanner` status messages, and optional `UndoSnackbar` notices use `accessibilityLiveRegion="polite"` / `AccessibilityInfo.announceForAccessibility()` so TalkBack users hear validation failures and reversible/contextual status changes without intrusive toast popups on routine taps.
 - **Hide Balances Mode:** When `hideBalances === true`, monetary values announce `"Hidden balance"` instead of reading underlying digits aloud via TalkBack!

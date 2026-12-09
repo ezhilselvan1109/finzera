@@ -13,7 +13,7 @@ Adapted directly from RUVILO's `src/core/errors/AppError.ts` with Finzera domain
 
 | Error Class | Code | When Thrown | User-Facing Handling |
 |---|---|---|---|
-| `ValidationError` | `VALIDATION_ERROR` | Invalid input, negative/zero money, integer overflow, split mismatch, over-repayment | Inline form field error or non-destructive toast banner |
+| `ValidationError` | `VALIDATION_ERROR` | Invalid input, negative/zero money, integer overflow, split mismatch, over-repayment | Inline form field error or contextual inline status banner |
 | `DomainRuleError` | `DOMAIN_RULE_ERROR` | Violated accounting rule (e.g., `from === to` transfer, deleting parent expense with refunds, archived account mutation) | Clear modal/banner explaining business rule |
 | `DatabaseError` | `DATABASE_ERROR` | SQLite failure, nested `TransactionManager` call, constraint failure | Rollback `BEGIN IMMEDIATE`; display safe retry message |
 | `EncryptionKeyError` | `ENCRYPTION_KEY_ERROR` | Missing SQLCipher, invalid 64-hex key, wrong key decryption failure | Fail closed on boot; route to `SCR-044` Recovery Diagnostics |

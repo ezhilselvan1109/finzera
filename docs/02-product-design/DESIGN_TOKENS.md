@@ -102,7 +102,7 @@ Aligned with RUVILO `SHARED_TYPOGRAPHY` (`tokens.ts`) plus explicit financial di
 | `none` | `0` / `0` | `0` / 1px `border` | Flat list items |
 | `card` | `2` / `0.06` (`#4C1D95`) | `1` / 1px `#2A334D` | Cards, summary widgets |
 | `sheet` | `6` / `0.12` (`#1E1B4B`) | `6` / `0.30` | Bottom sheets, BottomTabBar |
-| `floating` | `8` / `0.16` (`#4C1D95`) | `8` / `0.35` | `+` FAB, Toast banners |
+| `floating` | `8` / `0.16` (`#4C1D95`) | `8` / `0.35` | `+` FAB, Optional `UndoSnackbar` |
 
 | Motion Token | Duration (`ms`) | Usage |
 |---|---:|---|
