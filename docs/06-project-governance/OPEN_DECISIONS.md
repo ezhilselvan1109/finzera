@@ -71,28 +71,28 @@
 - **Current Status:** `PROPOSED` (Original spec mentions Drizzle or typed repositories; RUVILO uses typed repositories + `TransactionManager`).
 - **Alternatives:** (A) RUVILO Typed Repositories + serialized `TransactionManager`; (B) Drizzle ORM over `expo-sqlite`.
 - **Impacts:** *Product:* None. *UI/UX:* None. *Technical:* High — RUVILO verified `withExclusiveTransactionAsync()` breaks SQLCipher; typed repositories guarantee single-keyed connection safety.
-- **Recommended Option:** Option A (Typed Repositories + `TransactionManager`).
+- **Recommended Option:** Option A (Typed Repositories + `TransactionManager`). See full 8-dimension analysis & Owner Brief in [TECHNICAL_DECISION_REGISTER.md](./TECHNICAL_DECISION_REGISTER.md#od-006--sqlite-access-pattern-typed-repositories-vs-drizzle-orm-blocks-step-03).
 - **Blocks Step 02:** No. **Blocks Step 03:** Yes. **Owner Approval:** Pending.
 
 ### `OD-007` — Form Management: Controlled React State + Zod vs React Hook Form (`BLOCKS STEP 03`)
 - **Current Status:** `PROPOSED` (Original spec mentions React Hook Form + Zod; RUVILO uses controlled state + `Zod ^4.6.7`).
 - **Alternatives:** (A) Add `react-hook-form` + `@hookform/resolvers` with `Zod`; (B) Reuse RUVILO's controlled state + `CurrencyInput` + `Zod`.
 - **Impacts:** *Product:* None. *UI/UX:* None. *Technical:* Medium (form boilerplate & dynamic split-row array handling).
-- **Recommended Option:** Option A (`react-hook-form`) for complex multi-split/schedule forms OR Option B uniformly; confirm single standard before Step 03.
+- **Recommended Option:** Option A (`Controlled State + Zod 4`, matching RUVILO; see 8-dimension comparison vs `react-hook-form` in [TECHNICAL_DECISION_REGISTER.md](./TECHNICAL_DECISION_REGISTER.md#od-007--form-state-controlled-react-state--zod-vs-react-hook-form-blocks-step-03)).
 - **Blocks Step 02:** No. **Blocks Step 03:** Yes. **Owner Approval:** Pending.
 
 ### `OD-008` — Local Notifications Library & Auto-Backup Timing Copy (`BLOCKS STEP 03`)
 - **Current Status:** `PROPOSED` (RUVILO lacks `expo-notifications`; `SRC-IMG-17` shows exact `02:00 AM` backup time while Android WorkManager is best-effort).
 - **Alternatives:** (A) Integrate `expo-notifications` + frame backup time as "Preferred Window (best-effort)"; (B) In-app alerts only without OS notifications.
 - **Impacts:** *Product:* Reminder reliability. *UI/UX:* Minor copy label in `SCR-038` & permission prompt in `SCR-036`. *Technical:* SDK 55 plugin verification.
-- **Recommended Option:** Option A (`expo-notifications` + honest "Preferred Window" copy).
+- **Recommended Option:** Option A (`expo-notifications` + honest "Preferred Window" copy). See [TECHNICAL_DECISION_REGISTER.md](./TECHNICAL_DECISION_REGISTER.md#od-008--local-notifications-package--auto-backup-workmanager-timing-copy-blocks-step-03).
 - **Blocks Step 02:** No (minor copy note only). **Blocks Step 03:** Yes. **Owner Approval:** Pending.
 
 ### `OD-009` — Forgot-PIN Recovery & Local Reset Policy (`BLOCKS STEP 03`)
 - **Current Status:** `PROPOSED` (No cloud password-reset server exists in local-first architecture).
 - **Alternatives:** (A) Biometric fallback (if enabled) or "Reset App & Restore from Encrypted `.fzbak` Backup"; (B) Device-credential fallback via `expo-local-authentication` (`disableDeviceFallback: false`).
 - **Impacts:** *Product:* Prevents permanent lockout ambiguity. *UI/UX:* Forgot-PIN help modal copy on `SCR-006`. *Technical:* Lockout & wipe handler.
-- **Recommended Option:** Option A (with clear onboarding warning when setting PIN).
+- **Recommended Option:** Option A (Biometric fallback if enabled + Reset & Restore from `.fzbak` with clear onboarding warning on PIN set). See [TECHNICAL_DECISION_REGISTER.md](./TECHNICAL_DECISION_REGISTER.md#od-009--forgot-pin-recovery--local-reset-policy-blocks-step-03).
 - **Blocks Step 02:** No (copy only). **Blocks Step 03:** Yes. **Owner Approval:** Pending.
 
 ### `OD-010` — Local-First Behavior vs Screen 19 `Log Out` & `Data Sync` (`CLOSED — OWNER APPROVED`)
@@ -125,7 +125,7 @@
 - **Current Status:** `PROPOSED` (RUVILO lacks Donut/Line SVG charts and XLSX parser/writer).
 - **Alternatives:** (A) Custom `react-native-svg` charts + Hermes-safe XLSX package (e.g., `xlsx` / `exceljs` evaluated in Step 03); (B) Third-party chart kit (`victory-native` / Skia).
 - **Impacts:** *Product:* Chart fidelity & Excel portability. *UI/UX:* None for Step 02 wireframes. *Technical:* Bundle size & RN 0.83 New Architecture compatibility.
-- **Recommended Option:** Option A (`react-native-svg` already in RUVILO, zero new native deps).
+- **Recommended Option:** Option A (`react-native-svg` already in RUVILO + `fflate`-backed Hermes-safe `.xlsx` adapter). See [TECHNICAL_DECISION_REGISTER.md](./TECHNICAL_DECISION_REGISTER.md#od-014--charting-react-native-svg--hermes-safe-xlsx-library-blocks-step-03).
 - **Blocks Step 02:** No. **Blocks Step 03:** Yes. **Owner Approval:** Pending.
 
 ### `OD-015` — Scheduled Auto-Post Catch-Up Behavior (`IMPLEMENTATION-TIME DECISION`)
@@ -168,4 +168,4 @@ Approval source: explicit owner response in the Finzera project conversation, 20
 - **Options to evaluate in Step 03:** user-entered rate; cached/manual rate table; online rate provider with offline fallback; or a hybrid. No provider is selected by this record.
 - **UI/UX requirement for Step 02:** specify account currency selection, reporting currency selection, transaction currency display, converted amount preview, exchange-rate detail/override state, rate timestamp/source display, and unavailable-rate/error states. Do not hard-code a provider or imply live rates.
 - **Required implementation decision:** rate source and effective date, rate precision, conversion direction, cross-currency transfer source/destination amounts, fees, refund-rate policy, reporting-date valuation, and rounding/remainder treatment.
-- **Owner Approval:** Pending. **Blocks Step 02:** No. **Blocks Step 03:** Yes.
+- **Owner Approval:** Pending. **Blocks Step 02:** No. **Blocks Step 03:** Yes. *(Full 10-point FX policy options, rounding/transfer mechanics & Owner Decision Brief documented in [TECHNICAL_DECISION_REGISTER.md](./TECHNICAL_DECISION_REGISTER.md#od-016--fx-rate--cross-currency-transaction-policy-blocks-step-03--critical-path).)*
