@@ -19,14 +19,14 @@
 
 | ID | Topic | Classification | Current Status | Owner Approval |
 |---|---|---|---|---|
-| `OD-001` | Source B Specification Documents Reconciliation | **BLOCKS STEP 02** | **OPEN** (`SRC-B1..B5` unavailable on disk) | **PENDING OWNER** |
-| `OD-002` | 5-Tab Navigation (`More` vs `Settings` tab) | **BLOCKS STEP 02** | **PROVISIONAL BASELINE** (Master Prompt vs mockups) | **PENDING OWNER** |
-| `OD-003` | Dark Theme Primary Accent (`Purple` vs RUVILO `Blue`) | **BLOCKS STEP 02** | **PROPOSED** | **PENDING OWNER** |
-| `OD-004` | Canonical Brand Identity & Pin-`F` Logo | **BLOCKS STEP 02** | **PROPOSED** | **PENDING OWNER** |
-| `OD-005` | Platform Scope (Android-Only vs Android+iOS v1) | **BLOCKS STEP 02** | **PENDING APPROVAL** | **PENDING OWNER** |
-| `OD-010` | Local-First Purity vs Screen 19 `Log Out` & `Data Sync` | **BLOCKS STEP 02** | **PROPOSED** | **PENDING OWNER** |
-| `OD-011` | Single-Currency vs Multi-Currency FX Scope | **BLOCKS STEP 02** | **PROPOSED** | **PENDING OWNER** |
-| `OD-012` | Home "Total Balance" Card Formula | **BLOCKS STEP 02** | **PROPOSED** | **PENDING OWNER** |
+| `OD-001` | Source B Specification Documents Reconciliation | **CLOSED — RECONCILED / WAIVED** | **OWNER APPROVED** (B1–B3 reconciled; B4–B5 waived) | **APPROVED 2026-12-09** |
+| `OD-002` | 5-Tab Navigation (`More` vs `Settings` tab) | **CLOSED** | **OWNER APPROVED — Option A (`More`)** | **APPROVED 2026-12-09** |
+| `OD-003` | Dark Theme Primary Accent (`Purple` vs RUVILO `Blue`) | **CLOSED** | **OWNER APPROVED — Violet/Purple** | **APPROVED 2026-12-09** |
+| `OD-004` | Canonical Brand Identity & Pin-`F` Logo | **CLOSED** | **OWNER APPROVED — Official Finzera assets** | **APPROVED 2026-12-09** |
+| `OD-005` | Platform Scope (Android-Only vs Android+iOS v1) | **CLOSED** | **OWNER APPROVED — Android-only v1; iOS deferred** | **APPROVED 2026-12-09** |
+| `OD-010` | Local-First Purity vs Screen 19 `Log Out` & `Data Sync` | **CLOSED** | **OWNER APPROVED — Local profile + backup; no logout/live sync** | **APPROVED 2026-12-09** |
+| `OD-011` | Single-Currency vs Multi-Currency FX Scope | **CLOSED — MULTI-CURRENCY V1** | **OWNER APPROVED — Multi-currency v1** | **APPROVED 2026-12-09** |
+| `OD-012` | Home "Total Balance" Card Formula | **CLOSED — NET CASH/CARD BALANCE** | **OWNER APPROVED — Bank + Wallet − Card Outstanding** | **APPROVED 2026-12-09** |
 | `OD-006` | SQLite Access (Typed Repositories vs Drizzle ORM) | **BLOCKS STEP 03** | **PROPOSED** | **PENDING OWNER** |
 | `OD-007` | Form State (Controlled State vs React Hook Form) | **BLOCKS STEP 03** | **PROPOSED** | **PENDING OWNER** |
 | `OD-008` | Local Notifications Package & Auto-Backup Timing Copy | **BLOCKS STEP 03** | **PROPOSED** | **PENDING OWNER** |
@@ -39,40 +39,32 @@
 
 ## 3. Detailed Decision Records (`OD-001` – `OD-015`)
 
-### `OD-001` — Source B Document Reconciliation (`BLOCKS STEP 02`)
-- **Current Status:** `OPEN` — `Expense App Specification.txt`, `Personal Finance UI UX List.txt`, `Personal Finance Features List.txt`, `Personal Finance UI UX Design Specification.txt`, and Revised Application Structure were not found in `D:\learning\finzera` or user directories.
-- **Alternatives:** (A) Owner supplies the `.txt` files for full delta reconciliation; (B) Owner explicitly waives Source B and approves the current Master Prompt + Reference Images + RUVILO baseline.
-- **Impacts:** *Product:* Possible missing granular edge cases or custom fields. *UI/UX:* Possible missing screen sub-states. *Technical:* Low once schema is locked.
-- **Recommended Option:** Option A (supply files before Step 02), else explicit written waiver (Option B).
-- **Blocks Step 02:** Yes (`BLOCKS STEP 02`). **Blocks Step 03:** Yes. **Owner Approval:** Pending.
+### `OD-001` — Source B Document Reconciliation (`CLOSED — RECONCILED / WAIVED`)
+- **Owner Decision:** Reconcile the three supplied source files and waive the two additional documents that were not available.
+- **Sources reconciled:** `Expense App Specification.txt` (1,415 lines), `Personal Finance UI UX List.txt` (402 lines), and `Personal Finance Features List.txt` (1,021 lines), supplied as owner uploads and analyzed in full.
+- **Waived sources:** `Personal Finance UI UX Design Specification.txt` and Revised Application Structure documentation. No content was inferred from either.
+- **Resolution:** Source requirements, feature modules, and all 123 numbered UI entries are reconciled against the Step 01 documents. See `SOURCE_RECONCILIATION_REPORT.md`.
+- **Owner Approval:** Approved 2026-12-09. **Blocks Step 02:** No. **Blocks Step 03:** No.
 
-### `OD-002` — 5-Tab Navigation (`More` vs `Settings` Tab) (`BLOCKS STEP 02`)
-- **Current Status:** `PROVISIONAL BASELINE` (Master Prompt specifies `Home | Transactions | Calendar | Analysis | More`, whereas `SRC-IMG-02..19` show `Settings` as 5th tab and `SRC-IMG-15/19` label 4th tab `Reports`).
-- **Alternatives:** (A) `Home | Transactions | Calendar | Analysis | More` (Settings inside More); (B) `Home | Transactions | Calendar | Analysis | Settings` (requiring entry points for Budgets/Debts/etc. on Home/Settings).
-- **Impacts:** *Product:* High (top-level IA). *UI/UX:* Directly dictates tab bar icons/labels in Step 02. *Technical:* Low (single `BottomTabBar` config).
-- **Recommended Option:** Option A (`Home | Transactions | Calendar | Analysis | More`) per Master Prompt Source Priority #1.
-- **Blocks Step 02:** Yes. **Blocks Step 03:** Yes. **Owner Approval:** Pending formal confirmation.
+### `OD-002` — 5-Tab Navigation (`CLOSED — OWNER APPROVED`)
+- **Owner Decision:** Option A — `Home | Transactions | Calendar | Analysis | More`; Settings remains inside More.
+- **Resolution:** The approved five-tab shell is canonical. Earlier source lists and mockups that show Settings as a tab are retained as source evidence but do not override this decision.
+- **Owner Approval:** Approved 2026-12-09. **Blocks Step 02:** No. **Blocks Step 03:** No.
 
-### `OD-003` — Dark Theme Primary Accent (`Purple` vs RUVILO `Blue`) (`BLOCKS STEP 02`)
-- **Current Status:** `PROPOSED` (`SRC-IMG-02..19` show purple dark accents; RUVILO `DarkLedgerTokens` uses `#3B82F6` blue).
-- **Alternatives:** (A) Update Dark Theme primary accent to Violet/Purple (`#7C3AED`/`#6D28D9`); (B) Keep RUVILO's `#3B82F6` blue dark accent.
-- **Impacts:** *Product:* Brand consistency. *UI/UX:* Defines Step 02 Dark Design System tokens. *Technical:* Trivial token edit in `tokens.ts`.
-- **Recommended Option:** Option A (Purple accent across both Light and Dark themes to match Finzera UI mockups).
-- **Blocks Step 02:** Yes. **Blocks Step 03:** No. **Owner Approval:** Pending.
+### `OD-003` — Dark Theme Primary Accent (`CLOSED — OWNER APPROVED`)
+- **Owner Decision:** Violet/Purple is the primary accent in both Light and Dark themes.
+- **Resolution:** Use the Finzera purple token family; do not reuse RUVILO's blue `#3B82F6` as the primary accent. Semantic transfer/info blue may remain.
+- **Owner Approval:** Approved 2026-12-09. **Blocks Step 02:** No. **Blocks Step 03:** No.
 
-### `OD-004` — Canonical Finzera Brand Identity & Logo (`BLOCKS STEP 02`)
-- **Current Status:** `PROPOSED` (`application logo/` has 3 black pin-`F` `Finzera` PNGs; `SRC-IMG-01` shows a generic purple wallet icon & `Personal Finance Manager`).
-- **Alternatives:** (A) Use `application logo/` black pin-`F` mark & `Finzera` name; (B) Commission purple-tinted pin-`F` variant.
-- **Impacts:** *Product:* Brand identity. *UI/UX:* Splash, Onboarding, About, PDF export header. *Technical:* Asset replacement only.
-- **Recommended Option:** Option A (canonical `Finzera` pin-`F` assets in `application logo/`).
-- **Blocks Step 02:** Yes. **Blocks Step 03:** No. **Owner Approval:** Pending.
+### `OD-004` — Canonical Finzera Brand Identity & Logo (`CLOSED — OWNER APPROVED`)
+- **Owner Decision:** Use the official black pin-`F` Finzera emblem and Finzera wordmark from `application logo/`.
+- **Resolution:** Replace generic wallet / “Personal Finance Manager” placeholder branding in the relevant UI reference treatment. Use the icon-only asset where a launcher/app icon is required and the wordmark asset where a brand lockup is required.
+- **Owner Approval:** Approved 2026-12-09. **Blocks Step 02:** No. **Blocks Step 03:** No.
 
-### `OD-005` — Target OS Scope: Android-Only vs Android + iOS v1 (`BLOCKS STEP 02`)
-- **Current Status:** `PENDING APPROVAL` (RUVILO `app.json` is `platforms: ["android"]` with Android-only Kotlin plugins; Master Prompt mentions Android & iOS testing).
-- **Alternatives:** (A) **Android-first v1** (matching RUVILO), iOS in v2; (B) **Full Android + iOS parity in v1**.
-- **Impacts:** *Product:* Release timeline. *UI/UX:* iOS SafeArea/Face ID/Share Sheet/Date-picker conventions in Step 02. *Technical:* High (iOS requires Drive PKCE OAuth, iOS SQLCipher verification, and iOS screen-privacy overlay).
-- **Recommended Option:** Option A (Android-first v1) unless Mac/iOS test hardware is available for Step 03–05.
-- **Blocks Step 02:** Yes. **Blocks Step 03:** Yes. **Owner Approval:** Pending.
+### `OD-005` — Target OS Scope (`CLOSED — OWNER APPROVED`)
+- **Owner Decision:** Android-only v1 (Android-first); iOS is deferred to a later release and is not a v1 parity commitment.
+- **Resolution:** Step 02 specifications must target Android behavior. Do not add iOS-only navigation, permission, safe-area, Face ID, or share-sheet requirements to v1 acceptance criteria.
+- **Owner Approval:** Approved 2026-12-09. **Blocks Step 02:** No. **Blocks Step 03:** No.
 
 ### `OD-006` — SQLite Access Pattern: Typed Repositories vs Drizzle ORM (`BLOCKS STEP 03`)
 - **Current Status:** `PROPOSED` (Original spec mentions Drizzle or typed repositories; RUVILO uses typed repositories + `TransactionManager`).
@@ -102,26 +94,24 @@
 - **Recommended Option:** Option A (with clear onboarding warning when setting PIN).
 - **Blocks Step 02:** No (copy only). **Blocks Step 03:** Yes. **Owner Approval:** Pending.
 
-### `OD-010` — Local-First Behavior vs Screen 19 `Log Out` & `Data Sync` (`BLOCKS STEP 02`)
-- **Current Status:** `PROPOSED` (`SRC-IMG-20` shows `rahul.mehta@gmail.com`, `Data Sync`, `Log Out`; Master Prompt & `SRC-IMG-16` specify no backend).
-- **Alternatives:** (A) Remove `Log Out` and cloud `Data Sync`; keep local profile name + Google Drive backup disconnect inside `SCR-038`; (B) Keep cloud auth (violates offline-first scope).
-- **Impacts:** *Product:* Preserves privacy positioning. *UI/UX:* Changes `SCR-041` Settings layout in Step 02. *Technical:* Eliminates unnecessary auth backend.
-- **Recommended Option:** Option A.
-- **Blocks Step 02:** Yes. **Blocks Step 03:** Yes. **Owner Approval:** Pending.
+### `OD-010` — Local-First Behavior vs Screen 19 `Log Out` & `Data Sync` (`CLOSED — OWNER APPROVED`)
+- **Owner Decision:** Option A — local profile + Google Drive backup connection; remove `Log Out` and live cloud `Data Sync` controls.
+- **Resolution:** No mandatory user account or backend session. Google Drive authorization is scoped to backup/restore only and is managed from Backup & Restore. Disconnecting Drive does not log the user out of Finzera or delete local financial data.
+- **Owner Approval:** Approved 2026-12-09. **Blocks Step 02:** No. **Blocks Step 03:** No.
 
-### `OD-011` — Single-Currency vs Multi-Currency FX Scope (`BLOCKS STEP 02`)
-- **Current Status:** `PROPOSED` (`SRC-IMG-01` has currency selector; Master Prompt mentions historical currency handling).
-- **Alternatives:** (A) Single primary currency across accounts in v1 (snapshotting `currency_code` on historical transactions); (B) Per-account foreign currencies with manual/FX conversion rates.
-- **Impacts:** *Product:* Complexity of totals & Net Worth. *UI/UX:* Account creation & transaction display badges in Step 02. *Technical:* High schema/query impact.
-- **Recommended Option:** Option A for v1.
-- **Blocks Step 02:** Yes. **Blocks Step 03:** Yes. **Owner Approval:** Pending.
+### `OD-011` — Currency Scope (`CLOSED — MULTI-CURRENCY V1 APPROVED`)
+- **Owner Decision:** Multi-currency support is included in v1.
+- **Resolution:** Accounts and transactions retain their own ISO-4217 currency codes and integer minor-unit amounts. The app also has a user-selected reporting/display currency for consolidated summaries. Historical amounts must never be reinterpreted when the display currency changes.
+- **Source reconciliation:** Source B1 §12.3 calls for preserving original transaction currency and amount and describes multi-currency as future scope; Source B3 §11.4 explicitly lists multiple-currency support. The owner decision advances multi-currency into v1.
+- **Remaining technical detail:** FX rate source, rate timestamp, manual override, cross-currency transfer settlement, fees, and rounding are tracked separately as `OD-016` and do not block Step 02 if UI specs expose these as explicit states/fields without selecting a provider.
+- **Owner Approval:** Approved 2026-12-09. **Blocks Step 02:** No. **Blocks Step 03:** Yes for implementation rules.
 
-### `OD-012` — Home "Total Balance" Card Formula (`BLOCKS STEP 02`)
-- **Current Status:** `PROPOSED` (`SRC-IMG-02` & `SRC-IMG-12` show `Total Balance` header alongside Bank, Wallet, and Credit Card).
-- **Alternatives:** (A) **Net Cash/Card Balance** = `(Bank + Wallet) - Credit Card Outstanding`; (B) **Liquid Balance** = `Bank + Wallet` only (card shown separately).
-- **Impacts:** *Product:* Core KPI semantics. *UI/UX:* Hero card subtitle & breakdown label on `SCR-007` and `SCR-015` in Step 02. *Technical:* One SQL aggregation formula.
-- **Recommended Option:** Option A (`Bank + Wallet - CC Outstanding` with subtitle showing Liquid vs Card Due).
-- **Blocks Step 02:** Yes. **Blocks Step 03:** Yes. **Owner Approval:** Pending.
+### `OD-012` — Home Balance Card Formula (`CLOSED — OWNER APPROVED`)
+- **Owner Decision:** Net Cash/Card Balance.
+- **Formula:** In the selected reporting currency, `Σ(converted Bank balances) + Σ(converted Wallet balances) − Σ(converted Credit Card outstanding)`.
+- **Display requirements:** Show the reporting currency; provide a breakdown of liquid bank/wallet balance and credit-card outstanding; expose per-currency account balances where conversion is unavailable or not yet calculated.
+- **FX dependency:** Conversion method and rate timestamp are governed by `OD-016`; do not sum amounts of different currencies without conversion.
+- **Owner Approval:** Approved 2026-12-09. **Blocks Step 02:** No. **Blocks Step 03:** Yes for final aggregation implementation.
 
 ### `OD-013` — Budget Rollover Behavior (`IMPLEMENTATION-TIME DECISION`)
 - **Current Status:** `PROPOSED`.
@@ -150,3 +140,31 @@
 
 - **2026-12-09 (Initial Step 01):** Created `OD-001`–`OD-015`.
 - **2026-12-09 (Final Audit Correction):** Removed premature `CONFIRMED` label on `OD-002` (reclassified to `PROVISIONAL BASELINE — PENDING OWNER`), added full impact/alternative fields and Step 02/03 blocking classifications to all 15 decisions.
+
+
+## 5. Owner Approval Register
+
+The following decisions were explicitly approved by the project owner on 2026-12-09:
+
+| Decision | Approved value | Status |
+|---|---|---|
+| OD-001 | Reconcile the three supplied source files; waive unavailable UI/UX Design Specification and Revised Application Structure documents | CLOSED |
+| OD-002 | Home / Transactions / Calendar / Analysis / More; Settings inside More | CLOSED |
+| OD-003 | Violet/Purple primary accent in Dark Theme (and consistent brand family) | CLOSED |
+| OD-004 | Official Finzera pin-F logo and wordmark | CLOSED |
+| OD-005 | Android-only v1; iOS deferred | CLOSED |
+| OD-010 | Local profile and Drive backup; no Log Out or live Data Sync | CLOSED |
+| OD-011 | Multi-currency support in v1 | CLOSED |
+| OD-012 | Net Cash/Card Balance in reporting currency | CLOSED |
+
+Approval source: explicit owner response in the Finzera project conversation, 2026-12-09. These are owner-approved product decisions, not recommendations.
+
+## 6. New Decision — OD-016: FX Rate and Cross-Currency Transaction Policy
+
+- **Classification:** BLOCKS STEP 03; does not block Step 02.
+- **Current Status:** OPEN — implementation policy required.
+- **Context:** Multi-currency v1 is approved under OD-011. Consolidated balances, cross-currency transfers, refunds, debt movements, and reports require deterministic FX handling.
+- **Options to evaluate in Step 03:** user-entered rate; cached/manual rate table; online rate provider with offline fallback; or a hybrid. No provider is selected by this record.
+- **UI/UX requirement for Step 02:** specify account currency selection, reporting currency selection, transaction currency display, converted amount preview, exchange-rate detail/override state, rate timestamp/source display, and unavailable-rate/error states. Do not hard-code a provider or imply live rates.
+- **Required implementation decision:** rate source and effective date, rate precision, conversion direction, cross-currency transfer source/destination amounts, fees, refund-rate policy, reporting-date valuation, and rounding/remainder treatment.
+- **Owner Approval:** Pending. **Blocks Step 02:** No. **Blocks Step 03:** Yes.

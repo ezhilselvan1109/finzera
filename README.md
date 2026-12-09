@@ -1,42 +1,50 @@
 # Finzera — Personal Finance & Expense Management Application
 
-> **Current Phase:** Step 01 — Architecture & Project Documentation (**No application implementation code has started yet.**)  
+> **Current Phase:** Step 01 documentation approved as a baseline; **Step 02 UI/UX documentation is READY but NOT STARTED**.  
 > **Target Branch:** `dev`  
-> **Documentation Status:** Draft — Pending Owner Review & Sign-Off on Open Decisions  
-
----
+> **V1 Platform:** Android-only  
+> **Product Direction:** Local-first, offline-capable, multi-currency personal finance application
 
 ## Overview
 
-**Finzera** is a privacy-focused, local-first, offline-capable personal finance and expense management mobile application designed to run completely on-device without mandatory cloud accounts or proprietary servers.
+Finzera is a privacy-focused personal finance and expense management application for recording income, expenses, transfers, accounts, credit cards, budgets, scheduled transactions, lending, borrowing, reports, and encrypted backups.
 
-### Project Objective
-Deliver an exact, zero-drift personal ledger combining daily cashflow tracking, multi-account and credit card accounting, budgeting, debt/contact repayments, recurring schedules, visual analytics, and zero-knowledge encrypted backups.
+Core financial data is stored locally. Google Drive is used for backup and restore, not live cloud synchronization. A mandatory online account or backend is not part of v1.
 
-### Main Capabilities (`21` Modules)
-- **Core Ledger:** Expenses, Income, Inter-Account Transfers, Split Expenses, Partial Refunds, Tags, Receipt Attachments, Multi-Facet Search.
-- **Accounts & Wealth:** Bank Accounts, Cash/Digital Wallets, Credit Cards (limits, statement/due dates, repayments), Opening Balances & Adjustments, Savings Goals, Net Worth.
-- **Planning & Insights:** Overall & Category Budgets (with threshold alerts), Scheduled Transactions, Subscription Tracker, Monthly Calendar & Day Timeline, Financial Insights, PDF/CSV/XLSX Export & Import.
-- **Security & Recovery:** SQLCipher database encryption, App Lock (PIN + Biometrics), `FLAG_SECURE` screen privacy, Hide Balances, and zero-knowledge AES-256-GCM backups to Google Drive `appDataFolder` or local storage.
+## Main Capabilities
 
----
+- Income, expense, transfer, split transactions, refunds, search and filters.
+- Bank accounts, wallets, credit cards, account-specific currencies and outstanding balances.
+- Budgets, categories, tags and scheduled transactions.
+- Lending, borrowing, contacts and partial repayments.
+- Day, calendar and custom date views.
+- Weekly, monthly, yearly and custom analysis, reports and net worth.
+- Multi-currency accounts and transactions with a user-selected reporting currency.
+- Local notifications, security controls, encrypted local storage, backup and restore.
+- Savings goals, subscriptions, receipts and financial insights.
 
-## Technology & Foundation Status
+## Approved Product Decisions
 
-- **Proposed Target Stack (Evaluated from Verified Reference Foundation `D:\learning\RUVILO`):**
-  - **Verified in Reference Foundation (`RUVILO`):** Expo SDK `55.0.32`, React Native `0.83.10`, React `19.2.0`, TypeScript `~5.9.2` (`strict: true`), React Navigation `7.x`, Zustand `5.1.0`, Zod `4.6.7`, `expo-sqlite` `55.0.20` (SQLCipher), `react-native-quick-crypto`, `expo-secure-store`, `expo-local-authentication`, native Play Services Google Drive `drive.appdata` & `FLAG_SECURE` plugins, Jest `29.7.0`.
-  - **Proposed / Pending Owner Decisions:** Android-first vs Android+iOS v1 (`OD-005`), Typed Repositories vs Drizzle ORM (`OD-006`), Controlled State vs React Hook Form (`OD-007`), `expo-notifications` integration (`OD-008`), SVG Charting & XLSX packages (`OD-014`).
-- **Implementation Status:** **Not Started.** Repository currently contains brand assets (`application logo/`), UI/UX reference mockups (`reference image/`), license, and Step 01 documentation (`docs/`).
+- Navigation: **Home | Transactions | Calendar | Analysis | More**; Settings is inside More.
+- Branding: official Finzera pin-F emblem and wordmark.
+- Primary accent: violet/purple in Light and Dark themes.
+- V1 platform: Android-only; iOS is deferred.
+- Local-first: no Log Out or live Data Sync; Google Drive connection is for backup/restore.
+- Currency: multi-currency included in v1.
+- Home balance card: Net Cash/Card Balance = converted Bank + Wallet balances − converted Credit Card outstanding, displayed in reporting currency.
 
----
+FX rate source, rate timestamps, cross-currency transfer rules, fees and rounding are tracked as OD-016 for Step 03.
 
-## Documentation Index
+## Technology & Foundation
 
-Start at the complete Step 01 documentation hub: **[docs/README.md](./docs/README.md)**
+The RUVILO project at `D:\learning\RUVILO` is a read-only reference foundation. Its verified Expo/React Native stack is documented in [foundation-analysis.md](./docs/04-technical-architecture/foundation-analysis.md). Reuse choices remain subject to the decisions register; no application implementation code has started.
 
-Key governance entry points:
-- [Project Overview](./docs/00-project-overview/PROJECT_OVERVIEW.md)
-- [Foundation Analysis (RUVILO)](./docs/04-technical-architecture/foundation-analysis.md)
+## Documentation
+
+Start at [docs/README.md](./docs/README.md). Key governance documents:
+
 - [Source Reconciliation Report](./docs/06-project-governance/SOURCE_RECONCILIATION_REPORT.md)
-- [Open Decisions Register](./docs/06-project-governance/OPEN_DECISIONS.md)
+- [Open Decisions](./docs/06-project-governance/OPEN_DECISIONS.md)
 - [Step 01 Exit Criteria & Step 02 Readiness](./docs/06-project-governance/STEP_01_EXIT_CRITERIA.md)
+
+**Current status:** Step 01 audit passed with remaining Step 03 implementation decisions. Step 02 is READY but has not started. No React Native application code has been created.

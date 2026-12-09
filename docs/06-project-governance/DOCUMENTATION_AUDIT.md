@@ -3,7 +3,7 @@
 > **Document ID:** `DOC-GOV-003`  
 > **Audit Date:** 2026-12-09  
 > **Step 01 Overall Status:** **PASS WITH OPEN ITEMS** (Draft — Not Approved; `OD-001..015` Pending Owner)  
-> **Step 02 Readiness Status:** **NOT READY** (See [STEP_01_EXIT_CRITERIA.md](./STEP_01_EXIT_CRITERIA.md))  
+> **Step 02 Readiness Status:** **READY — NOT STARTED** (OD-001 reconciled; all Step 02 owner decisions approved; see [STEP_01_EXIT_CRITERIA.md](./STEP_01_EXIT_CRITERIA.md))  
 
 ---
 
@@ -20,7 +20,7 @@
 | **Screen & Navigation Validation** | **PASS** | `45` screens (`SCR-001..045`) reconciled with 5-tab `Home \| Transactions \| Calendar \| Analysis \| More` + 14 `More` items (`OD-002` logged). |
 | **Reference Image Mapping** | **PASS** | All `24` PNGs (`20` unique `SRC-IMG-01..20` + `4` SHA-256 duplicates) + `3` logos inspected and mapped in `REFERENCE_IMAGE_CATALOG.md`. |
 | **RUVILO Foundation Verification** | **PASS** | `foundation-analysis.md` verified against `D:\learning\RUVILO` with exact file paths, versions, and `[VERIFIED FACT]` / `[RECOMMENDATION]` / `[GAP]` / `[NOT VERIFIED]` tags. |
-| **Source B Reconciliation** | **OPEN (`OD-001`)** | `Expense App Specification.txt`, `Personal Finance UI UX List.txt`, `Personal Finance Features List.txt`, `Personal Finance UI UX Design Specification.txt`, and Revised Application Structure were **unavailable** on disk; tracked in [SOURCE_RECONCILIATION_REPORT.md](./SOURCE_RECONCILIATION_REPORT.md). |
+| **Source B Reconciliation** | **PASS** | Three supplied source files reconciled; B2 123/123 screen entries cross-mapped; B3 21/21 modules mapped; B4/B5 waived by owner (`OD-001` closed). |pecification.txt`, and Revised Application Structure were **unavailable** on disk; tracked in [SOURCE_RECONCILIATION_REPORT.md](./SOURCE_RECONCILIATION_REPORT.md). |
 | **Open Decisions & Blockers** | **PASS (Logged)** | `15` items (`OD-001..015`) classified into `BLOCKS STEP 02` (`8`), `BLOCKS STEP 03` (`5`), and `IMPLEMENTATION-TIME DECISION` (`2`). Zero unapproved choices marked `CONFIRMED`. |
 
 ---
@@ -48,3 +48,12 @@
 - `docs/05-feature-catalog/` (`3`): `FEATURE_CATALOG.md`, `FEATURE_DEPENDENCIES.md`, `FEATURE_PRIORITY.md`
 - `docs/06-project-governance/` (`5`): `REQUIREMENTS_TRACEABILITY.md`, `OPEN_DECISIONS.md`, `DOCUMENTATION_AUDIT.md`, `SOURCE_RECONCILIATION_REPORT.md`, `STEP_01_EXIT_CRITERIA.md`
 - `docs/07-testing-and-quality/` (`4`): `TESTING_STRATEGY.md`, `TEST_CASES.md`, `FINANCIAL_VALIDATION_TESTS.md`, `QUALITY_GATES.md`
+
+
+## 5. Owner Decision and Source Reconciliation Amendment (2026-12-09)
+
+- OD-001, OD-002, OD-003, OD-004, OD-005, OD-010, OD-011, and OD-012 are owner-approved and recorded in `OPEN_DECISIONS.md`.
+- Source B1, B2, and B3 were analyzed in full. B2's 123 UI entries are cross-mapped to the existing 45 route-level screens; B3's 14 core and 7 advanced modules map to all 21 Finzera modules.
+- B4 and B5 were explicitly waived by the owner; no missing contents were invented.
+- Multi-currency v1 is now approved. FX provider and cross-currency implementation details are tracked as OD-016 (Step 03 blocker, not Step 02 blocker).
+- **Step 02 readiness: READY — NOT STARTED.** No Step 02 deliverables or application implementation are created by this audit amendment.
