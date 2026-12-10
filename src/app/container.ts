@@ -16,9 +16,20 @@ import { ExpoSecureStorageService } from '@infra/security/SecureStorageService';
 import { ExpoFileSystemAdapter } from '@infra/storage/ExpoFileSystemAdapter';
 import type { FileSystemPort } from '@infra/storage/FileSystemPort';
 import { RestoreStateStore } from '@infra/storage/RestoreStateStore';
+import { AccountRepository } from '@features/accounts/repositories/AccountRepository';
+import { AccountUseCases } from '@features/accounts/use-cases/AccountUseCases';
+import { CategoryRepository } from '@features/categories/repositories/CategoryRepository';
+import { CategoryUseCases } from '@features/categories/use-cases/CategoryUseCases';
+import { CompleteOnboardingUseCase } from '@features/onboarding/use-cases/CompleteOnboardingUseCase';
 import { SecurityEventRepository } from '@features/security/repositories/SecurityEventRepository';
 import { SecurityAndSettingsUseCases } from '@features/security/use-cases/SecurityAndSettingsUseCases';
 import { ApplicationSettingsRepository } from '@features/settings/repositories/ApplicationSettingsRepository';
+import { TagRepository } from '@features/tags/repositories/TagRepository';
+import { TagUseCases } from '@features/tags/use-cases/TagUseCases';
+import { HomeDashboardUseCase } from '@features/home/use-cases/HomeDashboardUseCase';
+import { TransactionQueryRepository } from '@features/transactions/repositories/TransactionQueryRepository';
+import { TransactionRepository } from '@features/transactions/repositories/TransactionRepository';
+import { TransactionUseCases } from '@features/transactions/use-cases/TransactionUseCases';
 
 export interface DatabaseInfrastructure {
   readonly connection: SQLiteConnection;
@@ -35,8 +46,17 @@ export interface DatabaseInfrastructure {
 }
 
 export interface LedgerContainer {
-  /** Placeholder boundary populated in PHASE-02+ feature phases. */
-  readonly initialized: true;
+  readonly categoryRepo: CategoryRepository;
+  readonly accountRepo: AccountRepository;
+  readonly tagRepo: TagRepository;
+  readonly txRepo: TransactionRepository;
+  readonly txQueryRepo: TransactionQueryRepository;
+  readonly categoryUseCases: CategoryUseCases;
+  readonly accountUseCases: AccountUseCases;
+  readonly tagUseCases: TagUseCases;
+  readonly txUseCases: TransactionUseCases;
+  readonly homeUseCase: HomeDashboardUseCase;
+  readonly completeOnboardingUseCase: CompleteOnboardingUseCase;
 }
 
 export interface PlatformContainer {
@@ -174,8 +194,48 @@ export async function createDatabaseInfrastructure(
   };
 }
 
-export function createLedgerContainer(_infra: DatabaseInfrastructure): LedgerContainer {
-  return { initialized: true };
+export function createLedgerContainer(
+  infra: DatabaseInfrastructure,
+  platform?: PlatformContainer
+): LedgerContainer {
+  const categoryRepo = new CategoryRepository(infra.connection, infra.txManager);
+  const accountRepo = new AccountRepository(infra.connection, infra.txManager);
+  const tagRepo = new TagRepository(infra.connection, infra.txManager);
+  const txRepo = new TransactionRepository(infra.connection, infra.txManager);
+  const txQueryRepo = new TransactionQueryRepository(infra.connection, infra.txManager);
+  const settingsRepo =
+    platform?.settingsRepo ?? new ApplicationSettingsRepository(infra.connection, infra.txManager);
+
+  const categoryUseCases = new CategoryUseCases(categoryRepo);
+  const accountUseCases = new AccountUseCases(accountRepo);
+  const tagUseCases = new TagUseCases(tagRepo);
+  const txUseCases = new TransactionUseCases(
+    infra.txManager,
+    txRepo,
+    txQueryRepo,
+    accountRepo,
+    categoryRepo
+  );
+  const homeUseCase = new HomeDashboardUseCase(infra.connection, accountRepo, txQueryRepo);
+  const completeOnboardingUseCase = new CompleteOnboardingUseCase(
+    infra.txManager,
+    categoryRepo,
+    settingsRepo
+  );
+
+  return {
+    categoryRepo,
+    accountRepo,
+    tagRepo,
+    txRepo,
+    txQueryRepo,
+    categoryUseCases,
+    accountUseCases,
+    tagUseCases,
+    txUseCases,
+    homeUseCase,
+    completeOnboardingUseCase,
+  };
 }
 
 export function createPlatformContainer(
@@ -213,8 +273,8 @@ export async function initializeAppContainer(
     return activeContainer;
   }
   const infra = await createDatabaseInfrastructure(overrides);
-  const ledger = createLedgerContainer(infra);
   const platform = createPlatformContainer(infra, overrides);
+  const ledger = createLedgerContainer(infra, platform);
 
   const container: AppContainer = {
     infra,

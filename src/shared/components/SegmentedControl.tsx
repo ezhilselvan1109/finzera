@@ -10,6 +10,7 @@ export interface SegmentedControlProps<T extends string> {
   options: readonly SegmentedOption<T>[];
   value: T;
   onChange: (value: T) => void;
+  disabled?: boolean;
   testID?: string;
 }
 
@@ -17,6 +18,7 @@ export function SegmentedControl<T extends string>({
   options,
   value,
   onChange,
+  disabled = false,
   testID,
 }: SegmentedControlProps<T>) {
   const { tokens } = useAppTheme();
@@ -40,18 +42,20 @@ export function SegmentedControl<T extends string>({
         return (
           <Pressable
             key={opt.value}
+            disabled={disabled}
             accessibilityRole="tab"
             accessibilityLabel={opt.label}
-            accessibilityState={{ selected }}
+            accessibilityState={{ selected, disabled }}
             onPress={() => onChange(opt.value)}
             style={({ pressed }) => [
               styles.segment,
               {
                 minHeight: 40,
                 borderRadius: tokens.radius.sm,
+                opacity: disabled ? 0.6 : 1,
                 backgroundColor: selected
                   ? tokens.colors.primary
-                  : pressed
+                  : pressed && !disabled
                     ? tokens.colors.surfacePressed
                     : 'transparent',
               },

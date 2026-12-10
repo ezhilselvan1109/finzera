@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppTheme } from '@theme/theme';
 
@@ -18,10 +18,12 @@ export function UndoSnackbar({
   actionLabel = 'Undo',
   onUndo,
   onDismiss,
-  durationMs = 4000,
+  durationMs = 8000,
   testID,
 }: UndoSnackbarProps) {
   const { tokens } = useAppTheme();
+  const onDismissRef = useRef(onDismiss);
+  onDismissRef.current = onDismiss;
 
   useEffect(() => {
     if (!visible) return;
@@ -29,10 +31,10 @@ export function UndoSnackbar({
       AccessibilityInfo.announceForAccessibility(message);
     }
     const timer = setTimeout(() => {
-      onDismiss();
+      onDismissRef.current();
     }, durationMs);
     return () => clearTimeout(timer);
-  }, [visible, message, durationMs, onDismiss]);
+  }, [visible, message, durationMs]);
 
   if (!visible) {
     return null;

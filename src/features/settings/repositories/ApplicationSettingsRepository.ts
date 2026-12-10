@@ -9,6 +9,7 @@ import {
   type UserPreferences,
 } from '@core/session/SessionStore';
 import { BaseRepository } from '@database/repositories/BaseRepository';
+import type { SQLiteConnection } from '@database/types';
 
 const APPEARANCE_PREFS_KEY = 'appearance_preferences_v1';
 const REGIONAL_PREFS_KEY = 'regional_preferences_v1';
@@ -88,19 +89,28 @@ export class ApplicationSettingsRepository extends BaseRepository {
     return row ? row.value_json : null;
   }
 
-  async setSettingJson(key: string, value: unknown): Promise<void> {
+  async setSettingJsonInConnection(
+    conn: SQLiteConnection,
+    key: string,
+    value: unknown
+  ): Promise<void> {
     this.assertSafeSettingKey(key);
     const serialized = JSON.stringify(value);
     const now = this.utcNow();
+    await conn.runAsync(
+      `INSERT INTO app_settings (key, value_json, updated_at_utc)
+       VALUES (?, ?, ?)
+       ON CONFLICT(key) DO UPDATE SET
+         value_json = excluded.value_json,
+         updated_at_utc = excluded.updated_at_utc;`,
+      [key, serialized, now]
+    );
+  }
+
+  async setSettingJson(key: string, value: unknown): Promise<void> {
+    this.assertSafeSettingKey(key);
     await this.txManager.runInTransaction(async (conn) => {
-      await conn.runAsync(
-        `INSERT INTO app_settings (key, value_json, updated_at_utc)
-         VALUES (?, ?, ?)
-         ON CONFLICT(key) DO UPDATE SET
-           value_json = excluded.value_json,
-           updated_at_utc = excluded.updated_at_utc;`,
-        [key, serialized, now]
-      );
+      await this.setSettingJsonInConnection(conn, key, value);
     });
   }
 
@@ -113,6 +123,13 @@ export class ApplicationSettingsRepository extends BaseRepository {
     } catch {
       return false;
     }
+  }
+
+  async setOnboardingCompletedInConnection(
+    conn: SQLiteConnection,
+    completed: boolean
+  ): Promise<void> {
+    await this.setSettingJsonInConnection(conn, ONBOARDING_COMPLETED_KEY, completed ? 1 : 0);
   }
 
   async setOnboardingCompleted(completed: boolean): Promise<void> {
@@ -170,6 +187,34 @@ export class ApplicationSettingsRepository extends BaseRepository {
       throw new ValidationError(validated.error.issues[0]?.message ?? 'Invalid appearance preferences.');
     }
     await this.setSettingJson(APPEARANCE_PREFS_KEY, validated.data);
+    return validated.data;
+  }
+
+  async saveRegionalPreferencesInConnection(
+    conn: SQLiteConnection,
+    next: Partial<RegionalPreferences>
+  ): Promise<RegionalPreferences> {
+    const row = await conn.getFirstAsync<{ value_json: string }>(
+      `SELECT value_json FROM app_settings WHERE key = ?;`,
+      [REGIONAL_PREFS_KEY]
+    );
+    let current = DEFAULT_USER_PREFERENCES.regional;
+    if (row?.value_json) {
+      try {
+        const parsed = regionalPrefsSchema.safeParse(JSON.parse(row.value_json));
+        if (parsed.success) {
+          current = parsed.data;
+        }
+      } catch {
+        current = DEFAULT_USER_PREFERENCES.regional;
+      }
+    }
+    const merged = { ...current, ...next };
+    const validated = regionalPrefsSchema.safeParse(merged);
+    if (!validated.success) {
+      throw new ValidationError(validated.error.issues[0]?.message ?? 'Invalid regional preferences.');
+    }
+    await this.setSettingJsonInConnection(conn, REGIONAL_PREFS_KEY, validated.data);
     return validated.data;
   }
 

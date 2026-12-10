@@ -32,5 +32,22 @@ export function generateUuidV4(fallbackEntropy16?: Uint8Array): string {
   if (fallbackEntropy16) {
     return formatUuidV4FromBytes(fallbackEntropy16);
   }
+  try {
+    // Hermes Android does not always expose globalThis.crypto; fall back to native OpenSSL CSPRNG.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const quickCryptoMod = require('react-native-quick-crypto') as {
+      default?: { randomBytes?: (size: number) => Uint8Array };
+      randomBytes?: (size: number) => Uint8Array;
+    };
+    const qc = quickCryptoMod.default ?? quickCryptoMod;
+    if (qc && typeof qc.randomBytes === 'function') {
+      const bytes = qc.randomBytes(16);
+      if (bytes && bytes.length === 16) {
+        return formatUuidV4FromBytes(new Uint8Array(bytes));
+      }
+    }
+  } catch {
+    // Native CSPRNG unavailable; fail closed below without falling back to Math.random().
+  }
   throw new StorageError('No CSPRNG source available for UUID generation.');
 }

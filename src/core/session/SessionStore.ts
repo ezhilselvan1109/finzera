@@ -82,6 +82,11 @@ export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   },
 };
 
+export interface PendingUndoDelete {
+  readonly txId: string;
+  readonly message: string;
+}
+
 export interface SessionState {
   dbStatus: DatabaseStatus;
   dbSchemaVersion: number | null;
@@ -93,6 +98,7 @@ export interface SessionState {
   lastBackgroundAtMs: number | null;
   hideBalancesSessionOverride: boolean | null;
   focusTick: number;
+  pendingUndoDelete: PendingUndoDelete | null;
   preferences: UserPreferences;
   setDatabaseInitializing: () => void;
   setDatabaseReady: (schemaVersion: number, sqlCipherVersion: string | null) => void;
@@ -103,6 +109,7 @@ export interface SessionState {
   setLastBackgroundAtMs: (timestampMs: number | null) => void;
   setPreferences: (prefs: UserPreferences) => void;
   setHideBalancesSessionOverride: (override: boolean | null) => void;
+  setPendingUndoDelete: (item: PendingUndoDelete | null) => void;
   bumpFocusTick: () => void;
   resetSessionState: () => void;
 }
@@ -118,6 +125,7 @@ export const useSessionStore = create<SessionState>((set) => ({
   lastBackgroundAtMs: null,
   hideBalancesSessionOverride: null,
   focusTick: 0,
+  pendingUndoDelete: null,
   preferences: DEFAULT_USER_PREFERENCES,
 
   setDatabaseInitializing: () =>
@@ -152,6 +160,8 @@ export const useSessionStore = create<SessionState>((set) => ({
 
   setHideBalancesSessionOverride: (override) => set({ hideBalancesSessionOverride: override }),
 
+  setPendingUndoDelete: (pendingUndoDelete) => set({ pendingUndoDelete }),
+
   bumpFocusTick: () => set((s) => ({ focusTick: s.focusTick + 1 })),
 
   resetSessionState: () =>
@@ -166,6 +176,7 @@ export const useSessionStore = create<SessionState>((set) => ({
       lastBackgroundAtMs: null,
       hideBalancesSessionOverride: null,
       focusTick: 0,
+      pendingUndoDelete: null,
       preferences: DEFAULT_USER_PREFERENCES,
     }),
 }));

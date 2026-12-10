@@ -48,7 +48,19 @@ export type AppIconName =
   | 'building'
   | 'paperclip'
   | 'sliders'
-  | 'refresh';
+  | 'refresh'
+  | 'shoppingBag'
+  | 'car'
+  | 'heart'
+  | 'film'
+  | 'gift'
+  | 'briefcase'
+  | 'book'
+  | 'zap'
+  | 'coffee'
+  | 'globe'
+  | 'trendingUp'
+  | 'layers';
 
 export interface AppIconProps {
   name: AppIconName;
@@ -366,6 +378,93 @@ function renderIconShape(name: AppIconName, { stroke, strokeWidth }: StrokeProps
           d="M21 11.5l-8.8 8.8a4.5 4.5 0 0 1-6.4-6.4l9.2-9.2a3 3 0 0 1 4.2 4.2l-9.2 9.2a1.5 1.5 0 0 1-2.1-2.1L16.5 7.5"
           {...common}
         />
+      );
+    case 'shoppingBag':
+      return (
+        <>
+          <Path d="M6 7h12l1 13H5L6 7z" {...common} />
+          <Path d="M9 7V5a3 3 0 0 1 6 0v2" {...common} />
+        </>
+      );
+    case 'car':
+      return (
+        <>
+          <Path d="M5 11l2-5h10l2 5v6H5v-6z" {...common} />
+          <Circle cx="7.5" cy="17.5" r="1.5" {...common} />
+          <Circle cx="16.5" cy="17.5" r="1.5" {...common} />
+        </>
+      );
+    case 'heart':
+      return (
+        <Path
+          d="M12 20s-7-4.5-8.5-9.2A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 8.5 4.3C19 15.5 12 20 12 20z"
+          {...common}
+        />
+      );
+    case 'film':
+      return (
+        <>
+          <Rect x="3" y="5" width="18" height="14" rx="2" {...common} />
+          <Line x1="7" y1="5" x2="7" y2="19" {...common} />
+          <Line x1="17" y1="5" x2="17" y2="19" {...common} />
+          <Line x1="3" y1="12" x2="21" y2="12" {...common} />
+        </>
+      );
+    case 'gift':
+      return (
+        <>
+          <Rect x="3" y="8" width="18" height="4" rx="1" {...common} />
+          <Rect x="5" y="12" width="14" height="8" rx="1" {...common} />
+          <Line x1="12" y1="8" x2="12" y2="20" {...common} />
+          <Path d="M12 8c-1.5-2.5-4.5-2.5-4.5-.5S10.5 8 12 8zm0 0c1.5-2.5 4.5-2.5 4.5-.5S13.5 8 12 8z" {...common} />
+        </>
+      );
+    case 'briefcase':
+      return (
+        <>
+          <Rect x="3" y="7" width="18" height="13" rx="2" {...common} />
+          <Path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" {...common} />
+          <Path d="M3 12h18" {...common} />
+        </>
+      );
+    case 'book':
+      return (
+        <>
+          <Path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5V5.5z" {...common} />
+          <Path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20" {...common} />
+        </>
+      );
+    case 'zap':
+      return <Path d="M13 2L4.5 13h6.5l-1 9L19.5 11H13V2z" {...common} />;
+    case 'coffee':
+      return (
+        <>
+          <Path d="M4 8h12v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8z" {...common} />
+          <Path d="M16 9h2.5a2 2 0 0 1 0 4H16" {...common} />
+          <Line x1="4" y1="20" x2="16" y2="20" {...common} />
+        </>
+      );
+    case 'globe':
+      return (
+        <>
+          <Circle cx="12" cy="12" r="9" {...common} />
+          <Line x1="3" y1="12" x2="21" y2="12" {...common} />
+          <Path d="M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18" {...common} />
+        </>
+      );
+    case 'trendingUp':
+      return (
+        <>
+          <Polyline points="3 17 9 11 13 15 21 7" {...common} />
+          <Polyline points="15 7 21 7 21 13" {...common} />
+        </>
+      );
+    case 'layers':
+      return (
+        <>
+          <Path d="M12 3L3 8l9 5 9-5-9-5z" {...common} />
+          <Path d="M3 13l9 5 9-5" {...common} />
+        </>
       );
     case 'info':
     default:

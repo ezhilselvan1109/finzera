@@ -110,7 +110,7 @@ describe('AppContainer, Theme Tokens, Persistence & Regional Formatters (TC-FND-
 
       expect(container.schemaVersion).toBe(1);
       expect(container.sqlCipherVersion).toBe('4.6.1 test');
-      expect(container.ledger.initialized).toBe(true);
+      expect(container.ledger.categoryUseCases).toBeDefined();
 
       await container.securityUseCases.updateAppearancePreferences({
         themeMode: 'dark',

@@ -148,10 +148,23 @@ jest.mock('@shared/components/LoadingScreen', () => ({
 }));
 
 import { useSessionStore } from '@core/session/SessionStore';
+import { AccountSelectorField } from '@features/accounts/components/AccountSelectorField';
+import { CategorySelectorSheet } from '@features/categories/components/CategorySelectorSheet';
+import { OnboardingBiometricScreen } from '@features/onboarding/screens/OnboardingBiometricScreen';
+import { OnboardingPinSetupScreen } from '@features/onboarding/screens/OnboardingPinSetupScreen';
+import { OnboardingProfileScreen } from '@features/onboarding/screens/OnboardingProfileScreen';
+import { OnboardingWelcomeScreen } from '@features/onboarding/screens/OnboardingWelcomeScreen';
 import { AppLockScreen } from '@features/security/screens/AppLockScreen';
 import { SecurityAndPrivacyScreen } from '@features/security/screens/SecurityAndPrivacyScreen';
 import { RecoveryDiagnosticsScreen } from '@features/settings/screens/RecoveryDiagnosticsScreen';
 import { SettingsScreen } from '@features/settings/screens/SettingsScreen';
+import { TagSelectorSheet } from '@features/tags/components/TagSelectorSheet';
+import { HomeScreen } from '@features/home/screens/HomeScreen';
+import { FilterTransactionsSheet } from '@features/transactions/components/FilterTransactionsSheet';
+import { AddEditTransactionScreen } from '@features/transactions/screens/AddEditTransactionScreen';
+import { CustomDateViewScreen } from '@features/transactions/screens/CustomDateViewScreen';
+import { TransactionDetailsScreen } from '@features/transactions/screens/TransactionDetailsScreen';
+import { TransactionsListScreen } from '@features/transactions/screens/TransactionsListScreen';
 import { RootNavigator } from '@navigation/RootNavigator';
 import { WorkspaceShellScreen } from '@navigation/WorkspaceShellScreen';
 import {
@@ -161,7 +174,9 @@ import {
   FloatingActionButton,
   IconButton,
   ProgressBar,
+  SearchField,
   StateBanner,
+  TimePickerField,
   UndoSnackbar,
 } from '@shared/components';
 
@@ -286,6 +301,13 @@ describe('Navigation Shell, 5 Tabs, Local-First Shared Primitives & Screens (TC-
     const settingsRow = nodes.find((n) => n.props.testID === 'more-settings-row');
     settingsRow?.props.onPress?.();
     expect(mockNavigate).toHaveBeenCalledWith('Settings');
+
+    nodes.find((n) => n.props.testID === 'more-accounts-row')?.props.onPress?.();
+    expect(mockNavigate).toHaveBeenCalledWith('AccountsOverview');
+    nodes.find((n) => n.props.testID === 'more-categories-row')?.props.onPress?.();
+    expect(mockNavigate).toHaveBeenCalledWith('Categories');
+    nodes.find((n) => n.props.testID === 'more-tags-row')?.props.onPress?.();
+    expect(mockNavigate).toHaveBeenCalledWith('TagsManager');
   });
 
   it('renders RootNavigator with BottomSheetPortalProvider disabled when isLocked and mounts AppLockScreen (TC-NAV-001)', () => {
@@ -300,11 +322,165 @@ describe('Navigation Shell, 5 Tabs, Local-First Shared Primitives & Screens (TC-
       .filter((n) => n.type === 'StackScreen')
       .map((n) => n.props.name);
     expect(screenNames).toEqual([
+      'OnboardingWelcome',
+      'OnboardingProfile',
+      'OnboardingPinSetup',
+      'OnboardingBiometric',
       'WorkspaceShell',
       'Settings',
       'SecurityAndPrivacy',
       'RecoveryDiagnostics',
+      'AccountsOverview',
+      'AccountDetails',
+      'AddEditAccount',
+      'Categories',
+      'AddEditCategory',
+      'TagsManager',
+      'AddEditTransaction',
+      'TransactionDetails',
+      'CustomDateView',
     ]);
+  });
+
+  it('renders PHASE-02 Onboarding screens and selector components excluding archived items (BR-FIN-010, TC-FND-004)', () => {
+    const navProp = { navigate: mockNavigate, goBack: mockGoBack, reset: jest.fn() } as any;
+
+    const welcomeText = collectText(
+      OnboardingWelcomeScreen({ navigation: navProp, route: { key: 'ow', name: 'OnboardingWelcome' } as any })
+    );
+    expect(welcomeText).toContain('Finzera');
+    expect(welcomeText).toContain('Restore Existing Backup');
+
+    const profileText = collectText(
+      OnboardingProfileScreen({ navigation: navProp, route: { key: 'op', name: 'OnboardingProfile' } as any })
+    );
+    expect(profileText).toContain('Primary & Reporting Currency');
+    expect(profileText).toContain('Indian Rupee');
+    expect(profileText).toContain('INR');
+
+    const pinText = collectText(
+      OnboardingPinSetupScreen({
+        navigation: navProp,
+        route: {
+          key: 'opin',
+          name: 'OnboardingPinSetup',
+          params: { displayName: 'Ezhil', currencyCode: 'INR' },
+        } as any,
+      })
+    );
+    expect(pinText).toContain('Forgotten PIN notice');
+    expect(pinText).toContain('Skip for now');
+
+    const bioText = collectText(
+      OnboardingBiometricScreen({
+        navigation: navProp,
+        route: {
+          key: 'obio',
+          name: 'OnboardingBiometric',
+          params: { displayName: 'Ezhil', currencyCode: 'INR' },
+        } as any,
+      })
+    );
+    expect(bioText).toContain('Enable Biometric Unlock');
+
+    const catPickerText = collectText(
+      CategorySelectorSheet({
+        visible: true,
+        txType: 'EXPENSE',
+        onSelect: jest.fn(),
+        onClose: jest.fn(),
+        tree: [
+          {
+            category: {
+              id: 'cat_active',
+              parentId: null,
+              name: 'Food & Dining',
+              txType: 'EXPENSE',
+              iconName: 'coffee',
+              colorHex: '#D97706',
+              sortOrder: 1,
+              isSystem: true,
+              isArchived: false,
+              archivedAtUtc: null,
+              createdAtUtc: '2026-12-09T00:00:00Z',
+              updatedAtUtc: '2026-12-09T00:00:00Z',
+            },
+            children: [],
+          },
+          {
+            category: {
+              id: 'cat_arch',
+              parentId: null,
+              name: 'Hidden Archived Cat',
+              txType: 'EXPENSE',
+              iconName: 'coffee',
+              colorHex: '#D97706',
+              sortOrder: 2,
+              isSystem: false,
+              isArchived: true,
+              archivedAtUtc: '2026-12-09T00:00:00Z',
+              createdAtUtc: '2026-12-09T00:00:00Z',
+              updatedAtUtc: '2026-12-09T00:00:00Z',
+            },
+            children: [],
+          },
+        ],
+      })
+    );
+    expect(catPickerText).toContain('Food & Dining');
+    expect(catPickerText).not.toContain('Hidden Archived Cat');
+
+    const accFieldNodes = collectNodes(
+      AccountSelectorField({
+        label: 'Account',
+        selectedAccountId: 'acc_1',
+        onSelectAccount: jest.fn(),
+        accounts: [
+          {
+            id: 'acc_1',
+            name: 'SBI Savings',
+            accountType: 'BANK',
+            currencyCode: 'INR',
+            currencyMinorUnits: 2,
+            openingBalanceMinor: 10000 as never,
+            currentBalanceMinor: 10000 as never,
+            outstandingMinor: 0 as never,
+            creditLimitMinor: null,
+            statementDay: null,
+            dueDay: null,
+            institutionName: 'SBI',
+            last4Digits: '1234',
+            iconName: 'bank',
+            colorHex: '#1D4ED8',
+            isArchived: false,
+            archivedAtUtc: null,
+            createdAtUtc: '2026-12-09T00:00:00Z',
+            updatedAtUtc: '2026-12-09T00:00:00Z',
+          },
+        ],
+      })
+    );
+    expect(accFieldNodes.length).toBeGreaterThan(0);
+
+    const tagSheetText = collectText(
+      TagSelectorSheet({
+        visible: true,
+        selectedTagIds: ['t1'],
+        onChangeSelectedTagIds: jest.fn(),
+        onClose: jest.fn(),
+        tags: [
+          {
+            id: 't1',
+            name: 'Trip2026',
+            colorHex: '#6D28D9',
+            usageCount: 2,
+            createdAtUtc: '2026-12-09T00:00:00Z',
+            updatedAtUtc: '2026-12-09T00:00:00Z',
+          },
+        ],
+      })
+    );
+    expect(tagSheetText).toMatch(/#\s*Trip2026/);
   });
 
   it('renders SettingsScreen, SecurityAndPrivacyScreen, RecoveryDiagnosticsScreen, and AppLockScreen cleanly without Log Out or Data Sync', () => {
@@ -343,5 +519,108 @@ describe('Navigation Shell, 5 Tabs, Local-First Shared Primitives & Screens (TC-
     expect(lockText).toContain('Finzera Locked');
     expect(lockText).toContain('Unlock Finzera');
     expect(lockText).toContain('Forgot PIN?');
+  });
+
+  it('renders PHASE-03 HomeScreen, TransactionsListScreen, AddEditTransactionScreen, CustomDateViewScreen, TimePickerField, SearchField & FilterTransactionsSheet cleanly (TC-HOM-001..004, TC-TRN-001, TC-SRC-002)', () => {
+    const navProp = {
+      navigate: mockNavigate,
+      goBack: mockGoBack,
+      isFocused: () => true,
+      addListener: jest.fn(() => jest.fn()),
+    } as any;
+
+    // 1. HomeScreen eye-mask & zero-loading-skeleton verification (TC-HOM-001, TC-HOM-003)
+    const homeTree = HomeScreen({ navigation: navProp, onSwitchTab: jest.fn() });
+    const homeText = collectText(homeTree);
+    expect(homeText).toContain('Net Cash / Card Balance');
+    expect(homeText).toContain('Add Expense');
+    expect(homeText).toContain('Add Income');
+    expect(homeText).toContain('Transfer');
+    expect(homeText).toContain('Recent Transactions');
+    const homeNodes = collectNodes(homeTree);
+    homeNodes.find((n) => n.props.testID === 'home-eye-toggle')?.props.onPress?.();
+    expect(useSessionStore.getState().hideBalancesSessionOverride).toBe(true);
+    const maskedHomeText = collectText(HomeScreen({ navigation: navProp, onSwitchTab: jest.fn() }));
+    expect(maskedHomeText).toContain('••••••');
+
+    // 2. TransactionsListScreen & CustomDateViewScreen (TC-TRN-007)
+    const ledgerTree = TransactionsListScreen({ navigation: navProp });
+    const ledgerText = collectText(ledgerTree);
+    expect(ledgerText).toContain('Transactions');
+    expect(ledgerText).toContain('Expense');
+    expect(ledgerText).toContain('Income');
+    expect(ledgerText).toContain('Transfer');
+    expect(ledgerText).toContain('Calendar');
+    expect(ledgerText).toContain('Custom');
+
+    const customText = collectText(
+      CustomDateViewScreen({
+        navigation: navProp,
+        route: { key: 'cdv', name: 'CustomDateView' } as any,
+      })
+    );
+    expect(customText).toContain('Custom Date View');
+    expect(customText).toContain('From Date');
+    expect(customText).toContain('To Date');
+
+    // 3. AddEditTransactionScreen & TransactionDetailsScreen (TC-TRN-001)
+    const addTxText = collectText(
+      AddEditTransactionScreen({
+        navigation: navProp,
+        route: { key: 'atx', name: 'AddEditTransaction', params: { initialType: 'EXPENSE' } } as any,
+      })
+    );
+    expect(addTxText).toContain('Add Transaction');
+
+    const detailText = collectText(
+      TransactionDetailsScreen({
+        navigation: navProp,
+        route: { key: 'td', name: 'TransactionDetails', params: { transactionId: 'tx_missing' } } as any,
+      })
+    );
+    expect(detailText).toContain('Transaction Details');
+
+    // 4. Shared TimePickerField, SearchField & FilterTransactionsSheet (SCR-012)
+    const tpText = collectText(
+      TimePickerField({
+        label: 'Transaction Time',
+        value: '18:45',
+        onChange: jest.fn(),
+        timeFormat: '12h',
+      })
+    );
+    expect(tpText).toContain('6:45 PM');
+
+    const sfNodes = collectNodes(
+      SearchField({ value: 'coffee', onChangeText: jest.fn(), testID: 'sf' })
+    );
+    expect(sfNodes.find((n) => n.props.testID === 'sf-clear')).toBeDefined();
+
+    const filterText = collectText(
+      FilterTransactionsSheet({
+        visible: true,
+        value: {
+          txTypes: ['EXPENSE'],
+          fromDate: null,
+          toDate: null,
+          accountIds: [],
+          categoryIds: [],
+          tagIds: [],
+          minAmountMinor: null,
+          maxAmountMinor: null,
+          includeScheduledOnly: false,
+        },
+        accounts: [],
+        categories: [],
+        tags: [],
+        reportingCurrencyCode: 'INR',
+        dateFormat: 'DD/MM/YYYY',
+        onApply: jest.fn(),
+        onReset: jest.fn(),
+        onClose: jest.fn(),
+      })
+    );
+    expect(filterText).toContain('Filter Transactions');
+    expect(filterText).toContain('Apply Filters');
   });
 });

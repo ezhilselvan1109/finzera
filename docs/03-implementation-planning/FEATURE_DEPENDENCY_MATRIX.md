@@ -2,8 +2,8 @@
 
 > **Document ID:** `DOC-IMP-003`  
 > **Step:** Step 03 — Feature-Level Dependency & Blocker Tracking  
-> **Status Governance:** All `OD-*` owner decisions (`OD-006`–`OD-009`, `OD-013`–`OD-016`) are **CLOSED — OWNER APPROVED (2026-12-09)**. All **`6`** `PHASE-01` features (`FEAT-01-01`, `FEAT-12-01`, `FEAT-12-02`, `FEAT-15-01`, `FEAT-15-02`, `FEAT-15-03`) are **`COMPLETED`**. The remaining **`45`** features (`PHASE-02`–`PHASE-08`) remain accurately **`BLOCKED`** pending explicit owner `PHASE-02` authorization and sequential upstream execution prerequisites (`0` features carry `OWNER_APPROVAL_REQUIRED`).  
-> **Last Updated:** 2026-12-09  
+> **Status Governance:** All `OD-*` owner decisions (`OD-006`–`OD-009`, `OD-013`–`OD-016`) are **CLOSED — OWNER APPROVED (2026-12-09)**. All **`23`** features across `PHASE-01` (`6`), `PHASE-02` (`6`), and `PHASE-03` (`11`) (`FEAT-01-01..02`, `FEAT-02-01..04`, `FEAT-03-01..03`, `FEAT-03-05`, `FEAT-03-07`, `FEAT-05-01..02`, `FEAT-07-01..02`, `FEAT-08-01`, `FEAT-12-01..02`, `FEAT-15-01..03`, `FEAT-21-01..02`) are **`COMPLETED`**. The remaining **`28`** features (`PHASE-04`–`PHASE-08`) remain accurately **`BLOCKED`** pending explicit owner `PHASE-04` authorization and sequential upstream execution prerequisites (`0` features carry `OWNER_APPROVAL_REQUIRED`).  
+> **Last Updated:** 2026-12-10  
 
 ---
 
@@ -31,24 +31,24 @@
 | 4 | `FEAT-15-01` | App Lock (4–6 Digit PIN) & Lockout | `PHASE-01` | `FEAT-01-01` | `OD-009` (Approved Opt A) | `security_events` *(SecureStore keys)* | `FEAT-15-02..04`, `FEAT-01-02` | **`COMPLETED`** |
 | 5 | `FEAT-15-02` | Biometric Authentication | `PHASE-01` | `FEAT-15-01` | `OD-009` (Approved Opt A) | `app_settings`, `security_events` | `FEAT-01-02` | **`COMPLETED`** |
 | 6 | `FEAT-15-03` | Hide Balances & `FLAG_SECURE` | `PHASE-01` | `FEAT-15-01` | `OD-005` | `app_settings` | `FEAT-02-01` | **`COMPLETED`** |
-| 7 | `FEAT-07-01` | Seed & Custom Categories CRUD | `PHASE-02` | `FEAT-01-01` | `OD-007` (Approved Opt A) | `categories` | `FEAT-07-02`, `01-02`, `03-01..02`, `06-01` | **`BLOCKED`** *(Upstream: `FEAT-01-01`)* |
-| 8 | `FEAT-07-02` | Safe Category Archiving | `PHASE-02` | `FEAT-07-01` | `OD-006` | `categories` | Clean pickers + history | **`BLOCKED`** |
-| 9 | `FEAT-05-01` | Bank & Wallet Accounts CRUD + Archiving | `PHASE-02` | `FEAT-01-01` | `OD-007` (Approved Opt A) | `accounts` | `FEAT-05-02`, `05-03`, `05-05`, `03-01..03`, `09-02` | **`BLOCKED`** *(Upstream: `FEAT-01-01`)* |
-| 10 | `FEAT-05-02` | Credit Card Management & Pay Now | `PHASE-02` | `FEAT-05-01` | `OD-007` | `accounts` | `FEAT-03-01`, `03-03`, `17-01`, `13-02` | **`BLOCKED`** |
-| 11 | `FEAT-08-01` | Custom Tags CRUD & Multi-Tagging | `PHASE-02` | `FEAT-01-01` | `OD-007` (Approved Opt A) | `tags`, `transaction_tags` | `FEAT-03-01..03`, `FEAT-21-02` | **`BLOCKED`** *(Upstream: `FEAT-01-01`)* |
-| 12 | `FEAT-01-02` | Onboarding Wizard & Restore Entry | `PHASE-02` | `FEAT-01-01`, `12-02`, `15-01`, `07-01` | `OD-007`, `OD-009` | `app_settings`, `categories` | First-run launch to `Home` | **`BLOCKED`** |
-| 13 | `FEAT-03-01` | Expense Recording | `PHASE-03` | `FEAT-05-01..02`, `07-01`, `08-01` | `OD-007` (Approved Opt A) | `transactions`, `accounts`, `transaction_tags` | `FEAT-03-04..07`, `06-01`, `11-01`, `18-01` | **`BLOCKED`** *(Upstream: `PHASE-02`)* |
-| 14 | `FEAT-03-02` | Income Recording | `PHASE-03` | `FEAT-05-01`, `07-01`, `08-01` | `OD-007` (Approved Opt A) | `transactions`, `accounts`, `transaction_tags` | `FEAT-03-05`, `03-07`, `02-02`, `11-01` | **`BLOCKED`** *(Upstream: `PHASE-02`)* |
-| 15 | `FEAT-03-03` | Transfer & Credit Card Bill Pay | `PHASE-03` | `FEAT-05-01..02`, `08-01` | `OD-007`, `OD-016` (Approved Opt B) | `transactions`, `accounts`, `transaction_tags` | `FEAT-03-05`, `03-07`, `04-01` | **`BLOCKED`** *(Upstream: `PHASE-02`)* |
-| 16 | `FEAT-03-05` | Tx Details, Edit, Duplicate & Delete | `PHASE-03` | `FEAT-03-01..03` | `OD-007`, `OD-016` | `transactions`, `transaction_splits`, `accounts` | `FEAT-03-04`, `03-06` | **`BLOCKED`** |
-| 17 | `FEAT-03-07` | Ledger Views (`Day`/`Calendar`/`Custom`) | `PHASE-03` | `FEAT-03-01..03` | `OD-006` | `transactions`, `categories`, `accounts` | `FEAT-21-01`, `21-02`, `14-03` | **`BLOCKED`** |
-| 18 | `FEAT-21-01` | Global Keyword Transaction Search | `PHASE-03` | `FEAT-03-07` | `OD-006` | `transactions`, `categories`, `tags`, `contacts`, `accounts` | `FEAT-21-02` | **`BLOCKED`** |
-| 19 | `FEAT-21-02` | Multi-Criteria Filter Sheet & Chips | `PHASE-03` | `FEAT-21-01`, `08-01` | `OD-007` | `transactions`, `categories`, `tags`, `accounts` | Filtered Ledger/Calendar/Export | **`BLOCKED`** |
-| 20 | `FEAT-02-01` | Hero Net Balance Card & Privacy Mask | `PHASE-03` | `FEAT-05-01..02`, `15-03` | `OD-012`, `OD-016` (Approved Opt B) | `accounts`, `app_settings` | `SCR-007` top card | **`BLOCKED`** *(Upstream: `PHASE-02`)* |
-| 21 | `FEAT-02-02` | Period Cashflow Summary (`Home`) | `PHASE-03` | `FEAT-03-01..03`, `12-02` | `OD-016` (Approved Opt B) | `transactions`, `app_settings` | `SCR-007` KPI cards | **`BLOCKED`** *(Upstream: `FEAT-03-01..03`)* |
-| 22 | `FEAT-02-03` | Home Quick Actions & `+` FAB | `PHASE-03` | `FEAT-03-01..03` | `OD-006` | None (route dispatch) | Fast tx capture | **`BLOCKED`** |
-| 23 | `FEAT-02-04` | Accounts Strip, Budgets & Recent Tx (`Home`) | `PHASE-03` | `FEAT-05-01`, `03-01..03` *(soft hook to `06-01`)* | `OD-006` | `accounts`, `transactions`, `budgets` | Complete `SCR-007` Home | **`BLOCKED`** |
-| 24 | `FEAT-05-05` | Multi-Currency Accounts & Reporting (`FX`) | `PHASE-04` | `FEAT-05-01..02`, `03-01..03`, `02-01..02` | `OD-016` (Approved Opt B) | `accounts`, `transactions`, `app_settings`, `MIG-002` (`fx_rates`) | Consolidated `Home`, `Analysis`, `Net Worth`, Cross-ccy Transfers | **`BLOCKED`** *(Upstream: `PHASE-03`)* |
+| 7 | `FEAT-07-01` | Seed & Custom Categories CRUD | `PHASE-02` | `FEAT-01-01` | `OD-007` (Approved Opt A) | `categories` | `FEAT-07-02`, `01-02`, `03-01..02`, `06-01` | **`COMPLETED`** |
+| 8 | `FEAT-07-02` | Safe Category Archiving | `PHASE-02` | `FEAT-07-01` | `OD-006` | `categories` | Clean pickers + history | **`COMPLETED`** |
+| 9 | `FEAT-05-01` | Bank & Wallet Accounts CRUD + Archiving | `PHASE-02` | `FEAT-01-01` | `OD-007` (Approved Opt A) | `accounts` | `FEAT-05-02`, `05-03`, `05-05`, `03-01..03`, `09-02` | **`COMPLETED`** |
+| 10 | `FEAT-05-02` | Credit Card Management & Pay Now | `PHASE-02` | `FEAT-05-01` | `OD-007` | `accounts` | `FEAT-03-01`, `03-03`, `17-01`, `13-02` | **`COMPLETED`** |
+| 11 | `FEAT-08-01` | Custom Tags CRUD & Multi-Tagging | `PHASE-02` | `FEAT-01-01` | `OD-007` (Approved Opt A) | `tags`, `transaction_tags` | `FEAT-03-01..03`, `FEAT-21-02` | **`COMPLETED`** |
+| 12 | `FEAT-01-02` | Onboarding Wizard & Restore Entry | `PHASE-02` | `FEAT-01-01`, `12-02`, `15-01`, `07-01` | `OD-007`, `OD-009` | `app_settings`, `categories` | First-run launch to `Home` | **`COMPLETED`** |
+| 13 | `FEAT-03-01` | Expense Recording | `PHASE-03` | `FEAT-05-01..02`, `07-01`, `08-01` | `OD-007` (Approved Opt A) | `transactions`, `accounts`, `transaction_tags` | `FEAT-03-04..07`, `06-01`, `11-01`, `18-01` | **`COMPLETED`** |
+| 14 | `FEAT-03-02` | Income Recording | `PHASE-03` | `FEAT-05-01`, `07-01`, `08-01` | `OD-007` (Approved Opt A) | `transactions`, `accounts`, `transaction_tags` | `FEAT-03-05`, `03-07`, `02-02`, `11-01` | **`COMPLETED`** |
+| 15 | `FEAT-03-03` | Transfer & Credit Card Bill Pay | `PHASE-03` | `FEAT-05-01..02`, `08-01` | `OD-007`, `OD-016` (Approved Opt B) | `transactions`, `accounts`, `transaction_tags` | `FEAT-03-05`, `03-07`, `04-01` | **`COMPLETED`** |
+| 16 | `FEAT-03-05` | Tx Details, Edit, Duplicate & Delete | `PHASE-03` | `FEAT-03-01..03` | `OD-007`, `OD-016` | `transactions`, `transaction_splits`, `accounts` | `FEAT-03-04`, `03-06` | **`COMPLETED`** |
+| 17 | `FEAT-03-07` | Ledger Views (`Day`/`Calendar`/`Custom`) | `PHASE-03` | `FEAT-03-01..03` | `OD-006` | `transactions`, `categories`, `accounts` | `FEAT-21-01`, `21-02`, `14-03` | **`COMPLETED`** |
+| 18 | `FEAT-21-01` | Global Keyword Transaction Search | `PHASE-03` | `FEAT-03-07` | `OD-006` | `transactions`, `categories`, `tags`, `contacts`, `accounts` | `FEAT-21-02` | **`COMPLETED`** |
+| 19 | `FEAT-21-02` | Multi-Criteria Filter Sheet & Chips | `PHASE-03` | `FEAT-21-01`, `08-01` | `OD-007` | `transactions`, `categories`, `tags`, `accounts` | Filtered Ledger/Calendar/Export | **`COMPLETED`** |
+| 20 | `FEAT-02-01` | Hero Net Balance Card & Privacy Mask | `PHASE-03` | `FEAT-05-01..02`, `15-03` | `OD-012`, `OD-016` (Approved Opt B) | `accounts`, `app_settings` | `SCR-007` top card | **`COMPLETED`** |
+| 21 | `FEAT-02-02` | Period Cashflow Summary (`Home`) | `PHASE-03` | `FEAT-03-01..03`, `12-02` | `OD-016` (Approved Opt B) | `transactions`, `app_settings` | `SCR-007` KPI cards | **`COMPLETED`** |
+| 22 | `FEAT-02-03` | Home Quick Actions & `+` FAB | `PHASE-03` | `FEAT-03-01..03` | `OD-006` | None (route dispatch) | Fast tx capture | **`COMPLETED`** |
+| 23 | `FEAT-02-04` | Accounts Strip, Budgets & Recent Tx (`Home`) | `PHASE-03` | `FEAT-05-01`, `03-01..03` *(soft hook to `06-01`)* | `OD-006` | `accounts`, `transactions`, `budgets` | Complete `SCR-007` Home | **`COMPLETED`** |
+| 24 | `FEAT-05-05` | Multi-Currency Accounts & Reporting (`FX`) | `PHASE-04` | `FEAT-05-01..02`, `03-01..03`, `02-01..02` | `OD-016` (Approved Opt B) | `accounts`, `transactions`, `app_settings`, `MIG-002` (`fx_rates`) | Consolidated `Home`, `Analysis`, `Net Worth`, Cross-ccy Transfers | **`BLOCKED`** *(Awaiting `PHASE-04` authorization; `PHASE-03` complete)* |
 | 25 | `FEAT-03-04` | Split Expense | `PHASE-05` | `FEAT-03-01`, `03-05` | `OD-007`, `OD-016` | `transactions`, `transaction_splits`, `categories` | `FEAT-06-01`, `11-01` | **`BLOCKED`** |
 | 26 | `FEAT-03-06` | Partial & Full Expense Refunds | `PHASE-05` | `FEAT-03-01`, `03-05`, `05-05` | `OD-007`, `OD-016` | `transactions`, `accounts` | `FEAT-06-01`, `11-01` | **`BLOCKED`** |
 | 27 | `FEAT-05-03` | Account Balance Adjustment | `PHASE-05` | `FEAT-05-01`, `05-02` | `OD-007` | `accounts`, `transactions` | Statement reconciliation | **`BLOCKED`** |

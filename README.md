@@ -1,6 +1,6 @@
 # Finzera — Personal Finance & Expense Management Application
 
-> **Current Phase:** **Step 04 Execution — `PHASE-00` & `PHASE-01` COMPLETE**; awaiting explicit owner authorization for **`PHASE-02`**.  
+> **Current Phase:** **Step 04 Execution — `PHASE-00`, `PHASE-01`, `PHASE-02`, and `PHASE-03` COMPLETE**; awaiting explicit owner authorization for **`PHASE-04`**.  
 > **Target Branch:** `dev`  
 > **V1 Platform:** Android-only  
 > **Product Direction:** Local-first, offline-capable, multi-currency personal finance application
@@ -37,7 +37,7 @@ All `16` product and technical decisions (`OD-001`–`OD-016`) are owner-approve
 
 ## Technology & Foundation
 
-The RUVILO project at `D:\learning\RUVILO` is a strictly read-only reference foundation. Its verified Expo SDK `55` / React Native `0.83.10` / TypeScript `5.9` stack is documented in [foundation-analysis.md](./docs/04-technical-architecture/foundation-analysis.md). `PHASE-00` (Android scaffold, CNG native plugins `withSqlCipherOpenSsl`, `withFlagSecure`, `withGoogleDriveAuth`, pure domain primitives `MoneyMinorUnits`, `LocalDate`, `AppError`, `Logger`) and `PHASE-01` (SQLCipher encrypted local DB `MIG-001`, `TransactionManager`, `MigrationRunner`, modular DI containers & `useSessionStore`, 5-tab `WorkspaceShell` & `RootNavigator`, `31` local-first UI primitives, Light/Dark Violet themes, `MoneyFormatter`/`LocalDateFormatter`, PIN/PBKDF2 App Lock, Biometrics, `FLAG_SECURE`, and `Hide Balances`) are implemented and verified across Jest (`10/10` suites, `42/42` tests) and physical Android 12 hardware (`OPPO CPH2269`). Feature modules (`PHASE-02`+) have not started.
+The RUVILO project at `D:\learning\RUVILO` is a strictly read-only reference foundation. Its verified Expo SDK `55` / React Native `0.83.10` / TypeScript `5.9` stack is documented in [foundation-analysis.md](./docs/04-technical-architecture/foundation-analysis.md). `PHASE-00` (Android scaffold, CNG plugins, pure domain primitives), `PHASE-01` (SQLCipher encrypted local DB `MIG-001`, modular DI containers & `useSessionStore`, 5-tab `WorkspaceShell`, Light/Dark Violet themes, PIN/PBKDF2 App Lock, Biometrics, `FLAG_SECURE`), `PHASE-02` (Categories & Subcategories with default seeding & `BR-FIN-010` archiving, Bank/Wallet Accounts & Credit Cards with `Pay Now` prefill, Custom Tags, and Offline Onboarding `SCR-002..005`), and `PHASE-03` (Core Ledger Expense/Income/Transfer/Card Settlement CRUD with atomic balance reversal & debt protection, Ledger & Custom Date Views, Global Keyword Search, Multi-Criteria Filter Sheet, and Home Dashboard with Net Cash/Card Balance & per-currency subtotals) are implemented and verified across Jest (`19/19` suites, `64/64` tests) and physical Android 12 hardware (`OPPO CPH2269`). Multi-currency FX conversion (`PHASE-04`), splits/refunds (`PHASE-05`), budgets/scheduled/debts/calendar (`PHASE-06`), analytics (`PHASE-07`), and backup/restore (`PHASE-08`) have not started.
 
 ## Documentation
 
@@ -52,4 +52,4 @@ Start at [docs/README.md](./docs/README.md). Key design & governance documents:
 - [Implementation Phases](./docs/03-implementation-planning/IMPLEMENTATION_PHASES.md)
 - [Implementation Task Breakdown](./docs/03-implementation-planning/IMPLEMENTATION_TASK_BREAKDOWN.md)
 
-**Current status:** Step 01, Step 02, and Step 03 (`61` Markdown docs + `4` visual plates under `docs/`) are **COMPLETE**, Step 04 **`PHASE-00` (`TSK-0000-01`–`TSK-0000-03`) is COMPLETE**, and Step 04 **`PHASE-01` (`TSK-0101-01`–`TSK-1503-01`) is COMPLETE**. **`PHASE-02`+ implementation awaits explicit owner authorization.**
+**Current status:** Step 01, Step 02, and Step 03 (`61` Markdown planning/design docs + `4` visual plates under `docs/`) are **COMPLETE**, and Step 04 **`PHASE-00` (`TSK-0000-01`–`TSK-0000-03`), `PHASE-01` (`TSK-0101-01`–`TSK-1503-01`), `PHASE-02` (`TSK-0701-01`–`TSK-0102-01`), and `PHASE-03` (`TSK-0301-01`–`TSK-0204-01`) are COMPLETE**. **`PHASE-04`+ implementation awaits explicit owner authorization.**

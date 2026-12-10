@@ -6,6 +6,7 @@ import {
   TextInput,
   View,
   type KeyboardTypeOptions,
+  type ReturnKeyTypeOptions,
 } from 'react-native';
 import { useAppTheme } from '@theme/theme';
 import { AppIcon } from './AppIcon';
@@ -21,11 +22,13 @@ export interface AppInputProps {
   multiline?: boolean;
   maxLength?: number;
   keyboardType?: KeyboardTypeOptions;
+  returnKeyType?: ReturnKeyTypeOptions;
   secureTextEntry?: boolean;
   editable?: boolean;
   leftAdornment?: ReactNode;
   rightAdornment?: ReactNode;
   onBlur?: () => void;
+  onSubmitEditing?: () => void;
   testID?: string;
 }
 
@@ -40,11 +43,13 @@ export function AppInput({
   multiline = false,
   maxLength,
   keyboardType = 'default',
+  returnKeyType,
   secureTextEntry = false,
   editable = true,
   leftAdornment,
   rightAdornment,
   onBlur,
+  onSubmitEditing,
   testID,
 }: AppInputProps) {
   const { tokens } = useAppTheme();
@@ -97,6 +102,7 @@ export function AppInput({
           multiline={multiline}
           maxLength={maxLength}
           keyboardType={keyboardType}
+          returnKeyType={returnKeyType}
           secureTextEntry={secureTextEntry && !revealed}
           editable={editable}
           accessibilityLabel={label}
@@ -105,6 +111,7 @@ export function AppInput({
             setFocused(false);
             onBlur?.();
           }}
+          onSubmitEditing={onSubmitEditing}
           style={[
             styles.input,
             {

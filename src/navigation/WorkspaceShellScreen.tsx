@@ -14,6 +14,8 @@ import {
   StatusPill,
 } from '@shared/components';
 import { useAppTheme } from '@theme/theme';
+import { HomeScreen } from '@features/home/screens/HomeScreen';
+import { TransactionsListScreen } from '@features/transactions/screens/TransactionsListScreen';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'WorkspaceShell'>;
 
@@ -149,11 +151,29 @@ export function WorkspaceShellScreen({ navigation, route }: Props) {
           onPress={() => navigation.navigate('RecoveryDiagnostics')}
         />
 
-        <SectionHeader title="Financial & Planning Modules" subtitle="Enabled sequentially in PHASE-02+" />
-        <SettingsRow icon="bank" title="Accounts & Cards" badgeText="Phase 02+" disabled />
+        <SectionHeader title="Financial & Planning Modules" subtitle="Categories, Accounts, Tags & Core Ledger active" />
+        <SettingsRow
+          icon="bank"
+          title="Accounts & Cards"
+          subtitle="Bank accounts, wallets & credit cards"
+          testID="more-accounts-row"
+          onPress={() => navigation.navigate('AccountsOverview')}
+        />
+        <SettingsRow
+          icon="category"
+          title="Categories"
+          subtitle="Expense & income taxonomy (2 levels)"
+          testID="more-categories-row"
+          onPress={() => navigation.navigate('Categories')}
+        />
+        <SettingsRow
+          icon="tag"
+          title="Tags"
+          subtitle="Custom multi-tags and merge manager"
+          testID="more-tags-row"
+          onPress={() => navigation.navigate('TagsManager')}
+        />
         <SettingsRow icon="budget" title="Budgets" badgeText="Phase 06" disabled />
-        <SettingsRow icon="category" title="Categories" badgeText="Phase 02" disabled />
-        <SettingsRow icon="tag" title="Tags" badgeText="Phase 02" disabled />
         <SettingsRow icon="clock" title="Scheduled Transactions" badgeText="Phase 06" disabled />
         <SettingsRow icon="users" title="Debts & Contacts" badgeText="Phase 06" disabled />
         <SettingsRow icon="target" title="Savings Goals" badgeText="Phase 07" disabled />
@@ -169,23 +189,9 @@ export function WorkspaceShellScreen({ navigation, route }: Props) {
   const renderActiveTab = () => {
     switch (activeTab) {
       case 'Home':
-        return (
-          <PlaceholderTabView
-            title="Home"
-            subtitle={`${displayName} · ${reportingCurrency}`}
-            emptyTitle="Encrypted Vault Ready"
-            emptyDescription="Home balance cards and ledger summaries arrive in PHASE-03. Visit More -> Settings or Security & Privacy to configure themes and App Lock."
-          />
-        );
+        return <HomeScreen navigation={navigation} onSwitchTab={handleSelectTab} />;
       case 'Transactions':
-        return (
-          <PlaceholderTabView
-            title="Transactions"
-            subtitle="Local encrypted ledger"
-            emptyTitle="Transactions Shell Ready"
-            emptyDescription="Expense, Income, Transfer, Split, and Search workflows activate in PHASE-03."
-          />
-        );
+        return <TransactionsListScreen navigation={navigation} />;
       case 'Calendar':
         return (
           <PlaceholderTabView

@@ -1,7 +1,14 @@
 // Uses Node 22 built-in `node:sqlite` (`DatabaseSync`) for real SQLite engine integration tests.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { DatabaseSync } = require('node:sqlite') as typeof import('node:sqlite');
-import type { SQLiteConnection, SQLiteRunResult, SqlBindValue } from '@database/types';
+import crypto from 'node:crypto';
+import type {
+  SecureKeyStorePort,
+  SQLiteConnection,
+  SQLiteRunResult,
+  SqlBindValue,
+} from '@database/types';
+import type { NativeCryptoProvider } from '@infra/crypto/CryptoService';
 
 export class NodeSQLiteConnection implements SQLiteConnection {
   private readonly db: InstanceType<typeof DatabaseSync>;
@@ -43,4 +50,52 @@ export class NodeSQLiteConnection implements SQLiteConnection {
     const escaped = targetFilePath.replace(/'/g, "''");
     this.db.exec(`VACUUM INTO '${escaped}';`);
   }
+}
+
+export class InMemorySecureStore implements SecureKeyStorePort {
+  private readonly store = new Map<string, string>();
+
+  async getItemAsync(key: string): Promise<string | null> {
+    return this.store.get(key) ?? null;
+  }
+
+  async setItemAsync(key: string, value: string): Promise<void> {
+    this.store.set(key, value);
+  }
+
+  async deleteItemAsync(key: string): Promise<void> {
+    this.store.delete(key);
+  }
+}
+
+export async function createNodeSqliteConnection(
+  filename = ':memory:'
+): Promise<NodeSQLiteConnection> {
+  return new NodeSQLiteConnection(filename);
+}
+
+export function createNodeTestCryptoProvider(): NativeCryptoProvider {
+  return {
+    providerName: 'node-test-crypto',
+    async randomBytes(len: number): Promise<Uint8Array> {
+      return new Uint8Array(crypto.randomBytes(len));
+    },
+    async pbkdf2HmacSha256(password, salt, iterations, keyLen): Promise<Uint8Array> {
+      return new Promise((resolve, reject) => {
+        crypto.pbkdf2(password, salt, iterations, keyLen, 'sha256', (err, derived) => {
+          if (err) reject(err);
+          else resolve(new Uint8Array(derived));
+        });
+      });
+    },
+    async sha256(data): Promise<Uint8Array> {
+      return new Uint8Array(crypto.createHash('sha256').update(data).digest());
+    },
+    async aes256GcmEncrypt(): Promise<never> {
+      throw new Error('AES-GCM unused in PHASE-02 unit suite');
+    },
+    async aes256GcmDecrypt(): Promise<never> {
+      throw new Error('AES-GCM unused in PHASE-02 unit suite');
+    },
+  };
 }

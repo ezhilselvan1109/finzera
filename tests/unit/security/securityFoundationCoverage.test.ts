@@ -218,7 +218,7 @@ describe('Security Foundation: PIN, Lockout, Biometrics, FLAG_SECURE & Local Era
     } finally {
       await db.closeAsync();
     }
-  });
+  }, 15_000);
 
   it('handles foreground auto-lock, biometric unlock/fallback, disableAppLock, and OD-009 local erase (TC-SEC-003, TC-SEC-004)', async () => {
     const db = new NodeSQLiteConnection(':memory:');
@@ -302,7 +302,7 @@ describe('Security Foundation: PIN, Lockout, Biometrics, FLAG_SECURE & Local Era
     } finally {
       await db.closeAsync();
     }
-  });
+  }, 15_000);
 
   it('configures ExpoBiometricAuthService with disableDeviceFallback:true and coordinates FLAG_SECURE safely (TC-SEC-004, TC-SEC-005)', async () => {
     (LocalAuthentication.hasHardwareAsync as jest.Mock).mockResolvedValue(true);

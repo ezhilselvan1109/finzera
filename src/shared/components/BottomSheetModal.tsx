@@ -139,6 +139,7 @@ export interface BottomSheetModalProps {
   subtitle?: string;
   onClose: () => void;
   children: ReactNode;
+  footer?: ReactNode;
   maxHeightRatio?: number;
   testID?: string;
 }
@@ -149,6 +150,7 @@ export function BottomSheetModal({
   subtitle,
   onClose,
   children,
+  footer,
   maxHeightRatio = 0.85,
   testID,
 }: BottomSheetModalProps) {
@@ -264,11 +266,26 @@ export function BottomSheetModal({
           contentContainerStyle={{
             padding: tokens.spacing.md,
             gap: tokens.spacing.mdCompact,
-            paddingBottom: tokens.spacing.lg,
+            paddingBottom: footer ? tokens.spacing.md : tokens.spacing.lg,
           }}
         >
           {children}
         </ScrollView>
+
+        {footer ? (
+          <View
+            style={{
+              paddingHorizontal: tokens.spacing.md,
+              paddingTop: tokens.spacing.sm,
+              paddingBottom: tokens.spacing.md,
+              borderTopWidth: StyleSheet.hairlineWidth,
+              borderTopColor: tokens.colors.divider,
+              backgroundColor: tokens.colors.surface,
+            }}
+          >
+            {footer}
+          </View>
+        ) : null}
       </View>
     </View>
   );
