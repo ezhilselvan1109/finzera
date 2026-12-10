@@ -2,7 +2,7 @@
 
 > **Document ID:** `DOC-IMP-004`  
 > **Step:** Step 03 — Feature-by-Feature Implementation Blueprint (`51` Features Across `21` Modules)  
-> **Attribute Schema:** Every feature specifies all `23` mandatory blueprint attributes plus required architecture layers & tracking status (**`27`** features across `PHASE-01`–`PHASE-05` are **`COMPLETED`**; **`24`** downstream features across `PHASE-06`–`PHASE-08` remain **`BLOCKED`** pending explicit phase authorization and sequential upstream prerequisites; `0` features remain `OWNER_APPROVAL_REQUIRED` after **2026-12-09** / **2026-12-10** owner ratifications).  
+> **Attribute Schema:** Every feature specifies all `23` mandatory blueprint attributes plus required architecture layers & tracking status (**`39`** features across `PHASE-01`–`PHASE-06` are **`COMPLETED`**; **`12`** downstream features across `PHASE-07`–`PHASE-08` remain **`BLOCKED`** pending explicit `PHASE-07` owner authorization and sequential upstream prerequisites; `0` features remain `OWNER_APPROVAL_REQUIRED` after **2026-12-09** / **2026-12-10** owner ratifications).  
 > **Last Updated:** 2026-12-10  
 
 ---
@@ -316,7 +316,7 @@
 ## Module 04 — Scheduled Transactions
 
 ### `FEAT-04-01` — Recurring Rule CRUD, Pause/Resume & Skip
-- **Feature ID & Name:** `FEAT-04-01` — Recurring Rule CRUD, Pause/Resume & Skip *(Phase: `PHASE-06` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`FEAT-03-01..03`, `OD-007`, `OD-008`]**)*
+- **Feature ID & Name:** `FEAT-04-01` — Recurring Rule CRUD, Pause/Resume & Skip *(Phase: `PHASE-06` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-06` Verified]**)*
 - **Business Objective:** Create, inspect, pause/resume, and skip recurring rules for rent, salary, bills, or reminders.
 - **User Workflow:** Open `More -> Scheduled Transactions` (`SCR-024`) -> tap `+` (`SCR-025`) -> set Type, Amount, Account(s), Category, Cadence, Mode (`AUTO_POST`/`REMINDER_ONLY`) -> Save -> manage via Detail Sheet (`Pause/Resume/Skip/Delete`).
 - **PRD / Functional Req:** `PR-011` / `FR-SCH-001`
@@ -337,7 +337,7 @@
 - **Completion Definition:** All 5 cadences (`DAILY..CUSTOM`), Pause, Resume, and Skip compute accurate `next_due_date` without double-stepping.
 
 ### `FEAT-04-02` — Idempotent Auto-Post Scheduler
-- **Feature ID & Name:** `FEAT-04-02` — Idempotent Auto-Post Scheduler *(Phase: `PHASE-06` · Layers: `Domain, Data, App` · Status: **`BLOCKED` [`FEAT-04-01`, `OD-006`, `OD-015`]**)*
+- **Feature ID & Name:** `FEAT-04-02` — Idempotent Auto-Post Scheduler *(Phase: `PHASE-06` · Layers: `Domain, Data, App` · Status: **`COMPLETED` [`PHASE-06` Verified]**)*
 - **Business Objective:** Automatically post due `AUTO_POST` occurrences on launch/foreground without ever double-posting or blocking indefinitely on stale rules.
 - **User Workflow:** App opens or resumes to foreground -> scheduler evaluates due rules (`next_due_date <= today`) silently up to catch-up threshold (`OD-015`) -> creates real ledger transactions + inbox notices.
 - **PRD / Functional Req:** `PR-011` / `FR-SCH-002`
@@ -450,7 +450,7 @@
 ## Module 06 — Budgets
 
 ### `FEAT-06-01` — Overall & Category Budgets CRUD
-- **Feature ID & Name:** `FEAT-06-01` — Overall & Category Budgets CRUD *(Phase: `PHASE-06` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream `PHASE-05` COMPLETE; Awaiting `PHASE-06` auth; `OD-007`, `OD-013`, `OD-016` Approved]**)*
+- **Feature ID & Name:** `FEAT-06-01` — Overall & Category Budgets CRUD *(Phase: `PHASE-06` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-06` Verified]**)*
 - **Business Objective:** Create and track Overall or category-scoped spending budgets across Weekly/Monthly/Yearly/Custom windows.
 - **User Workflow:** Open `More -> Budgets` (`SCR-018`) -> tap `+` (`SCR-020`) -> enter Name, Limit, Period, Scope (Overall or Category multi-select), Alert Thresholds -> Save -> inspect matching expenses in `SCR-019`.
 - **PRD / Functional Req:** `PR-010` / `FR-BUD-001`
@@ -471,7 +471,7 @@
 - **Completion Definition:** Overall & category budgets update accurately across regular, split, refunded, edited, and deleted expenses.
 
 ### `FEAT-06-02` — Budget Threshold Evaluation & Warnings
-- **Feature ID & Name:** `FEAT-06-02` — Budget Threshold Evaluation & Warnings *(Phase: `PHASE-06` · Layers: `Domain, Data` · Status: **`BLOCKED` [`FEAT-06-01`, `OD-006`]**)*
+- **Feature ID & Name:** `FEAT-06-02` — Budget Threshold Evaluation & Warnings *(Phase: `PHASE-06` · Layers: `Domain, Data` · Status: **`COMPLETED` [`PHASE-06` Verified]**)*
 - **Business Objective:** Detect 50%, 75%, 90%, and 100% budget crossings immediately upon expense posting/editing and emit deduplicated alerts cleanly.
 - **User Workflow:** Automatic evaluation inside/right after expense save -> creates at most 1 notification per `(budget_id, period_key, threshold)` in `notifications` -> shows amber/red state on `BudgetProgressCard`.
 - **PRD / Functional Req:** `PR-010`, `PR-019` / `FR-BUD-001`, `FR-NOT-001`
@@ -567,7 +567,7 @@
 ## Module 09 — Debts & Contacts
 
 ### `FEAT-09-01` — Local Contacts Directory
-- **Feature ID & Name:** `FEAT-09-01` — Local Contacts Directory *(Phase: `PHASE-06` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`FEAT-01-01`, `OD-007`]**)*
+- **Feature ID & Name:** `FEAT-09-01` — Local Contacts Directory *(Phase: `PHASE-06` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-06` Verified]**)*
 - **Business Objective:** Manage personal counterparties locally without needing Android OS contact-book upload or cloud sync.
 - **User Workflow:** Open `More -> Debts & Contacts -> Contacts` (`SCR-026`) -> add/edit contact (`AddContactSheet`) -> tap contact to view person net balance & ledger (`SCR-028`).
 - **PRD / Functional Req:** `PR-012` / `FR-DBT-001`
@@ -588,7 +588,7 @@
 - **Completion Definition:** Contact CRUD, per-person net balance, and hard-delete protection pass `TC-DBT-001`.
 
 ### `FEAT-09-02` — Lending & Borrowing Ledger
-- **Feature ID & Name:** `FEAT-09-02` — Lending & Borrowing Ledger *(Phase: `PHASE-06` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`FEAT-09-01`, `05-01`, `03-05`, `05-05`, `OD-007`, `OD-016`]**)*
+- **Feature ID & Name:** `FEAT-09-02` — Lending & Borrowing Ledger *(Phase: `PHASE-06` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-06` Verified]**)*
 - **Business Objective:** Track Money Lent (Receivables) and Money Borrowed (Liabilities) linked to real Bank/Wallet cash movements without distorting Income/Expense.
 - **User Workflow:** Open `SCR-026` -> tap `+` (`Lending` or `Borrowing`) -> pick Contact, Principal, Account, Date, Optional Due Date -> Save -> account balance adjusts & protected ledger link is recorded.
 - **PRD / Functional Req:** `PR-008`, `PR-012` / `FR-DBT-002`
@@ -609,7 +609,7 @@
 - **Completion Definition:** Lending decreases cash + creates receivable; Borrowing increases cash + creates liability; zero Expense/Income distortion.
 
 ### `FEAT-09-03` — Partial & Full Debt Repayments
-- **Feature ID & Name:** `FEAT-09-03` — Partial & Full Debt Repayments *(Phase: `PHASE-06` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`FEAT-09-02`, `OD-007`, `OD-016`]**)*
+- **Feature ID & Name:** `FEAT-09-03` — Partial & Full Debt Repayments *(Phase: `PHASE-06` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-06` Verified]**)*
 - **Business Objective:** Record, edit, and delete installment repayments updating `remaining_minor`, debt lifecycle status, and settlement account atomically.
 - **User Workflow:** Open `SCR-027` -> tap `Record Repayment` (pre-filled with `remaining_minor`, editable for partial amount) -> pick Account & Date -> Save -> Debt transitions `OPEN -> PARTIALLY_REPAID -> SETTLED`; deleting a repayment reverses status cleanly.
 - **PRD / Functional Req:** `PR-008`, `PR-012` / `FR-DBT-002`
@@ -634,7 +634,7 @@
 ## Module 10 — Calendar
 
 ### `FEAT-10-01` — Monthly Calendar Grid & Activity Dots
-- **Feature ID & Name:** `FEAT-10-01` — Monthly Calendar Grid & Activity Dots *(Phase: `PHASE-06` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`FEAT-03-01..03`, `04-01`, `09-02`, `OD-006`]**)*
+- **Feature ID & Name:** `FEAT-10-01` — Monthly Calendar Grid & Activity Dots *(Phase: `PHASE-06` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-06` Verified]**)*
 - **Business Objective:** Visualize daily Income, Expense, Transfer, Scheduled, and Debt Due cadence across a monthly grid with fast date selection.
 - **User Workflow:** Open Tab 3 `Calendar` (`SCR-009`) -> view month grid with 4 color dots -> tap any day -> inspect daily KPI triplet + transaction/upcoming cards (`Today` pill jumps back).
 - **PRD / Functional Req:** `PR-013` / `FR-CAL-001`
@@ -655,7 +655,7 @@
 - **Completion Definition:** Color dots, `week_starts_on` alignment, midnight boundary integrity, and daily KPIs pass `TC-CAL-001`.
 
 ### `FEAT-10-02` — Chronological Day View Timeline
-- **Feature ID & Name:** `FEAT-10-02` — Chronological Day View Timeline *(Phase: `PHASE-06` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`FEAT-10-01`, `OD-006`]**)*
+- **Feature ID & Name:** `FEAT-10-02` — Chronological Day View Timeline *(Phase: `PHASE-06` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-06` Verified]**)*
 - **Business Objective:** Inspect a single date's intra-day timestamped sequence of financial activity with instant `<` / `>` day stepping.
 - **User Workflow:** Tap `Day` pill (`SCR-008`) or `See All` (`SCR-009`) -> open `SCR-013` -> step `< Date >`, sort (`Time Earliest/Latest`, `Amount High/Low`), tap card (`SCR-011`) or `+` (`SCR-010`).
 - **PRD / Functional Req:** `PR-013` / `FR-CAL-001`
@@ -772,7 +772,7 @@
 ## Module 13 — Notifications
 
 ### `FEAT-13-01` — In-App Notification Inbox
-- **Feature ID & Name:** `FEAT-13-01` — In-App Notification Inbox *(Phase: `PHASE-06` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`FEAT-06-02`, `04-01`, `OD-006`]**)*
+- **Feature ID & Name:** `FEAT-13-01` — In-App Notification Inbox *(Phase: `PHASE-06` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-06` Verified]**)*
 - **Business Objective:** Capture deduplicated budget, scheduled bill, credit card due, debt due, subscription, and backup status alerts inside an offline Inbox.
 - **User Workflow:** Tap Bell icon (`SCR-007`) or `More -> Notifications & Reminders` (`SCR-036` Inbox tab) -> view unread/read alerts -> tap alert to deep-link -> `Mark All Read` / clear read.
 - **PRD / Functional Req:** `PR-019` / `FR-NOT-001`
@@ -793,7 +793,7 @@
 - **Completion Definition:** Deduplicated alerts populate Inbox, unread badge decrements, and deep-links route cleanly (`TC-NOT-001`).
 
 ### `FEAT-13-02` — Local OS Reminder Scheduling
-- **Feature ID & Name:** `FEAT-13-02` — Local OS Reminder Scheduling *(Phase: `PHASE-06` · Layers: `App, Domain, Data, Platform` · Status: **`BLOCKED` [Upstream: `FEAT-13-01, 04-01`; `OD-008` Approved Opt A]**)*
+- **Feature ID & Name:** `FEAT-13-02` — Local OS Reminder Scheduling *(Phase: `PHASE-06` · Layers: `App, Domain, Data, Platform` · Status: **`COMPLETED` [`PHASE-06` Verified]**)*
 - **Business Objective:** Schedule Android local OS notifications for upcoming bills, credit card due dates, debt due dates, subscription renewals, and optional daily expense logging.
 - **User Workflow:** Switch to `Preferences` tab in `SCR-036` -> toggle per-category reminders, set Daily Reminder time (`UI-101`), adjust Budget thresholds -> OS schedules future local triggers offline; if OS permission denied, banner links to Android App Settings cleanly.
 - **PRD / Functional Req:** `PR-019` / `FR-NOT-001` (`NFR-OFF-001`, `OD-008`)
@@ -1069,7 +1069,7 @@
 ## Module 19 — Subscription Tracker
 
 ### `FEAT-19-01` — Subscription Catalog & Cost Normalization
-- **Feature ID & Name:** `FEAT-19-01` — Subscription Catalog & Cost Normalization *(Phase: `PHASE-06` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`FEAT-04-01`, `05-01`, `07-01`, `OD-007`, `OD-008`]**)*
+- **Feature ID & Name:** `FEAT-19-01` — Subscription Catalog & Cost Normalization *(Phase: `PHASE-06` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-06` Verified]**)*
 - **Business Objective:** Expose recurring subscription spend (`Netflix`, `Spotify`, cloud storage) with normalized monthly/annual equivalents and optional scheduled auto-logging.
 - **User Workflow:** Open `More -> Subscriptions` (`SCR-034`) -> view normalized Monthly & Annual cost banner -> add/edit (`AddSubscriptionSheet`) -> pause, resume, or cancel renewal -> inspect next renewal countdown.
 - **PRD / Functional Req:** `PR-016` / `FR-SUB-001`

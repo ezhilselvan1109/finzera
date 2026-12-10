@@ -3,7 +3,7 @@
 > **Document ID:** `DOC-IMP-002`  
 > **Step:** Step 03 — Dependency-Aware Implementation Sequencing  
 > **Coverage:** `PHASE-00` through `PHASE-08` covering all `51` features (`FEAT-01-01`–`FEAT-21-02`)  
-> **Governance Rule:** All `OD-006`–`OD-009` and `OD-013`–`OD-016` technical decisions are **CLOSED — OWNER APPROVED (2026-12-09)**, all four `OD-016` FX implementation contracts (`1A+1B`, `2A`, `3A + Rule 3H-ExactDate`, `4A`) are **CLOSED — OWNER APPROVED (2026-12-10)**, and all four `PHASE-05` contracts (`OD-P5-01`–`OD-P5-04` Option A) are **CLOSED — OWNER APPROVED (2026-12-10)**. `PHASE-00` through `PHASE-05` are **`COMPLETED`**; `PHASE-06` through `PHASE-08` remain **`BLOCKED`** pending explicit owner `PHASE-06` authorization and sequential upstream execution prerequisites. No downstream feature is marked `READY` prematurely.  
+> **Governance Rule:** All `OD-006`–`OD-009` and `OD-013`–`OD-016` technical decisions are **CLOSED — OWNER APPROVED (2026-12-09)**, all four `OD-016` FX implementation contracts (`1A+1B`, `2A`, `3A + Rule 3H-ExactDate`, `4A`) are **CLOSED — OWNER APPROVED (2026-12-10)**, all four `PHASE-05` contracts (`OD-P5-01`–`OD-P5-04` Option A) are **CLOSED — OWNER APPROVED (2026-12-10)**, and all five `PHASE-06` decisions (`OD-P6-01`–`OD-P6-05`) are **CLOSED — OWNER APPROVED (2026-12-10)**. `PHASE-00` through `PHASE-06` are **`COMPLETED`**; `PHASE-07` through `PHASE-08` remain **`BLOCKED`** pending explicit owner `PHASE-07` authorization and sequential upstream execution prerequisites. No downstream feature is marked `READY` prematurely.  
 > **Last Updated:** 2026-12-10  
 
 ---
@@ -111,7 +111,7 @@ flowchart TD
 ---
 
 ### `PHASE-06` — Planning, Debts, Calendar, Subscriptions & Local Notifications (`12` Features)
-- **Status:** **`BLOCKED`** *(Upstream execution prerequisite `PHASE-05` `COMPLETED`; awaiting explicit owner `PHASE-06` authorization; `OD-008`, `OD-013`, `OD-015` **APPROVED 2026-12-09**)*
+- **Status:** **`COMPLETED`** *(2026-12-10 — All `13` tasks `TSK-0601-01`–`TSK-1302-01` across all `12` features under `OD-P6-01`–`05` verified via TypeScript, ESLint, `36/36` Jest suites [`113/113` tests], `expo prebuild --platform android --clean`, Gradle Android debug build `app-debug.apk`, and cold-start verification on physical Android 12 device `OPPO CPH2269`; see [PHASE_06_EXECUTION_REPORT.md](../08-execution-reports/PHASE_06_EXECUTION_REPORT.md))*
 - **Entry Criteria:** `PHASE-05` `COMPLETED`.
 - **Features Included:** `FEAT-06-01`, `FEAT-06-02`, `FEAT-04-01`, `FEAT-04-02`, `FEAT-09-01`, `FEAT-09-02`, `FEAT-09-03`, `FEAT-10-01`, `FEAT-10-02`, `FEAT-19-01`, `FEAT-13-01`, `FEAT-13-02`.
 - **Dependencies:** `PHASE-05` (splits & refunds needed for accurate Budgets), `OD-008` (Approved Option A: `expo-notifications` SDK 55 local-only), `OD-013` (Approved Option A: non-rollover), `OD-015` (Approved Option A: auto-post <=12, confirm >12).

@@ -215,3 +215,15 @@ All sixteen decisions (`OD-001`–`OD-016`) are now **CLOSED — OWNER APPROVED*
 - **`OD-P5-04` (`Transactions` `TypeTab` Reconciliation):** **APPROVED — Option A** (`All` shows `REFUND` and `ADJUSTMENT`; `Expense` tab shows `EXPENSE` and `REFUND` offset rows matching Expense KPI).
 
 *(See full contract specification in [PHASE_05_IMPLEMENTATION_CONTRACTS.md](../08-execution-reports/PHASE_05_IMPLEMENTATION_CONTRACTS.md).)*
+
+---
+
+## 6. `PHASE-06` Implementation Decisions (`OD-P6-01` – `OD-P6-05`, `APPROVED 2026-12-10`)
+
+Verified conflict-free against `OD-006`–`OD-016` and `OD-P5-01`–`OD-P5-04`:
+
+- **`OD-P6-01` (Budget Currency Scope):** **APPROVED** — Budgets evaluate dynamically in the active `reportingCurrencyCode` using immutable transaction-date FX snapshots (`OD-016`) + `roundHalfUpBigInt` (`OD-013` non-rollover), preserve native currency totals, display explicit unavailable FX states when conversion is missing (never `1:1`), and require zero schema migration.
+- **`OD-P6-02` (Debt & Repayment Currency):** **APPROVED** — Debt inherits original `account_id` currency (`contacts` / `debts` / `debt_repayments` without extra `MIG-003`), repayment accounts must be active and same-currency, over-repayment is strictly blocked, and principal/repayments stay excluded from Income/Expense.
+- **`OD-P6-03` (Scheduled Auto-Post Time & FX):** **APPROVED** — Auto-posting uses `09:00` local time preserving occurrence date, native account currency, immutable occurrence identity (`ux_tx_scheduled_occurrence`), and `OD-015` catch-up policy (`<= 12` silent auto-post, `> 12` confirmation modal), never fabricating missing `1:1` FX snapshots.
+- **`OD-P6-04` (Subscription Normalization & Schedule Coupling):** **APPROVED** — Normalize weekly/monthly/yearly costs via `BigInt`/`roundHalfUpBigInt` into `reportingCurrencyCode`, show native amounts + unavailable FX banner cleanly, pause linked schedules on pause, prompt confirmation before stopping linked schedules on cancel, and prevent duplicate payment creation.
+- **`OD-P6-05` (Local Notifications & Permissions):** **APPROVED** — Integrate `expo-notifications` SDK 55 local-only (zero FCM/remote push per `OD-008`), degrade gracefully when Android permission is denied without blocking the in-app Inbox, and reschedule/cancel OS triggers whenever source records pause, settle, cancel, or delete.

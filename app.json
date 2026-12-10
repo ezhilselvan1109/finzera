@@ -38,7 +38,8 @@
       "./plugins/withGoogleDriveAuth",
       "expo-sharing",
       "expo-web-browser",
-      "expo-background-task"
+      "expo-background-task",
+      "expo-notifications"
     ]
   }
 }

@@ -272,7 +272,13 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
           <StateBanner
             kind="info"
             title="Debt-Managed Entry (BR-FIN-015)"
-            description="Debt principal and repayment entries cannot be edited or deleted directly here. Manage them via Debts & Contacts when activated in PHASE-06."
+            description="Debt principal and repayment entries cannot be edited or deleted directly here. Manage them via Debts & Contacts."
+            actionLabel={tx.debtId ? 'Open Debt' : undefined}
+            onAction={
+              tx.debtId
+                ? () => navigation.navigate('DebtDetails', { debtId: tx.debtId! })
+                : undefined
+            }
           />
         ) : null}
 
@@ -580,6 +586,32 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
                 />
               </View>
             </View>
+
+            {!tx.scheduledTransactionId &&
+            !tx.isSplit &&
+            !isDebtLinkedTxType(tx.txType) &&
+            tx.debtId === null &&
+            (tx.txType === 'EXPENSE' ||
+              tx.txType === 'INCOME' ||
+              (tx.txType === 'TRANSFER' && !isCrossCurrencyTransfer)) ? (
+              <AppButton
+                testID="tx-detail-add-schedule-btn"
+                title="Add to Schedule"
+                variant="outline"
+                onPress={() =>
+                  navigation.navigate('AddEditSchedule', {
+                    presetTxType: tx.txType as 'EXPENSE' | 'INCOME' | 'TRANSFER',
+                    presetTitle: displayTitle,
+                    presetAmountMinor: tx.amountMinor,
+                    presetAccountId: tx.accountId,
+                    presetToAccountId: tx.toAccountId ?? undefined,
+                    presetCategoryId: tx.categoryId,
+                    presetSubcategoryId: tx.subcategoryId,
+                    presetNotes: tx.notes,
+                  })
+                }
+              />
+            ) : null}
           </>
         ) : null}
       </PageSurface>

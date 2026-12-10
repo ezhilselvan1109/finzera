@@ -167,3 +167,17 @@ Approval source: explicit owner responses in the Finzera project conversation, 2
 | `OD-P5-02` | **Option A:** Refund against a split expense selects a target category from parent split rows, or `"Full Receipt Refund"` when refunding 100% remaining. | **CLOSED — OWNER APPROVED (`2026-12-10`)** |
 | `OD-P5-03` | **Option A:** Refund destination allows any active same-currency account (defaulting to parent account); refund supports soft-delete + undo while parent expense stays locked until active child refunds are deleted. | **CLOSED — OWNER APPROVED (`2026-12-10`)** |
 | `OD-P5-04` | **Option A:** `All` tab includes `REFUND` and `ADJUSTMENT`; `Expense` tab includes `EXPENSE` and `REFUND` offset rows so visible rows reconcile with Expense KPI totals. | **CLOSED — OWNER APPROVED (`2026-12-10`)** |
+
+---
+
+## 8. Ratified `PHASE-06` Implementation Decisions (`OD-P6-01` – `OD-P6-05`, `APPROVED 2026-12-10`)
+
+Checked against `OD-001`–`OD-016` and `OD-P5-01`–`OD-P5-04` with **zero conflicts**:
+
+| Decision | Approved Value & Rationale | Status |
+|---|---|---|
+| `OD-P6-01` | **Budget Currency:** Budgets use current `reportingCurrencyCode` dynamically (`OD-011`/`OD-013`), converting eligible ledger amounts via immutable tx-date snapshots (`OD-016`); native subtotals remain available; unavailable FX displays an explicit unavailable state (never `1:1`; zero `MIG-003` needed). | **CLOSED — OWNER APPROVED (`2026-12-10`)** |
+| `OD-P6-02` | **Debt Currency:** Debt currency inherits original `account_id` currency; repayment accounts must be active and same-currency; over-repayment is blocked; debt/repayment history preserved cleanly separate from Income/Expense (`BR-FIN-004`–`008`, `BR-FIN-015`). | **CLOSED — OWNER APPROVED (`2026-12-10`)** |
+| `OD-P6-03` | **Scheduled Transaction Time & Catch-Up:** Auto-post runs at `09:00` local time preserving occurrence date & original account currency; missing FX never fabricates `1:1`; unique `(scheduled_transaction_id, occurrence_date)` blocks duplicates; enforces `OD-015` (`<= 12` auto-post, `> 12` confirmation). | **CLOSED — OWNER APPROVED (`2026-12-10`)** |
+| `OD-P6-04` | **Subscription Behavior:** Normalize active costs into reporting currency via `BigInt`/`roundHalfUpBigInt`; preserve native currency + unavailable state (`OD-016`); pausing pauses linked schedule; cancelling confirms whether linked schedule stops; prevents duplicate payment tx. | **CLOSED — OWNER APPROVED (`2026-12-10`)** |
+| `OD-P6-05` | **Notifications (`OD-008`):** Use `expo-notifications` SDK 55 local-only (zero FCM/push tokens); handle Android notification permission denial gracefully while keeping in-app inbox operational; reschedule/cancel local reminders whenever source records mutate. | **CLOSED — OWNER APPROVED (`2026-12-10`)** |

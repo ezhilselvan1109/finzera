@@ -80,7 +80,6 @@ export function HomeScreen({ navigation, onSwitchTab }: HomeScreenProps) {
   const [hasLoaded, setHasLoaded] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [zeroAccountPromptOpen, setZeroAccountPromptOpen] = useState(false);
-  const [bellNoticeVisible, setBellNoticeVisible] = useState(false);
   const [fxManagerOpen, setFxManagerOpen] = useState(false);
   const [manualFxOpen, setManualFxOpen] = useState(false);
   const [manualPair, setManualPair] = useState<{ base: string; quote: string }>({
@@ -213,7 +212,7 @@ export function HomeScreen({ navigation, onSwitchTab }: HomeScreenProps) {
             icon="bell"
             badgeDot={(snapshot?.unreadNotificationsCount ?? 0) > 0}
             accessibilityLabel={`Notifications, ${snapshot?.unreadNotificationsCount ?? 0} unread`}
-            onPress={() => setBellNoticeVisible((v) => !v)}
+            onPress={() => navigation.navigate('Notifications')}
           />
         }
       />
@@ -225,15 +224,6 @@ export function HomeScreen({ navigation, onSwitchTab }: HomeScreenProps) {
           { padding: tokens.spacing.md, paddingBottom: tokens.spacing.xxl + 56 },
         ]}
       >
-        {bellNoticeVisible ? (
-          <StateBanner
-            kind="info"
-            title={`Notifications (${snapshot?.unreadNotificationsCount ?? 0} unread)`}
-            description="Full reminders & alert inbox arrives in PHASE-06."
-            actionLabel="Dismiss"
-            onAction={() => setBellNoticeVisible(false)}
-          />
-        ) : null}
 
         {errorMessage ? (
           <StateBanner
@@ -531,7 +521,12 @@ export function HomeScreen({ navigation, onSwitchTab }: HomeScreenProps) {
 
         {/* Budgets & Debts Compact Snapshots (FEAT-02-04) */}
         <View style={styles.snapshotRow}>
-          <View style={styles.snapshotHalf}>
+          <Pressable
+            style={styles.snapshotHalf}
+            accessibilityRole="button"
+            testID="home-budgets-snapshot-card"
+            onPress={() => navigation.navigate('Budgets')}
+          >
             <ListCard>
               <Text style={{ color: tokens.colors.textSecondary, fontWeight: '700', fontSize: 13 }}>
                 Budgets
@@ -539,14 +534,19 @@ export function HomeScreen({ navigation, onSwitchTab }: HomeScreenProps) {
               <Text style={{ color: tokens.colors.textPrimary, fontWeight: '700', fontSize: 15, marginTop: 4 }}>
                 {snapshot?.activeBudgetsCount
                   ? `${snapshot.activeBudgetsCount} Active`
-                  : 'Phase 06'}
+                  : 'Create Limit'}
               </Text>
               <Text style={{ color: tokens.colors.textMuted, fontSize: 12, marginTop: 2 }}>
-                Budget limits & alerts activate in PHASE-06
+                Tap to inspect spending progress & alerts
               </Text>
             </ListCard>
-          </View>
-          <View style={styles.snapshotHalf}>
+          </Pressable>
+          <Pressable
+            style={styles.snapshotHalf}
+            accessibilityRole="button"
+            testID="home-debts-snapshot-card"
+            onPress={() => navigation.navigate('DebtsAndContacts')}
+          >
             <ListCard>
               <Text style={{ color: tokens.colors.textSecondary, fontWeight: '700', fontSize: 13 }}>
                 Debts Snapshot
@@ -554,13 +554,13 @@ export function HomeScreen({ navigation, onSwitchTab }: HomeScreenProps) {
               <Text style={{ color: tokens.colors.textPrimary, fontWeight: '700', fontSize: 15, marginTop: 4 }}>
                 {snapshot?.activeDebtCount
                   ? `${snapshot.activeDebtCount} Open`
-                  : fmtAmount(0, regional.reportingCurrencyCode)}
+                  : '0 Open'}
               </Text>
               <Text style={{ color: tokens.colors.textMuted, fontSize: 12, marginTop: 2 }}>
-                Lending & borrowing arrive in PHASE-06
+                Tap to view lending & borrowing balances
               </Text>
             </ListCard>
-          </View>
+          </Pressable>
         </View>
 
         {/* Recent 5 Transactions (FEAT-02-04) */}

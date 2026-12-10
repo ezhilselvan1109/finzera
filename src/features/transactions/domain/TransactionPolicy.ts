@@ -754,7 +754,7 @@ export interface TransactionVisualMeta {
 export function resolveTransactionVisualMeta(
   tx: Pick<TransactionRecord, 'txType' | 'signedDeltaMinor' | 'accountType'>
 ): TransactionVisualMeta {
-  if (tx.txType === 'INCOME') {
+  if (tx.txType === 'INCOME' || tx.txType === 'DEBT_BORROW' || tx.txType === 'DEBT_REPAY_IN') {
     return { rowKind: 'INCOME', signPrefix: '+', semanticTone: 'INCOME' };
   }
   if (tx.txType === 'REFUND') {
@@ -802,6 +802,18 @@ export function getDisplayTitleForTransaction(
   }
   if (tx.txType === 'ADJUSTMENT') {
     return 'Balance Adjustment';
+  }
+  if (tx.txType === 'DEBT_LEND') {
+    return 'Money Lent';
+  }
+  if (tx.txType === 'DEBT_BORROW') {
+    return 'Money Borrowed';
+  }
+  if (tx.txType === 'DEBT_REPAY_IN') {
+    return 'Debt Repayment Received';
+  }
+  if (tx.txType === 'DEBT_REPAY_OUT') {
+    return 'Debt Repayment Paid';
   }
   return tx.txType === 'INCOME' ? 'Income' : 'Expense';
 }

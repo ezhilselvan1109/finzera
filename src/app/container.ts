@@ -35,6 +35,24 @@ import { TransactionUseCases } from '@features/transactions/use-cases/Transactio
 import { CurrencyApiFallbackProvider } from '@infra/fx/CurrencyApiFallbackProvider';
 import { FrankfurterV2Provider } from '@infra/fx/FrankfurterV2Provider';
 import type { FxRateProviderPort, NetworkConnectivityPort } from '@infra/fx/FxProviderTypes';
+import { BudgetRepository } from '@features/budgets/repositories/BudgetRepository';
+import { BudgetUseCases } from '@features/budgets/use-cases/BudgetUseCases';
+import { NotificationRepository } from '@features/notifications/repositories/NotificationRepository';
+import { ScheduledTransactionRepository } from '@features/scheduled/repositories/ScheduledTransactionRepository';
+import { ProcessDueSchedulesUseCase } from '@features/scheduled/use-cases/ProcessDueSchedulesUseCase';
+import { ScheduledUseCases } from '@features/scheduled/use-cases/ScheduledUseCases';
+import { ContactRepository } from '@features/contacts/repositories/ContactRepository';
+import { ContactUseCases } from '@features/contacts/use-cases/ContactUseCases';
+import { DebtRepository } from '@features/debts/repositories/DebtRepository';
+import { DebtUseCases } from '@features/debts/use-cases/DebtUseCases';
+import { CalendarUseCases } from '@features/calendar/use-cases/CalendarUseCases';
+import { SubscriptionRepository } from '@features/subscriptions/repositories/SubscriptionRepository';
+import { SubscriptionUseCases } from '@features/subscriptions/use-cases/SubscriptionUseCases';
+import { NotificationUseCases } from '@features/notifications/use-cases/NotificationUseCases';
+import {
+  ExpoLocalNotificationAdapter,
+  type LocalNotificationPort,
+} from '@infra/notifications/LocalNotificationScheduler';
 
 export interface DatabaseInfrastructure {
   readonly connection: SQLiteConnection;
@@ -62,6 +80,20 @@ export interface LedgerContainer {
   readonly tagUseCases: TagUseCases;
   readonly fxUseCases: FxUseCases;
   readonly txUseCases: TransactionUseCases;
+  readonly budgetRepo: BudgetRepository;
+  readonly notificationRepo: NotificationRepository;
+  readonly budgetUseCases: BudgetUseCases;
+  readonly scheduledRepo: ScheduledTransactionRepository;
+  readonly scheduledUseCases: ScheduledUseCases;
+  readonly processDueSchedulesUseCase: ProcessDueSchedulesUseCase;
+  readonly contactRepo: ContactRepository;
+  readonly debtRepo: DebtRepository;
+  readonly contactUseCases: ContactUseCases;
+  readonly debtUseCases: DebtUseCases;
+  readonly calendarUseCase: CalendarUseCases;
+  readonly subscriptionRepo: SubscriptionRepository;
+  readonly subscriptionUseCases: SubscriptionUseCases;
+  readonly notificationUseCases: NotificationUseCases;
   readonly homeUseCase: HomeDashboardUseCase;
   readonly completeOnboardingUseCase: CompleteOnboardingUseCase;
 }
@@ -95,6 +127,7 @@ export interface ContainerBootstrapOverrides {
   readonly fxPrimaryProvider?: FxRateProviderPort;
   readonly fxFallbackProvider?: FxRateProviderPort | null;
   readonly networkConnectivityPort?: NetworkConnectivityPort;
+  readonly localNotificationPort?: LocalNotificationPort;
   readonly documentDirectoryUri?: string;
   readonly cacheDirectoryUri?: string;
   readonly nowMs?: () => number;
@@ -209,7 +242,11 @@ export function createLedgerContainer(
   platform?: PlatformContainer,
   overrides: Pick<
     ContainerBootstrapOverrides,
-    'fxPrimaryProvider' | 'fxFallbackProvider' | 'networkConnectivityPort' | 'nowMs'
+    | 'fxPrimaryProvider'
+    | 'fxFallbackProvider'
+    | 'networkConnectivityPort'
+    | 'localNotificationPort'
+    | 'nowMs'
   > = {}
 ): LedgerContainer {
   const categoryRepo = new CategoryRepository(infra.connection, infra.txManager);
@@ -218,6 +255,12 @@ export function createLedgerContainer(
   const fxRateRepo = new FxRateRepository(infra.connection, infra.txManager);
   const txRepo = new TransactionRepository(infra.connection, infra.txManager);
   const txQueryRepo = new TransactionQueryRepository(infra.connection, infra.txManager);
+  const budgetRepo = new BudgetRepository(infra.connection, infra.txManager);
+  const notificationRepo = new NotificationRepository(infra.connection, infra.txManager);
+  const scheduledRepo = new ScheduledTransactionRepository(infra.connection, infra.txManager);
+  const contactRepo = new ContactRepository(infra.connection, infra.txManager);
+  const debtRepo = new DebtRepository(infra.connection, infra.txManager);
+  const subscriptionRepo = new SubscriptionRepository(infra.connection, infra.txManager);
   const settingsRepo =
     platform?.settingsRepo ?? new ApplicationSettingsRepository(infra.connection, infra.txManager);
 
@@ -247,6 +290,90 @@ export function createLedgerContainer(
     fxRateRepo,
     settingsRepo
   );
+  const budgetUseCases = new BudgetUseCases(
+    infra.txManager,
+    budgetRepo,
+    categoryRepo,
+    txQueryRepo,
+    settingsRepo,
+    fxRateRepo,
+    notificationRepo
+  );
+  const scheduledUseCases = new ScheduledUseCases(
+    infra.txManager,
+    scheduledRepo,
+    txRepo,
+    txQueryRepo,
+    accountRepo,
+    categoryRepo,
+    fxRateRepo,
+    settingsRepo
+  );
+  const processDueSchedulesUseCase = new ProcessDueSchedulesUseCase(
+    infra.txManager,
+    scheduledRepo,
+    txRepo,
+    accountRepo,
+    fxRateRepo,
+    settingsRepo,
+    notificationRepo
+  );
+  const contactUseCases = new ContactUseCases(infra.txManager, contactRepo, debtRepo);
+  const debtUseCases = new DebtUseCases(
+    infra.txManager,
+    debtRepo,
+    contactRepo,
+    accountRepo,
+    txRepo,
+    fxRateRepo,
+    settingsRepo
+  );
+  const calendarUseCase = new CalendarUseCases(
+    infra.connection,
+    txQueryRepo,
+    scheduledRepo,
+    debtRepo,
+    fxRateRepo,
+    settingsRepo
+  );
+  const subscriptionUseCases = new SubscriptionUseCases(
+    infra.txManager,
+    subscriptionRepo,
+    scheduledRepo,
+    txQueryRepo,
+    accountRepo,
+    categoryRepo,
+    fxRateRepo,
+    settingsRepo
+  );
+  const localNotificationPort =
+    overrides.localNotificationPort ?? new ExpoLocalNotificationAdapter();
+  const notificationUseCases = new NotificationUseCases(
+    infra.txManager,
+    notificationRepo,
+    settingsRepo,
+    scheduledRepo,
+    accountRepo,
+    debtRepo,
+    subscriptionRepo,
+    localNotificationPort
+  );
+  const evaluateBudgetsForDates = async (dates: readonly import('@core/domain/LocalDate').LocalDate[]) => {
+    for (const d of dates) {
+      await budgetUseCases.evaluateThresholds({ referenceDate: d });
+    }
+  };
+  scheduledUseCases.registerOnExpensePostedHook(evaluateBudgetsForDates);
+  processDueSchedulesUseCase.registerOnExpensePostedHook(evaluateBudgetsForDates);
+  txUseCases.registerPostMutationHook(async (event) => {
+    if (
+      event.kind === 'SOFT_DELETE' ||
+      (event.txType !== 'EXPENSE' && event.txType !== 'REFUND')
+    ) {
+      return;
+    }
+    await budgetUseCases.evaluateThresholds({ referenceDate: event.txDate });
+  });
   const homeUseCase = new HomeDashboardUseCase(
     infra.connection,
     accountRepo,
@@ -272,6 +399,20 @@ export function createLedgerContainer(
     tagUseCases,
     fxUseCases,
     txUseCases,
+    budgetRepo,
+    notificationRepo,
+    budgetUseCases,
+    scheduledRepo,
+    scheduledUseCases,
+    processDueSchedulesUseCase,
+    contactRepo,
+    debtRepo,
+    contactUseCases,
+    debtUseCases,
+    calendarUseCase,
+    subscriptionRepo,
+    subscriptionUseCases,
+    notificationUseCases,
     homeUseCase,
     completeOnboardingUseCase,
   };

@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
-import { BackHandler, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, BackHandler, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { getAppContainer } from '@app/container';
 import { useSessionStore } from '@core/session/SessionStore';
 import type { MainTabKey, RootStackParamList } from '@navigation/types';
 import {
   BottomTabBar,
+  ConfirmationModal,
   EmptyState,
   GradientHeader,
   ListCard,
@@ -16,6 +18,7 @@ import {
 import { useAppTheme } from '@theme/theme';
 import { HomeScreen } from '@features/home/screens/HomeScreen';
 import { TransactionsListScreen } from '@features/transactions/screens/TransactionsListScreen';
+import { CalendarScreen } from '@features/calendar/screens/CalendarScreen';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'WorkspaceShell'>;
 
@@ -62,9 +65,48 @@ export function WorkspaceShellScreen({ navigation, route }: Props) {
     typeof navigation.isFocused === 'function' ? navigation.isFocused() : true
   );
   const isLocked = useSessionStore((s) => s.isLocked);
+  const dbStatus = useSessionStore((s) => s.dbStatus);
+  const onboardingCompleted = useSessionStore((s) => s.onboardingCompleted);
   const displayName = useSessionStore((s) => s.preferences.regional.displayName);
   const reportingCurrency = useSessionStore((s) => s.preferences.regional.reportingCurrencyCode);
   const isPinConfigured = useSessionStore((s) => s.isPinConfigured);
+  const [pendingOverdueScheduleCount, setPendingOverdueScheduleCount] = useState<number | null>(
+    null
+  );
+  const catchUpInFlightRef = useRef(false);
+
+  const runScheduleCatchUp = useCallback(async (confirmLargeCatchUp = false) => {
+    if (catchUpInFlightRef.current) return;
+    try {
+      catchUpInFlightRef.current = true;
+      const report = await getAppContainer().ledger.processDueSchedulesUseCase.runCatchUp({
+        confirmLargeCatchUp,
+      });
+      await getAppContainer().ledger.notificationUseCases.syncAllReminders();
+      if (report.status === 'NEEDS_CONFIRMATION') {
+        setPendingOverdueScheduleCount(report.pendingAutoPostCount);
+      } else {
+        setPendingOverdueScheduleCount(null);
+      }
+    } catch {
+      // Safe fallback in unit tests before container initialization.
+    } finally {
+      catchUpInFlightRef.current = false;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (dbStatus !== 'READY' || !onboardingCompleted || isLocked) {
+      return;
+    }
+    void runScheduleCatchUp(false);
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        void runScheduleCatchUp(false);
+      }
+    });
+    return () => sub.remove();
+  }, [dbStatus, isLocked, onboardingCompleted, runScheduleCatchUp]);
 
   useEffect(() => {
     if (initialTabParam) {
@@ -173,13 +215,43 @@ export function WorkspaceShellScreen({ navigation, route }: Props) {
           testID="more-tags-row"
           onPress={() => navigation.navigate('TagsManager')}
         />
-        <SettingsRow icon="budget" title="Budgets" badgeText="Phase 06" disabled />
-        <SettingsRow icon="clock" title="Scheduled Transactions" badgeText="Phase 06" disabled />
-        <SettingsRow icon="users" title="Debts & Contacts" badgeText="Phase 06" disabled />
+        <SettingsRow
+          icon="budget"
+          title="Budgets"
+          subtitle="Non-rollover spending limits & alerts"
+          testID="more-budgets-row"
+          onPress={() => navigation.navigate('Budgets')}
+        />
+        <SettingsRow
+          icon="clock"
+          title="Scheduled Transactions"
+          subtitle="Recurring bills, income & auto-post"
+          testID="more-scheduled-row"
+          onPress={() => navigation.navigate('ScheduledTransactions')}
+        />
+        <SettingsRow
+          icon="users"
+          title="Debts & Contacts"
+          subtitle="Lending, borrowing & repayment ledger"
+          testID="more-debts-row"
+          onPress={() => navigation.navigate('DebtsAndContacts')}
+        />
         <SettingsRow icon="target" title="Savings Goals" badgeText="Phase 07" disabled />
-        <SettingsRow icon="repeat" title="Subscriptions" badgeText="Phase 06" disabled />
+        <SettingsRow
+          icon="repeat"
+          title="Subscriptions"
+          subtitle="Recurring bills & monthly burn"
+          testID="more-subscriptions-row"
+          onPress={() => navigation.navigate('Subscriptions')}
+        />
         <SettingsRow icon="fileText" title="Receipts & Documents" badgeText="Phase 07" disabled />
-        <SettingsRow icon="bell" title="Notifications & Reminders" badgeText="Phase 06" disabled />
+        <SettingsRow
+          icon="bell"
+          title="Notifications & Reminders"
+          subtitle="Inbox alerts & local reminder timing"
+          testID="more-notifications-row"
+          onPress={() => navigation.navigate('Notifications')}
+        />
         <SettingsRow icon="cloudUpload" title="Data Management & Backups" badgeText="Phase 08" disabled />
         <SettingsRow icon="helpCircle" title="Help & About" badgeText="Phase 08" disabled />
       </PageSurface>
@@ -193,14 +265,7 @@ export function WorkspaceShellScreen({ navigation, route }: Props) {
       case 'Transactions':
         return <TransactionsListScreen navigation={navigation} />;
       case 'Calendar':
-        return (
-          <PlaceholderTabView
-            title="Calendar"
-            subtitle="Daily cashflow timeline"
-            emptyTitle="Calendar Shell Ready"
-            emptyDescription="Monthly indicators and Day View timelines activate in PHASE-06."
-          />
-        );
+        return <CalendarScreen navigation={navigation} />;
       case 'Analysis':
         return (
           <PlaceholderTabView
@@ -223,6 +288,17 @@ export function WorkspaceShellScreen({ navigation, route }: Props) {
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
         includeBottomSafeArea
+      />
+      <ConfirmationModal
+        visible={pendingOverdueScheduleCount !== null}
+        tone="warning"
+        title="Confirm Overdue Scheduled Catch-Up"
+        description={`You have ${pendingOverdueScheduleCount ?? 0} overdue auto-post scheduled occurrences (more than 12). Post all overdue entries now?`}
+        confirmLabel="Post All Overdue"
+        onCancel={() => setPendingOverdueScheduleCount(null)}
+        onConfirm={() => {
+          void runScheduleCatchUp(true);
+        }}
       />
     </View>
   );

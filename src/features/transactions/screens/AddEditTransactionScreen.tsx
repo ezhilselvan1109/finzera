@@ -125,7 +125,7 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
       toAccountId: params?.presetToAccountId ?? '',
       categoryId: '',
       subcategoryId: '',
-      txDate: todayLocalDate(),
+      txDate: params?.presetDate ?? todayLocalDate(),
       txTime: nowLocalTimeHHmm(),
       title: params?.presetTitle ?? '',
       notes: '',
@@ -133,6 +133,7 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
     [
       params?.initialType,
       params?.presetAccountId,
+      params?.presetDate,
       params?.presetTitle,
       params?.presetToAccountId,
     ]

@@ -22,6 +22,17 @@ import { TagsScreen } from '@features/tags/screens/TagsScreen';
 import { AddEditTransactionScreen } from '@features/transactions/screens/AddEditTransactionScreen';
 import { CustomDateViewScreen } from '@features/transactions/screens/CustomDateViewScreen';
 import { TransactionDetailsScreen } from '@features/transactions/screens/TransactionDetailsScreen';
+import { AddEditBudgetScreen } from '@features/budgets/screens/AddEditBudgetScreen';
+import { BudgetDetailsScreen } from '@features/budgets/screens/BudgetDetailsScreen';
+import { BudgetsOverviewScreen } from '@features/budgets/screens/BudgetsOverviewScreen';
+import { AddEditScheduleScreen } from '@features/scheduled/screens/AddEditScheduleScreen';
+import { ScheduledTransactionsScreen } from '@features/scheduled/screens/ScheduledTransactionsScreen';
+import { ContactDetailsScreen } from '@features/contacts/screens/ContactDetailsScreen';
+import { DebtDetailsScreen } from '@features/debts/screens/DebtDetailsScreen';
+import { DebtsAndContactsScreen } from '@features/debts/screens/DebtsAndContactsScreen';
+import { DayViewScreen } from '@features/calendar/screens/DayViewScreen';
+import { SubscriptionsScreen } from '@features/subscriptions/screens/SubscriptionsScreen';
+import { NotificationsScreen } from '@features/notifications/screens/NotificationsScreen';
 import { BottomSheetPortalProvider } from '@shared/components';
 import { useAppTheme } from '@theme/theme';
 import type { RootStackParamList } from './types';
@@ -89,6 +100,17 @@ export function RootNavigator() {
           <Stack.Screen name="AddEditTransaction" component={AddEditTransactionScreen} />
           <Stack.Screen name="TransactionDetails" component={TransactionDetailsScreen} />
           <Stack.Screen name="CustomDateView" component={CustomDateViewScreen} />
+          <Stack.Screen name="Budgets" component={BudgetsOverviewScreen} />
+          <Stack.Screen name="BudgetDetails" component={BudgetDetailsScreen} />
+          <Stack.Screen name="AddEditBudget" component={AddEditBudgetScreen} />
+          <Stack.Screen name="ScheduledTransactions" component={ScheduledTransactionsScreen} />
+          <Stack.Screen name="AddEditSchedule" component={AddEditScheduleScreen} />
+          <Stack.Screen name="DebtsAndContacts" component={DebtsAndContactsScreen} />
+          <Stack.Screen name="DebtDetails" component={DebtDetailsScreen} />
+          <Stack.Screen name="ContactDetails" component={ContactDetailsScreen} />
+          <Stack.Screen name="DayView" component={DayViewScreen} />
+          <Stack.Screen name="Subscriptions" component={SubscriptionsScreen} />
+          <Stack.Screen name="Notifications" component={NotificationsScreen} />
         </Stack.Navigator>
       </BottomSheetPortalProvider>
 

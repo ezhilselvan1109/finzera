@@ -92,7 +92,7 @@ export function assertTransactionMutable(
  * posting an EXPENSE, INCOME, TRANSFER, REFUND, or ADJUSTMENT transaction.
  */
 export function computeForwardAccountDeltas(params: {
-  readonly txType: 'EXPENSE' | 'INCOME' | 'TRANSFER' | 'REFUND' | 'ADJUSTMENT';
+  readonly txType: LedgerTxType;
   readonly amountMinor: MoneyMinorUnits;
   readonly signedDeltaMinor?: MoneyMinorUnits | null;
   readonly toAmountMinor?: MoneyMinorUnits | null;
@@ -128,7 +128,11 @@ export function computeForwardAccountDeltas(params: {
   const positive = toPositiveMinorUnits(params.amountMinor);
   const negative = negateMinorUnits(positive);
 
-  if (params.txType === 'EXPENSE') {
+  if (
+    params.txType === 'EXPENSE' ||
+    params.txType === 'DEBT_LEND' ||
+    params.txType === 'DEBT_REPAY_OUT'
+  ) {
     if (params.accountType === 'CREDIT_CARD') {
       return [
         {
@@ -147,7 +151,12 @@ export function computeForwardAccountDeltas(params: {
     ];
   }
 
-  if (params.txType === 'INCOME' || params.txType === 'REFUND') {
+  if (
+    params.txType === 'INCOME' ||
+    params.txType === 'REFUND' ||
+    params.txType === 'DEBT_BORROW' ||
+    params.txType === 'DEBT_REPAY_IN'
+  ) {
     if (params.accountType === 'CREDIT_CARD') {
       return [
         {
@@ -220,15 +229,6 @@ export function computeReverseAccountDeltas(
     | 'toAccountType'
   >
 ): AccountBalanceDelta[] {
-  if (
-    tx.txType !== 'EXPENSE' &&
-    tx.txType !== 'INCOME' &&
-    tx.txType !== 'TRANSFER' &&
-    tx.txType !== 'REFUND' &&
-    tx.txType !== 'ADJUSTMENT'
-  ) {
-    throw new DomainRuleError(`Unsupported reversal for transaction type ${tx.txType}.`);
-  }
   const forward = computeForwardAccountDeltas({
     txType: tx.txType,
     amountMinor: tx.amountMinor,

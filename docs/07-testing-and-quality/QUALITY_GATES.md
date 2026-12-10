@@ -1,7 +1,7 @@
 # Quality Gates — Finzera
 
 > **Document ID:** `DOC-TST-004`  
-> **Status:** Active Execution Gates (`Step 01`–`Step 03` Exit PASS; `PHASE-00`–`PHASE-05` Verified)  
+> **Status:** Active Execution Gates (`Step 01`–`Step 03` Exit PASS; `PHASE-00`–`PHASE-06` Verified)  
 > **Last Updated:** 2026-12-10  
 
 ---
@@ -42,3 +42,9 @@
 - [x] `npm test -- --maxWorkers=2 --verbose`: **`26/26` suites, `92/92` tests PASS** (`0` skipped, including `splitExpenseLifecycle.test.ts`, `expenseRefundLifecycle.test.ts`, `balanceAdjustmentLifecycle.test.ts`, `PHASE-05` component render checks in `workspaceShellAndComponents.test.tsx`, and `10,000`-row `TC-PERF-001` in `978 ms`).
 - [x] Gradle Android debug build PASS: `./gradlew.bat assembleDebug --max-workers=2` (`BUILD SUCCESSFUL in 1m 9s`, `452` actionable tasks, `app-debug.apk` `228,853,523` bytes).
 - [x] Physical Android 12 (`OPPO CPH2269`, `LRDYR8SKTW6HFE4D`) runtime verification PASS: APK install (`Success`), split expense (`₹1,000.00` across 2 categories) balance/breakdown check, partial refund (`₹300.00`) + parent lock (`OD-P5-03`) + `Expense` filter offset reconciliation (`OD-P5-04`) + refund soft-delete/unlock, `BalanceAdjustmentSheet` (`+₹200.00`) preserving unchanged Income/Expense KPIs, background/foreground resume, and `0` Logcat errors.
+
+### Gate 6 — Step 04 Wave Verification Snapshot (`PHASE-06`, 2026-12-10)
+- [x] `npm run typecheck` (`0` errors, `strict: true`) & `npm run lint` (`0` errors, `0` warnings).
+- [x] `npm test -- --maxWorkers=2 --verbose`: **`36/36` suites, `113/113` tests PASS** (`0` skipped, covering Budgets, Threshold Alerts, Scheduled Recurrence & `OD-015` Catch-Up, Contacts & Debts Lifecycle, Calendar 6x7 Grid + `10,000`-row `<= 100ms` benchmark + Day View, Subscriptions `BigInt` Normalization & Cascade, Local Notification Inbox + SDK 55 `expo-notifications` Scheduler + Lockscreen Masking, and UI Render checks).
+- [x] `npx expo prebuild --platform android --clean` + Gradle Android debug build PASS (`./gradlew.bat assembleDebug --max-workers=2 --no-daemon`, `BUILD SUCCESSFUL in 4m 37s`, `78` actionable tasks, SQLCipher enabled).
+- [x] Physical Android 12 (`OPPO CPH2269`, `LRDYR8SKTW6HFE4D`) verification PASS: `adb install -r` (`Success`), cold start (`am start -n com.finzera.app/.MainActivity`), process active (`pidof`), `0` `AndroidRuntime:E` / `ReactNativeJS:E` fatal errors.

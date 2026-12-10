@@ -33,6 +33,10 @@ export interface PersistTransactionRowInput {
   readonly categoryId: string | null;
   readonly subcategoryId: string | null;
   readonly parentTransactionId?: string | null;
+  readonly scheduledTransactionId?: string | null;
+  readonly occurrenceDate?: LocalDate | null;
+  readonly contactId?: string | null;
+  readonly debtId?: string | null;
   readonly isSplit?: boolean;
   readonly splits?: readonly NormalizedSplitItem[];
   readonly txDate: LocalDate;
@@ -129,7 +133,7 @@ export class TransactionRepository extends BaseRepository {
          parent_transaction_id, scheduled_transaction_id, occurrence_date,
          contact_id, debt_id, is_split, tx_date, tx_time, title, notes,
          deleted_at_utc, created_at_utc, updated_at_utc
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, NULL, ?, ?, ?, ?, ?, NULL, ?, ?);`,
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?);`,
       [
         id,
         input.txType,
@@ -154,6 +158,10 @@ export class TransactionRepository extends BaseRepository {
         input.categoryId,
         input.subcategoryId,
         input.parentTransactionId ?? null,
+        input.scheduledTransactionId ?? null,
+        input.occurrenceDate ?? null,
+        input.contactId ?? null,
+        input.debtId ?? null,
         isSplitFlag,
         input.txDate,
         input.txTime,
@@ -343,5 +351,19 @@ export class TransactionRepository extends BaseRepository {
       throw new DomainRuleError(`Restored transaction "${id}" disappeared.`);
     }
     return restored;
+  }
+
+  async setDebtLinkInConnection(
+    conn: SQLiteConnection,
+    txId: string,
+    debtId: string,
+    nowUtc: string
+  ): Promise<void> {
+    await conn.runAsync(
+      `UPDATE transactions
+       SET debt_id = ?, updated_at_utc = ?
+       WHERE id = ?;`,
+      [debtId, nowUtc, txId]
+    );
   }
 }

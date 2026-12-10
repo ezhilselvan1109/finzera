@@ -75,7 +75,16 @@ export interface SaveTransactionInput {
   readonly confirmOverpayment?: boolean;
 }
 
+export interface TransactionPostMutationEvent {
+  readonly kind: 'CREATE' | 'UPDATE' | 'REFUND' | 'ADJUSTMENT' | 'SOFT_DELETE' | 'RESTORE';
+  readonly txType: TransactionRecord['txType'];
+  readonly txDate: LocalDate;
+  readonly previousTxDate?: LocalDate;
+}
+
 export class TransactionUseCases {
+  private readonly postMutationHooks: Array<(event: TransactionPostMutationEvent) => Promise<void>> = [];
+
   constructor(
     private readonly txManager: TransactionManager,
     private readonly txRepo: TransactionRepository,
@@ -85,6 +94,16 @@ export class TransactionUseCases {
     private readonly fxRateRepo?: FxRateRepository,
     private readonly settingsRepo?: ApplicationSettingsRepository
   ) {}
+
+  registerPostMutationHook(hook: (event: TransactionPostMutationEvent) => Promise<void>): void {
+    this.postMutationHooks.push(hook);
+  }
+
+  private async runPostMutationHooks(event: TransactionPostMutationEvent): Promise<void> {
+    for (const hook of this.postMutationHooks) {
+      await hook(event);
+    }
+  }
 
   async createExpense(
     input: Omit<SaveTransactionInput, 'txType' | 'toAccountId'>
@@ -126,6 +145,11 @@ export class TransactionUseCases {
       return record;
     });
 
+    await this.runPostMutationHooks({
+      kind: 'CREATE',
+      txType: created.txType,
+      txDate: created.txDate,
+    });
     useSessionStore.getState().bumpFocusTick();
     return created;
   }
@@ -137,45 +161,53 @@ export class TransactionUseCases {
     transactionId: string,
     input: SaveTransactionInput
   ): Promise<TransactionRecord> {
-    const updated = await this.txManager.runInTransaction(async (conn) => {
-      const existing = await this.txRepo.getById(transactionId, conn);
-      if (!existing) {
-        throw new DomainRuleError(`Transaction "${transactionId}" was not found.`);
-      }
-      const refundCount = await this.txRepo.countActiveRefundsForParent(transactionId, conn);
-      assertTransactionEditable(existing, refundCount);
+    const { saved: updated, previousTxDate } = await this.txManager.runInTransaction(
+      async (conn) => {
+        const existing = await this.txRepo.getById(transactionId, conn);
+        if (!existing) {
+          throw new DomainRuleError(`Transaction "${transactionId}" was not found.`);
+        }
+        const refundCount = await this.txRepo.countActiveRefundsForParent(transactionId, conn);
+        assertTransactionEditable(existing, refundCount);
 
-      const nowUtc = nowUtcIso();
-      const reverseDeltas = computeReverseAccountDeltas(existing);
-      for (const delta of reverseDeltas) {
-        await this.accountRepo.applyBalanceDeltasInConnection(
+        const nowUtc = nowUtcIso();
+        const reverseDeltas = computeReverseAccountDeltas(existing);
+        for (const delta of reverseDeltas) {
+          await this.accountRepo.applyBalanceDeltasInConnection(
+            conn,
+            delta.accountId,
+            delta.currentBalanceDeltaMinor,
+            delta.outstandingDeltaMinor,
+            nowUtc
+          );
+        }
+
+        const { persistInput, forwardDeltas } = await this.validateAndBuild(conn, input, existing);
+        const saved = await this.txRepo.updateTransactionInConnection(
           conn,
-          delta.accountId,
-          delta.currentBalanceDeltaMinor,
-          delta.outstandingDeltaMinor,
+          transactionId,
+          persistInput,
           nowUtc
         );
+        for (const delta of forwardDeltas) {
+          await this.accountRepo.applyBalanceDeltasInConnection(
+            conn,
+            delta.accountId,
+            delta.currentBalanceDeltaMinor,
+            delta.outstandingDeltaMinor,
+            nowUtc
+          );
+        }
+        return { saved, previousTxDate: existing.txDate };
       }
+    );
 
-      const { persistInput, forwardDeltas } = await this.validateAndBuild(conn, input, existing);
-      const saved = await this.txRepo.updateTransactionInConnection(
-        conn,
-        transactionId,
-        persistInput,
-        nowUtc
-      );
-      for (const delta of forwardDeltas) {
-        await this.accountRepo.applyBalanceDeltasInConnection(
-          conn,
-          delta.accountId,
-          delta.currentBalanceDeltaMinor,
-          delta.outstandingDeltaMinor,
-          nowUtc
-        );
-      }
-      return saved;
+    await this.runPostMutationHooks({
+      kind: 'UPDATE',
+      txType: updated.txType,
+      txDate: updated.txDate,
+      previousTxDate,
     });
-
     useSessionStore.getState().bumpFocusTick();
     return updated;
   }
@@ -261,6 +293,11 @@ export class TransactionUseCases {
       return record;
     });
 
+    await this.runPostMutationHooks({
+      kind: 'REFUND',
+      txType: created.txType,
+      txDate: created.txDate,
+    });
     useSessionStore.getState().bumpFocusTick();
     return created;
   }
@@ -361,6 +398,11 @@ export class TransactionUseCases {
       return existing;
     });
 
+    await this.runPostMutationHooks({
+      kind: 'SOFT_DELETE',
+      txType: deletedRecord.txType,
+      txDate: deletedRecord.txDate,
+    });
     useSessionStore.getState().bumpFocusTick();
     return deletedRecord;
   }
@@ -425,6 +467,11 @@ export class TransactionUseCases {
       return revived;
     });
 
+    await this.runPostMutationHooks({
+      kind: 'RESTORE',
+      txType: restored.txType,
+      txDate: restored.txDate,
+    });
     useSessionStore.getState().bumpFocusTick();
     return restored;
   }

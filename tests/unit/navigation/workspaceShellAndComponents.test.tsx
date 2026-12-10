@@ -349,6 +349,17 @@ describe('Navigation Shell, 5 Tabs, Local-First Shared Primitives & Screens (TC-
       'AddEditTransaction',
       'TransactionDetails',
       'CustomDateView',
+      'Budgets',
+      'BudgetDetails',
+      'AddEditBudget',
+      'ScheduledTransactions',
+      'AddEditSchedule',
+      'DebtsAndContacts',
+      'DebtDetails',
+      'ContactDetails',
+      'DayView',
+      'Subscriptions',
+      'Notifications',
     ]);
   });
 

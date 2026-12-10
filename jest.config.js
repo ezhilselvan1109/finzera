@@ -14,6 +14,7 @@ module.exports = {
     '^@theme/(.*)$': '<rootDir>/src/theme/$1',
     '^@navigation/(.*)$': '<rootDir>/src/navigation/$1',
     '^expo-network$': '<rootDir>/tests/helpers/expoNetworkMock.ts',
+    '^expo-notifications$': '<rootDir>/tests/helpers/expoNotificationsMock.ts',
     '\\.(png|jpg|jpeg|gif|webp|svg)$': '<rootDir>/tests/helpers/assetMock.ts',
   },
   transform: {

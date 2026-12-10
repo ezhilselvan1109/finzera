@@ -22,6 +22,7 @@
     "expo-linear-gradient": "~55.0.18",
     "expo-local-authentication": "~55.0.18",
     "expo-network": "~55.0.18",
+    "expo-notifications": "~55.0.27",
     "expo-print": "~55.0.19",
     "expo-secure-store": "55.0.18",
     "expo-sharing": "~55.0.25",

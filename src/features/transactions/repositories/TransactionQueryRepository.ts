@@ -419,4 +419,58 @@ export class TransactionQueryRepository extends BaseRepository {
     ]);
     return rows.map((r) => mapJoinedTransactionRow(r, tagsMap, splitsMap));
   }
+
+  async getTransactionsByIds(
+    ids: readonly string[],
+    conn: SQLiteConnection = this.db
+  ): Promise<TransactionRecord[]> {
+    const uniqueIds = Array.from(new Set(ids.map((id) => id.trim()).filter(Boolean)));
+    if (uniqueIds.length === 0) {
+      return [];
+    }
+    const placeholders = uniqueIds.map(() => '?').join(', ');
+    const rows = await conn.getAllAsync<JoinedTransactionSqlRow>(
+      `${TRANSACTION_JOIN_SELECT}
+       WHERE t.deleted_at_utc IS NULL
+         AND t.id IN (${placeholders});`,
+      uniqueIds
+    );
+    const splitTxIds = rows.filter((r) => r.is_split === 1).map((r) => r.id);
+    const [tagsMap, splitsMap] = await Promise.all([
+      loadTagsForTransactionIds(
+        conn,
+        rows.map((r) => r.id)
+      ),
+      splitTxIds.length > 0
+        ? loadSplitsForTransactionIds(conn, splitTxIds)
+        : Promise.resolve(new Map()),
+    ]);
+    return rows.map((r) => mapJoinedTransactionRow(r, tagsMap, splitsMap));
+  }
+
+  async listByScheduledTransactionId(
+    scheduledTransactionId: string,
+    limit = 50,
+    conn: SQLiteConnection = this.db
+  ): Promise<TransactionRecord[]> {
+    const rows = await conn.getAllAsync<JoinedTransactionSqlRow>(
+      `${TRANSACTION_JOIN_SELECT}
+       WHERE t.deleted_at_utc IS NULL
+         AND t.scheduled_transaction_id = ?
+       ORDER BY t.occurrence_date DESC, t.tx_date DESC, t.created_at_utc DESC
+       LIMIT ?;`,
+      [scheduledTransactionId, limit]
+    );
+    const splitTxIds = rows.filter((r) => r.is_split === 1).map((r) => r.id);
+    const [tagsMap, splitsMap] = await Promise.all([
+      loadTagsForTransactionIds(
+        conn,
+        rows.map((r) => r.id)
+      ),
+      splitTxIds.length > 0
+        ? loadSplitsForTransactionIds(conn, splitTxIds)
+        : Promise.resolve(new Map()),
+    ]);
+    return rows.map((r) => mapJoinedTransactionRow(r, tagsMap, splitsMap));
+  }
 }

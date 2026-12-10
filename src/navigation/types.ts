@@ -32,6 +32,7 @@ export type RootStackParamList = {
         presetToAccountId?: string;
         presetAmountMinor?: number;
         presetTitle?: string;
+        presetDate?: LocalDate;
       }
     | undefined;
   TransactionDetails: { transactionId: string };
@@ -42,4 +43,27 @@ export type RootStackParamList = {
         initialTypeTab?: LedgerTypeTab;
       }
     | undefined;
+  Budgets: undefined;
+  BudgetDetails: { budgetId: string; referenceDate?: LocalDate };
+  AddEditBudget: { budgetId?: string } | undefined;
+  ScheduledTransactions: { scheduleId?: string } | undefined;
+  AddEditSchedule:
+    | {
+        scheduleId?: string;
+        presetTxType?: UserEditableTxType;
+        presetTitle?: string;
+        presetAmountMinor?: number;
+        presetAccountId?: string;
+        presetToAccountId?: string;
+        presetCategoryId?: string | null;
+        presetSubcategoryId?: string | null;
+        presetNotes?: string | null;
+      }
+    | undefined;
+  DebtsAndContacts: { initialTab?: 'LENDING' | 'BORROWING' | 'CONTACTS' } | undefined;
+  DebtDetails: { debtId: string };
+  ContactDetails: { contactId: string };
+  DayView: { date?: LocalDate } | undefined;
+  Subscriptions: undefined;
+  Notifications: undefined;
 };
