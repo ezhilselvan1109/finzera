@@ -2,7 +2,7 @@
 
 > **Document ID:** `DOC-TST-004`  
 > **Status:** Active Execution Gates (`Step 01`–`Step 03` Exit PASS; `PHASE-00`–`PHASE-06` Verified)  
-> **Last Updated:** 2026-12-10  
+> **Last Updated:** 2026-12-11  
 
 ---
 
@@ -46,5 +46,6 @@
 ### Gate 6 — Step 04 Wave Verification Snapshot (`PHASE-06`, 2026-12-10)
 - [x] `npm run typecheck` (`0` errors, `strict: true`) & `npm run lint` (`0` errors, `0` warnings).
 - [x] `npm test -- --maxWorkers=2 --verbose`: **`36/36` suites, `113/113` tests PASS** (`0` skipped, covering Budgets, Threshold Alerts, Scheduled Recurrence & `OD-015` Catch-Up, Contacts & Debts Lifecycle, Calendar 6x7 Grid + `10,000`-row `<= 100ms` benchmark + Day View, Subscriptions `BigInt` Normalization & Cascade, Local Notification Inbox + SDK 55 `expo-notifications` Scheduler + Lockscreen Masking, and UI Render checks).
-- [x] `npx expo prebuild --platform android --clean` + Gradle Android debug build PASS (`./gradlew.bat assembleDebug --max-workers=2 --no-daemon`, `BUILD SUCCESSFUL in 4m 37s`, `78` actionable tasks, SQLCipher enabled).
+- [x] `npx expo prebuild --platform android --clean` + Gradle Android debug build PASS (`./gradlew.bat assembleDebug --max-workers=2 --no-daemon` via temporary `S:` SDK mapping, `BUILD SUCCESSFUL in 13m 43s`, `452` actionable tasks, `228,534,856` bytes, SQLCipher enabled).
 - [x] Physical Android 12 (`OPPO CPH2269`, `LRDYR8SKTW6HFE4D`) verification PASS: `adb install -r` (`Success`), cold start (`am start -n com.finzera.app/.MainActivity`), process active (`pidof`), `0` `AndroidRuntime:E` / `ReactNativeJS:E` fatal errors.
+- [x] Post-commit `4ab4ece2690ff0c3d31096df82f0ea641e570b54` independent audit rerun PASS (`2026-12-11`): `typecheck` (`0`), `lint` (`0`), Jest `36/36` suites (`113/113` tests, `29.606 s`), clean prebuild + `assembleDebug` (`BUILD SUCCESSFUL in 24m 20s`, `452` actionable tasks), `OPPO CPH2269` `PID 19549` (`0` Logcat errors), plus standalone `assembleRelease` (`BUILD SUCCESSFUL in 37m 3s`, `567` tasks, `144,112,451` bytes, `PID 24550`).
