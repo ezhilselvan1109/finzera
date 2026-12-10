@@ -3,7 +3,7 @@
 > **Document ID:** `DOC-IMP-005`  
 > **Step:** Step 03 — Sequential Feature-Level Task Blueprint  
 > **Workflow Adaptation:** Tasks are adapted strictly per feature's active architecture layers (Domain / Database / Repo & Use-Case / UI & Nav / Unit, Integration & UI Tests / AC & Docs Verification).  
-> **Status Governance:** All `OD-*` and `OD-P5-01`–`OD-P5-04` owner decisions are **CLOSED — OWNER APPROVED**. **`PHASE-00` through `PHASE-05` (`TSK-0000-01`–`TSK-0503-01`, `37` tasks total) are `COMPLETED`**; downstream tasks (`PHASE-06`–`PHASE-08`) remain **`BLOCKED`** pending explicit owner authorization for `PHASE-06` and sequential upstream task prerequisites (`0` tasks carry `OWNER_APPROVAL_REQUIRED`).  
+> **Status Governance:** All `OD-*` and `OD-P5-01`–`OD-P5-04` owner decisions are **CLOSED — OWNER APPROVED**. **`PHASE-00` through `PHASE-05` (`TSK-0000-01`–`TSK-0503-01`, `41` tasks total across `3+12+8+12+3+3`) are `COMPLETED`**; downstream `26` tasks (`PHASE-06`–`PHASE-08`, `13+6+7`) remain **`BLOCKED`** pending explicit owner authorization for `PHASE-06` and sequential upstream task prerequisites (`0` tasks carry `OWNER_APPROVAL_REQUIRED`).  
 > **Last Updated:** 2026-12-10  
 
 ---
