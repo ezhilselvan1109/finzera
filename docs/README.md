@@ -136,7 +136,7 @@ This `docs/` directory contains the complete Step 01, Step 02, Step 03, and exec
 | `PHASE-05` Implementation Contracts (`OD-P5-*` Gate) | Approved contracts & open owner decisions (`OD-P5-01..04`) for `PHASE-05` | [PHASE_05_IMPLEMENTATION_CONTRACTS.md](./08-execution-reports/PHASE_05_IMPLEMENTATION_CONTRACTS.md) |
 | `PHASE-05` Execution & Device Verification Report | Split Expenses, Refunds, Balance Adjustments, `typecheck`/`lint`/Jest, Gradle APK & `OPPO CPH2269` verification | [PHASE_05_EXECUTION_REPORT.md](./08-execution-reports/PHASE_05_EXECUTION_REPORT.md) |
 | `PHASE-05` Git & Documentation Reconciliation Report | Historical Git (`2fb887b` -> `2e768e87`) & `PHASE-05` documentation consistency audit | [PHASE_05_GIT_DOCUMENTATION_RECONCILIATION_REPORT.md](./08-execution-reports/PHASE_05_GIT_DOCUMENTATION_RECONCILIATION_REPORT.md) |
-| `PHASE-05` Final Repository Audit Report | Verified through `2400fb91`: Git/remote sync, feature/task counts & `PHASE-06` readiness audit | [PHASE_05_FINAL_REPOSITORY_AUDIT_REPORT.md](./08-execution-reports/PHASE_05_FINAL_REPOSITORY_AUDIT_REPORT.md) |
+| `PHASE-05` Final Repository Audit Report | Verified through `62f2c56`: Git/remote sync, feature/task counts & `PHASE-06` readiness audit | [PHASE_05_FINAL_REPOSITORY_AUDIT_REPORT.md](./08-execution-reports/PHASE_05_FINAL_REPOSITORY_AUDIT_REPORT.md) |
 
 ## 3. Owner Decisions and Step 03 Gate
 
