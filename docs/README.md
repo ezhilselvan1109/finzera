@@ -11,7 +11,7 @@
 
 ## 1. Documentation Scope & Source Status
 
-This `docs/` directory contains the complete Step 01, Step 02, Step 03, and execution verification documentation (`73` Markdown files + `4` visual design plates under `docs/`).
+This `docs/` directory contains the complete Step 01, Step 02, Step 03, and execution verification documentation (`74` Markdown files + `4` visual design plates under `docs/`).
 
 - **Source Materials Analyzed:**
   - Master Prompt & Audit Instructions (`SRC-MP`)
@@ -25,7 +25,7 @@ This `docs/` directory contains the complete Step 01, Step 02, Step 03, and exec
 
 ---
 
-## 2. Documentation Map (`73` Markdown Files + `4` Visual Plates)
+## 2. Documentation Map (`74` Markdown Files + `4` Visual Plates)
 
 ### 00 — Project Overview (`5`)
 | Document | Purpose | Link |
@@ -120,7 +120,7 @@ This `docs/` directory contains the complete Step 01, Step 02, Step 03, and exec
 | Quality Gates | Step 01 exit, PR merge, and release quality gates | [QUALITY_GATES.md](./07-testing-and-quality/QUALITY_GATES.md) |
 
 
-### 08 — Execution Reports (`12`)
+### 08 — Execution Reports (`13`)
 | Document | Purpose | Link |
 |---|---|---|
 | `PHASE-00` Android Smoke Test Report | Physical device Android 12 smoke test (`OPPO CPH2269`) for scaffold & native plugins | [PHASE_00_ANDROID_SMOKE_TEST_REPORT.md](./08-execution-reports/PHASE_00_ANDROID_SMOKE_TEST_REPORT.md) |
@@ -135,6 +135,7 @@ This `docs/` directory contains the complete Step 01, Step 02, Step 03, and exec
 | `PHASE-05` Pre-Implementation Audit | Readiness audit of `FEAT-03-04`, `03-06`, `05-03`, `MIG-001/002` schema & code gaps | [PHASE_05_PRE_IMPLEMENTATION_AUDIT.md](./08-execution-reports/PHASE_05_PRE_IMPLEMENTATION_AUDIT.md) |
 | `PHASE-05` Implementation Contracts (`OD-P5-*` Gate) | Approved contracts & open owner decisions (`OD-P5-01..04`) for `PHASE-05` | [PHASE_05_IMPLEMENTATION_CONTRACTS.md](./08-execution-reports/PHASE_05_IMPLEMENTATION_CONTRACTS.md) |
 | `PHASE-05` Execution & Device Verification Report | Split Expenses, Refunds, Balance Adjustments, `typecheck`/`lint`/Jest, Gradle APK & `OPPO CPH2269` verification | [PHASE_05_EXECUTION_REPORT.md](./08-execution-reports/PHASE_05_EXECUTION_REPORT.md) |
+| `PHASE-05` Git & Documentation Reconciliation Report | Final Git (`dev` == `origin/dev` @ `2fb887b`) & `PHASE-05` documentation consistency audit | [PHASE_05_GIT_DOCUMENTATION_RECONCILIATION_REPORT.md](./08-execution-reports/PHASE_05_GIT_DOCUMENTATION_RECONCILIATION_REPORT.md) |
 
 ## 3. Owner Decisions and Step 03 Gate
 

@@ -2,7 +2,7 @@
 
 > **Document ID:** `DOC-IMP-003`  
 > **Step:** Step 03 — Feature-Level Dependency & Blocker Tracking  
-> **Status Governance:** All `OD-*` owner decisions (`OD-006`–`OD-009`, `OD-013`–`OD-016`) are **CLOSED — OWNER APPROVED (2026-12-09)** and all four `OD-016` FX contracts are **CLOSED — OWNER APPROVED (2026-12-10)**. All **`24`** features across `PHASE-01` (`6`), `PHASE-02` (`6`), `PHASE-03` (`11`), and `PHASE-04` (`1`: `FEAT-05-05`) are **`COMPLETED`**. The remaining **`27`** features (`PHASE-05`–`PHASE-08`) remain accurately **`BLOCKED`** pending explicit owner `PHASE-05` authorization and sequential upstream execution prerequisites (`0` features carry `OWNER_APPROVAL_REQUIRED`).  
+> **Status Governance:** All `OD-*` owner decisions (`OD-006`–`OD-009`, `OD-013`–`OD-016`) are **CLOSED — OWNER APPROVED (2026-12-09)**, all four `OD-016` FX contracts are **CLOSED — OWNER APPROVED (2026-12-10)**, and all four `PHASE-05` decisions (`OD-P5-01`–`OD-P5-04` Option A) are **CLOSED — OWNER APPROVED (2026-12-10)**. All **`27`** features across `PHASE-01` (`6`), `PHASE-02` (`6`), `PHASE-03` (`11`), `PHASE-04` (`1`: `FEAT-05-05`), and `PHASE-05` (`3`: `FEAT-03-04`, `FEAT-03-06`, `FEAT-05-03`) are **`COMPLETED`**. The remaining **`24`** features (`PHASE-06`–`PHASE-08`) remain accurately **`BLOCKED`** pending explicit owner `PHASE-06` authorization and sequential upstream execution prerequisites (`0` features carry `OWNER_APPROVAL_REQUIRED`).  
 > **Last Updated:** 2026-12-10  
 
 ---
