@@ -4,6 +4,7 @@ import { DomainRuleError } from '@core/errors/AppError';
 import { BaseRepository } from '@database/repositories/BaseRepository';
 import type { SQLiteConnection } from '@database/types';
 import { generateUuidV4 } from '@shared/utils/uuid';
+import type { TransactionFxSnapshotFields } from '@features/fx/domain/FxConversionPolicy';
 import type { TransactionRecord, UserEditableTxType } from '../domain/TransactionPolicy';
 import {
   loadTagsForTransactionIds,
@@ -16,6 +17,11 @@ export interface PersistTransactionRowInput {
   readonly txType: UserEditableTxType;
   readonly amountMinor: MoneyMinorUnits;
   readonly currencyCode: string;
+  readonly toAmountMinor: MoneyMinorUnits | null;
+  readonly toCurrencyCode: string | null;
+  readonly feeMinor: MoneyMinorUnits | null;
+  readonly feeCurrencyCode: string | null;
+  readonly fxSnapshot: TransactionFxSnapshotFields;
   readonly accountId: string;
   readonly toAccountId: string | null;
   readonly categoryId: string | null;
@@ -67,16 +73,33 @@ export class TransactionRepository extends BaseRepository {
     await conn.runAsync(
       `INSERT INTO transactions (
          id, tx_type, amount_minor, signed_delta_minor, currency_code,
+         to_amount_minor, to_currency_code, fee_minor, fee_currency_code,
+         applied_fx_numerator, applied_fx_denominator, fx_rate_scale,
+         fx_effective_date, fx_retrieved_utc, fx_source, fx_provider_name,
+         reporting_currency_at_post, converted_reporting_minor,
          account_id, to_account_id, category_id, subcategory_id,
          parent_transaction_id, scheduled_transaction_id, occurrence_date,
          contact_id, debt_id, is_split, tx_date, tx_time, title, notes,
          deleted_at_utc, created_at_utc, updated_at_utc
-       ) VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL, 0, ?, ?, ?, ?, NULL, ?, ?);`,
+       ) VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL, 0, ?, ?, ?, ?, NULL, ?, ?);`,
       [
         id,
         input.txType,
         input.amountMinor,
         input.currencyCode,
+        input.toAmountMinor,
+        input.toCurrencyCode,
+        input.feeMinor,
+        input.feeCurrencyCode,
+        input.fxSnapshot.appliedFxNumerator,
+        input.fxSnapshot.appliedFxDenominator,
+        input.fxSnapshot.fxRateScale,
+        input.fxSnapshot.fxEffectiveDate,
+        input.fxSnapshot.fxRetrievedUtc,
+        input.fxSnapshot.fxSource,
+        input.fxSnapshot.fxProviderName,
+        input.fxSnapshot.reportingCurrencyAtPost,
+        input.fxSnapshot.convertedReportingMinor,
         input.accountId,
         input.toAccountId,
         input.categoryId,
@@ -110,6 +133,19 @@ export class TransactionRepository extends BaseRepository {
        SET tx_type = ?,
            amount_minor = ?,
            currency_code = ?,
+           to_amount_minor = ?,
+           to_currency_code = ?,
+           fee_minor = ?,
+           fee_currency_code = ?,
+           applied_fx_numerator = ?,
+           applied_fx_denominator = ?,
+           fx_rate_scale = ?,
+           fx_effective_date = ?,
+           fx_retrieved_utc = ?,
+           fx_source = ?,
+           fx_provider_name = ?,
+           reporting_currency_at_post = ?,
+           converted_reporting_minor = ?,
            account_id = ?,
            to_account_id = ?,
            category_id = ?,
@@ -124,6 +160,19 @@ export class TransactionRepository extends BaseRepository {
         input.txType,
         input.amountMinor,
         input.currencyCode,
+        input.toAmountMinor,
+        input.toCurrencyCode,
+        input.feeMinor,
+        input.feeCurrencyCode,
+        input.fxSnapshot.appliedFxNumerator,
+        input.fxSnapshot.appliedFxDenominator,
+        input.fxSnapshot.fxRateScale,
+        input.fxSnapshot.fxEffectiveDate,
+        input.fxSnapshot.fxRetrievedUtc,
+        input.fxSnapshot.fxSource,
+        input.fxSnapshot.fxProviderName,
+        input.fxSnapshot.reportingCurrencyAtPost,
+        input.fxSnapshot.convertedReportingMinor,
         input.accountId,
         input.toAccountId,
         input.categoryId,

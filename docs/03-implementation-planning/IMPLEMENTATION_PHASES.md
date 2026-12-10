@@ -3,7 +3,7 @@
 > **Document ID:** `DOC-IMP-002`  
 > **Step:** Step 03 — Dependency-Aware Implementation Sequencing  
 > **Coverage:** `PHASE-00` through `PHASE-08` covering all `51` features (`FEAT-01-01`–`FEAT-21-02`)  
-> **Governance Rule:** All `OD-006`–`OD-009` and `OD-013`–`OD-016` technical decisions are **CLOSED — OWNER APPROVED (2026-12-09)**. `PHASE-00`, `PHASE-01`, `PHASE-02`, and `PHASE-03` are **`COMPLETED`**; `PHASE-04` through `PHASE-08` remain **`BLOCKED`** pending explicit owner `PHASE-04` authorization and sequential upstream execution prerequisites (`PHASE-04`..`PHASE-07`). No downstream feature is marked `READY` prematurely.  
+> **Governance Rule:** All `OD-006`–`OD-009` and `OD-013`–`OD-016` technical decisions are **CLOSED — OWNER APPROVED (2026-12-09)** and all four `OD-016` FX implementation contracts (`1A+1B`, `2A`, `3A + Rule 3H-ExactDate`, `4A`) are **CLOSED — OWNER APPROVED (2026-12-10)**. `PHASE-00`, `PHASE-01`, `PHASE-02`, `PHASE-03`, and `PHASE-04` are **`COMPLETED`**; `PHASE-05` through `PHASE-08` remain **`BLOCKED`** pending explicit owner `PHASE-05` authorization and sequential upstream execution prerequisites (`PHASE-05`..`PHASE-07`). No downstream feature is marked `READY` prematurely.  
 > **Last Updated:** 2026-12-10  
 
 ---
@@ -86,8 +86,8 @@ flowchart TD
 ---
 
 ### `PHASE-04` — Multi-Currency Engine & FX Settlement (`1` Primary Feature + Cross-Cutting Conversion)
-- **Status:** **`BLOCKED`** *(Upstream execution prerequisite: `PHASE-03` completion; `OD-016` Option B **APPROVED 2026-12-09**)*
-- **Entry Criteria:** `PHASE-03` `COMPLETED` AND pre-coding FX details (current-balance refresh cadence, multi-rate precedence, unavailable-rate UX precedence) specified prior to coding without inventing unapproved defaults.
+- **Status:** **`COMPLETED`** *(2026-12-10 — All `3` tasks `TSK-0505-01`–`TSK-0505-03`, `MIG-002` v2 upgrade, and all four ratified FX contracts [`1A+1B`, `2A`, `3A + Rule 3H-ExactDate`, `4A`] verified via TypeScript, ESLint, `23/23` Jest suites [`81/81` tests], and physical Android 12 device verification on `OPPO CPH2269`; see [PHASE_04_EXECUTION_REPORT.md](../08-execution-reports/PHASE_04_EXECUTION_REPORT.md))*
+- **Entry Criteria:** `PHASE-03` `COMPLETED` AND pre-coding FX contracts ratified (`PHASE_04_FX_IMPLEMENTATION_CONTRACTS.md`).
 - **Features Included:** `FEAT-05-05` (+ `MIG-002`, dual-valuation FX conversion integration into Home `OD-012`, Transactions, Transfers, Analysis).
 - **Dependencies:** `PHASE-03`, `DATABASE_MIGRATION_PLAN.md` (`MIG-002`), `OD-016` (Approved Option B).
 - **Tasks Summary:**
@@ -100,7 +100,7 @@ flowchart TD
 ---
 
 ### `PHASE-05` — Extended Ledger Integrity (`3` Features)
-- **Status:** **`BLOCKED`** *(Upstream execution prerequisites: `PHASE-03` & `PHASE-04` completion)*
+- **Status:** **`BLOCKED`** *(Upstream execution prerequisites `PHASE-03` & `PHASE-04` `COMPLETED`; awaiting explicit owner authorization for `PHASE-05`)*
 - **Entry Criteria:** `PHASE-03` and `PHASE-04` `COMPLETED`.
 - **Features Included:** `FEAT-03-04` (Split Expense), `FEAT-03-06` (Partial & Full Refunds), `FEAT-05-03` (Account Balance Adjustments).
 - **Dependencies:** `FEAT-03-01`, `FEAT-03-05`, `FEAT-05-01`, `FEAT-05-05`.

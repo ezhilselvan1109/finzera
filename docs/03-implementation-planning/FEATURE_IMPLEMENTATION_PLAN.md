@@ -425,7 +425,7 @@
 - **Completion Definition:** Adjustment reconciles balance, leaves `opening_balance_minor` unchanged, and stays excluded from Expense/Income totals.
 
 ### `FEAT-05-05` — Multi-Currency Accounts & Reporting Currency (`FX Engine`)
-- **Feature ID & Name:** `FEAT-05-05` — Multi-Currency Accounts & Reporting Currency *(Phase: `PHASE-04` · Layers: `App, Domain, Data, Platform [Optional Refresh]` · Status: **`BLOCKED` [Upstream: `PHASE-03`; `OD-016` Approved Opt B 2026-12-09]**)*
+- **Feature ID & Name:** `FEAT-05-05` — Multi-Currency Accounts & Reporting Currency *(Phase: `PHASE-04` · Layers: `App, Domain, Data, Platform [Optional Refresh]` · Status: **`COMPLETED` [`TSK-0505-01..03`, `MIG-002` v2, `OD-016` Opt B + 4 FX Contracts Verified 2026-12-10]**)*
 - **Business Objective:** Support accounts and transactions in multiple ISO-4217 currencies while computing consolidated Home, Analysis, and Net Worth totals safely in the selected reporting currency.
 - **User Workflow:** Select `Reporting Currency` (`SCR-003`/`SCR-041`), assign per-account currency (`SCR-017`), enter transaction currency & optional manual FX rate/override (`SCR-010`, `SCR-011`, `FxRateDetailSheet`), trigger optional manual rate cache refresh, and inspect converted totals + per-currency subtotals (`SCR-007`, `SCR-030`, `SCR-032`).
 - **PRD / Functional Req:** `PR-026`, `PR-002` / `FR-CUR-001`

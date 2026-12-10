@@ -4,7 +4,7 @@
 > **Step:** Step 03 — Feature-Wise Implementation Planning (Ratified Technical Decisions)  
 > **Governance Rule:** Decisions marked `CLOSED — OWNER APPROVED` were explicitly approved by the product owner on **2026-12-09**. Step 04 foundation setup awaits separate explicit authorization.  
 > **Related Register:** [OPEN_DECISIONS.md](./OPEN_DECISIONS.md) · [foundation-analysis.md](../04-technical-architecture/foundation-analysis.md)  
-> **Last Updated:** 2026-12-09  
+> **Last Updated:** 2026-12-10  
 
 ---
 
@@ -75,8 +75,8 @@ All eight previously pending Step 03 technical and implementation-time decisions
     - *Transaction-Date Valuation:* Uses the immutable FX snapshot persisted on the transaction (`applied_fx_rate`, effective date, retrieval timestamp, source metadata) for historical transaction-date reports, edits, refunds, and reversals; never recalculated using today's exchange rate. Changing reporting currency never mutates historical original transaction currency or `amount_minor`.
     - *Current Account-Balance Valuation:* Uses a separately identified current valuation rate (`fx_rates` with effective date, retrieval timestamp, and source metadata) for current Home balances, Net Cash/Card Balance (`OD-012`), and current Net Worth; updating current valuation rates never rewrites historical transaction snapshots.
   - **Cross-Currency Transfers, Arithmetic & Missing Rates:** Cross-currency transfers preserve exact source and destination integer minor-unit amounts (`from_amount_minor`, `to_amount_minor`). All arithmetic uses fixed-point `BigInt` ratios with deterministic half-up rounding (`roundHalfUpBigInt`), supporting `0`-, `2`-, and `3`-decimal ISO-4217 currencies. Normal financial operations stay 100% offline (online refresh is optional and user-triggered only). Missing rates yield per-currency subtotals and an explicit unavailable state—never silent `1:1` or invented rates.
-- **Pre-Coding Implementation Specifications Required Before `PHASE-04` FX Coding:** The exact current-balance refresh frequency/cache policy, optional public FX endpoint selection, multi-source rate precedence rules (when both manual entry and cached rates exist for a date), and unavailable-rate UX precedence are NOT invented here and must be finalized as explicit `PHASE-04` implementation contracts before FX code is written.
-- **Migration Consequence:** `MIG-002` planning is unblocked structurally (`CLOSED — OWNER APPROVED`), with execution gated chronologically behind `MIG-001` and `PHASE-03` during future development.
+- **Pre-Coding Implementation Specifications (`CLOSED — OWNER APPROVED 2026-12-10`):** Finalized in [`PHASE_04_FX_IMPLEMENTATION_CONTRACTS.md`](../08-execution-reports/PHASE_04_FX_IMPLEMENTATION_CONTRACTS.md): Contract 1 (`1A + 1B` Frankfurter v2 primary + `@fawazahmed0/currency-api` jsDelivr/pages.dev fallback), Contract 2 (`2A` 0–24h Fresh / 24h–7d Stale / >7d Expired / non-expiring Manual + 30s debounce), Contract 3 (`3A + Rule 3H-ExactDate` Manual > Provider > Exact `BigInt` Inverse precedence + audit history), and Contract 4 (`4A` Native primary, Unavailable Hero + per-currency subtotals when FX missing, cross-currency Transfer Save blocked without rate/toAmount).
+- **Migration Consequence:** `MIG-002` (`v1 -> v2`) implemented and verified in `PHASE-04` (`0002_fx_multi_currency.ts`), preserving all `v1` records and passing `PRAGMA foreign_key_check = 0` on both Node SQLite and live `OPPO CPH2269` SQLCipher `4.7.0`.
 
 ---
 

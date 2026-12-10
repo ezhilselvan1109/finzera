@@ -1,8 +1,8 @@
 # Quality Gates — Finzera
 
 > **Document ID:** `DOC-TST-004`  
-> **Status:** Draft (Step 01)  
-> **Last Updated:** 2026-12-09  
+> **Status:** Active Execution Gates (`Step 01`–`Step 03` Exit PASS; `PHASE-00`–`PHASE-04` Verified)  
+> **Last Updated:** 2026-12-10  
 
 ---
 
@@ -31,3 +31,8 @@
    - Google Drive `drive.appdata` upload + fresh-install restore + crash-rollback verified.
    - Airplane Mode smoke test confirms all 20 offline modules + local backup/import/export operate cleanly.
 3. Performance benchmark (`10,000` transactions) meets `<= 100ms` ledger / `<= 250ms` analysis thresholds.
+
+### Gate 4 — Step 04 Wave Verification Snapshot (`PHASE-04`, 2026-12-10)
+- [x] `npm run typecheck` (`0` errors, `strict: true`) & `npm run lint` (`0` errors, `0` warnings).
+- [x] `npm test -- --maxWorkers=2 --verbose`: **`23/23` suites, `81/81` tests PASS** (`0` skipped, including `MIG-002`, `FxConversionPolicy` `0/2/3`-decimal `BigInt`, FX provider/use-case contracts, end-to-end multi-currency ledger, and `10,000`-row `TC-PERF-001`).
+- [x] Physical Android 12 (`OPPO CPH2269`, `LRDYR8SKTW6HFE4D`) verification PASS: live `v1 -> v2` SQLCipher `4.7.0` upgrade, Contract `1A+1B` Frankfurter v2 refresh, `2A` `30s` debounce, `3A` Manual rate precedence over refresh, `4A` Unavailable Hero + subtotals, `USD -> INR` cross-currency transfer + fee, immutable tx FX snapshot isolation, and `FLAG_SECURE` ON (`0`-byte screencap).

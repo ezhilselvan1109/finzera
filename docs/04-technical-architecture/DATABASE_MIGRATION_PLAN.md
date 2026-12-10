@@ -1,10 +1,10 @@
 # Database Migration Plan — Finzera
 
 > **Document ID:** `DOC-ARC-010`  
-> **Step:** Step 03 — Database Implementation & Migration Strategy (Planning Only — Zero Migration Code Created)  
+> **Step:** Step 03 / Step 04 Database Implementation & Migration Strategy (`MIG-001` & `MIG-002` **COMPLETED**)  
 > **Reference Schema:** [DATABASE_DESIGN.md](./DATABASE_DESIGN.md) · [DATA_MODEL.md](./DATA_MODEL.md)  
-> **Blockers:** Zero decision blockers remain (`OD-006`, `OD-016`, `OD-013`, `OD-015` **CLOSED — OWNER APPROVED 2026-12-09**). Migrations await Step 04 authorization and sequential `MIG-001` -> `MIG-002` execution order.  
-> **Last Updated:** 2026-12-09  
+> **Blockers:** Zero decision blockers remain (`OD-006`, `OD-016`, `OD-013`, `OD-015` **CLOSED — OWNER APPROVED 2026-12-09**; `PHASE-04` FX Contracts `1`–`4` **CLOSED — OWNER APPROVED 2026-12-10**). `MIG-001` (`v1`, `PHASE-01`) and `MIG-002` (`v2`, `PHASE-04`) are implemented and verified.  
+> **Last Updated:** 2026-12-10  
 
 ---
 
@@ -24,8 +24,8 @@ Every migration executes sequentially inside the SQLCipher-keyed connection (`PR
 
 | Migration ID | Target `PRAGMA user_version` | Status | Blocking Decision(s) | Scope Summary |
 |---|---|---|---|---|
-| `MIG-001` | `v1` | **`BLOCKED`** *(Upstream: `PHASE-00`; `OD-006` Approved Opt A)* | `OD-006` *(Approved)* | Create all `21` baseline SQLCipher tables, constraints, partial unique indexes, query indexes, and seed system metadata keys (`OD-013` non-rollover: no rollover column needed). |
-| `MIG-002` | `v2` | **`BLOCKED`** *(Upstream: `MIG-001` & `PHASE-03`; `OD-016` Approved Opt B)* | `OD-016` *(Approved)* | Multi-currency FX schema (`OD-011`/`OD-016` Option B): local `fx_rates` current-valuation store, immutable tx-date FX snapshots, cross-currency dual-amount transfer legs & fees. |
+| `MIG-001` | `v1` | **`COMPLETED`** *(Verified in `PHASE-01` & physical `OPPO CPH2269`)* | `OD-006` *(Approved)* | Create all `21` baseline SQLCipher tables, constraints, partial unique indexes, query indexes, and seed system metadata keys (`OD-013` non-rollover: no rollover column needed). |
+| `MIG-002` | `v2` | **`COMPLETED`** *(Verified in `PHASE-04`: Node SQLite + live `v1 -> v2` SQLCipher `4.7.0` upgrade on `OPPO CPH2269`)* | `OD-016` *(Approved + Contracts 1–4)* | Multi-currency FX schema (`OD-011`/`OD-016` Option B): local `fx_rates` & `fx_rate_history` stores, immutable tx-date FX snapshots (`applied_fx_numerator/denominator`, `fx_rate_scale`, `fx_effective_date`, `fx_retrieved_utc`, `fx_source`, `fx_provider_name`, `reporting_currency_at_post`, `converted_reporting_minor`), dual-amount cross-currency transfer legs & fees. |
 | `MIG-003` | `v3` *(Reserved)* | **`NOT_STARTED`** | None (`OD-013`/`OD-015` Opt A Approved) | Conditional pre-release index tuning (`FTS`/composite index optimization ONLY if `10,000`-row benchmark `TC-PERF-001` requires it). |
 
 ---
@@ -33,7 +33,7 @@ Every migration executes sequentially inside the SQLCipher-keyed connection (`PR
 ## 3. Detailed Migration Specifications
 
 ### `MIG-001` — Core Encrypted Personal Finance Foundation (`v0 -> v1`)
-- **Migration ID:** `MIG-001` | **Target Version:** `1` | **Status:** `BLOCKED` *(Upstream: `PHASE-00`; `OD-006` Option A & `OD-013` Option A Approved 2026-12-09)*
+- **Migration ID:** `MIG-001` | **Target Version:** `1` | **Status:** **`COMPLETED`** *(Implemented & verified in `PHASE-01`)*
 - **Purpose:** Establish the single-user local encrypted schema covering all 21 justified entities from [DATABASE_DESIGN.md](./DATABASE_DESIGN.md) using hand-written typed repositories (`OD-006`) and strict non-rollover `budgets` (`OD-013`).
 - **Tables Affected (21):**
   1. Foundation & Config: `schema_migrations`, `app_settings`
@@ -62,7 +62,7 @@ Every migration executes sequentially inside the SQLCipher-keyed connection (`PR
 ---
 
 ### `MIG-002` — Multi-Currency V1 & Dual-Valuation FX Snapshot Extension (`v1 -> v2`)
-- **Migration ID:** `MIG-002` | **Target Version:** `2` | **Status:** `BLOCKED` *(Upstream execution: `MIG-001` & `PHASE-03`; **`OD-016` Option B Approved 2026-12-09**)*
+- **Migration ID:** `MIG-002` | **Target Version:** `2` | **Status:** **`COMPLETED`** *(2026-12-10 — Implemented in [`0002_fx_multi_currency.ts`](../../src/database/migrations/0002_fx_multi_currency.ts); live `v1 -> v2` upgrade verified on `OPPO CPH2269` & Jest `mig002AndFxRepository.test.ts`)*
 - **Purpose:** Fulfill owner-approved multi-currency v1 scope (`OD-011`, `OD-012`, `OD-016` Option B, `PR-026`, `FR-CUR-001`, `BR-FIN-019`) while preserving full backward compatibility for `v1` records.
 - **Ratified Dual-Valuation Schema Capabilities (`OD-016` Option B):**
   1. `app_settings`: Persist `reporting_currency_code` and `reporting_currency_minor_units` alongside `default_account_currency_code`.

@@ -1,8 +1,8 @@
 # Finzera — Project Documentation Index
 
 > **Project:** Finzera — Personal Finance & Expense Management Application  
-> **Current Phase:** **Step 04 Execution — `PHASE-00`, `PHASE-01`, `PHASE-02`, and `PHASE-03` COMPLETE (`Core Ledger Operations, Search & Filters, and Home Dashboard` Verified); Awaiting Explicit `PHASE-04` Authorization**  
-> **Documentation Status:** **Step 01, Step 02 & Step 03 COMPLETE (`18/18` Gates); `PHASE-00`, `PHASE-01`, `PHASE-02` & `PHASE-03` (`TSK-0000-01`–`TSK-0204-01`) COMPLETE**  
+> **Current Phase:** **Step 04 Execution — `PHASE-00` through `PHASE-04` COMPLETE (`Multi-Currency Engine, MIG-002 & Cross-Currency Settlement` Verified); Awaiting Explicit `PHASE-05` Authorization**  
+> **Documentation Status:** **Step 01, Step 02 & Step 03 COMPLETE (`18/18` Gates); `PHASE-00` through `PHASE-04` (`TSK-0000-01`–`TSK-0505-03`) COMPLETE**  
 > **Repository Branch:** `dev` (`D:\learning\finzera`)  
 > **Reference Foundation:** `D:\learning\RUVILO` (**ANALYZED** — read-only)  
 > **Last Updated:** 2026-12-10  
@@ -11,7 +11,7 @@
 
 ## 1. Documentation Scope & Source Status
 
-This `docs/` directory contains the complete Step 01, Step 02, Step 03, and execution verification documentation (`68` Markdown files + `4` visual design plates under `docs/`).
+This `docs/` directory contains the complete Step 01, Step 02, Step 03, and execution verification documentation (`69` Markdown files + `4` visual design plates under `docs/`).
 
 - **Source Materials Analyzed:**
   - Master Prompt & Audit Instructions (`SRC-MP`)
@@ -21,11 +21,11 @@ This `docs/` directory contains the complete Step 01, Step 02, Step 03, and exec
   - `Expense App Specification.txt`, `Personal Finance UI UX List.txt`, and `Personal Finance Features List.txt` were supplied and reconciled. The additional `Personal Finance UI UX Design Specification.txt` and Revised Application Structure documents were waived by the owner. See [SOURCE_RECONCILIATION_REPORT.md](./06-project-governance/SOURCE_RECONCILIATION_REPORT.md).
 - **Stage Readiness:**
   - All `16` decisions (`OD-001`–`OD-016`) are **CLOSED — OWNER APPROVED (2026-12-09)** in [OPEN_DECISIONS.md](./06-project-governance/OPEN_DECISIONS.md) and [TECHNICAL_DECISION_REGISTER.md](./06-project-governance/TECHNICAL_DECISION_REGISTER.md).
-  - Step 01, Step 02, and Step 03 (`18/18` quality gates) are **COMPLETE** ([STEP_02_EXIT_CRITERIA.md](./06-project-governance/STEP_02_EXIT_CRITERIA.md), [STEP_03_EXIT_CRITERIA.md](./06-project-governance/STEP_03_EXIT_CRITERIA.md)). Step 04 **`PHASE-00`** (`TSK-0000-01`–`TSK-0000-03`), **`PHASE-01`** (`TSK-0101-01`–`TSK-1503-01`), **`PHASE-02`** (`TSK-0701-01`–`TSK-0102-01`), and **`PHASE-03`** (`TSK-0301-01`–`TSK-0204-01`) are **COMPLETE**; **`PHASE-04`** requires explicit owner authorization.
+  - Step 01, Step 02, and Step 03 (`18/18` quality gates) are **COMPLETE** ([STEP_02_EXIT_CRITERIA.md](./06-project-governance/STEP_02_EXIT_CRITERIA.md), [STEP_03_EXIT_CRITERIA.md](./06-project-governance/STEP_03_EXIT_CRITERIA.md)). Step 04 **`PHASE-00`** (`TSK-0000-01`–`TSK-0000-03`), **`PHASE-01`** (`TSK-0101-01`–`TSK-1503-01`), **`PHASE-02`** (`TSK-0701-01`–`TSK-0102-01`), **`PHASE-03`** (`TSK-0301-01`–`TSK-0204-01`), and **`PHASE-04`** (`TSK-0505-01`–`TSK-0505-03`, `MIG-002`) are **COMPLETE**; **`PHASE-05`** requires explicit owner authorization.
 
 ---
 
-## 2. Documentation Map (`68` Markdown Files + `4` Visual Plates)
+## 2. Documentation Map (`69` Markdown Files + `4` Visual Plates)
 
 ### 00 — Project Overview (`5`)
 | Document | Purpose | Link |
@@ -120,7 +120,7 @@ This `docs/` directory contains the complete Step 01, Step 02, Step 03, and exec
 | Quality Gates | Step 01 exit, PR merge, and release quality gates | [QUALITY_GATES.md](./07-testing-and-quality/QUALITY_GATES.md) |
 
 
-### 08 — Execution Reports (`7`)
+### 08 — Execution Reports (`8`)
 | Document | Purpose | Link |
 |---|---|---|
 | `PHASE-00` Android Smoke Test Report | Physical device Android 12 smoke test (`OPPO CPH2269`) for scaffold & native plugins | [PHASE_00_ANDROID_SMOKE_TEST_REPORT.md](./08-execution-reports/PHASE_00_ANDROID_SMOKE_TEST_REPORT.md) |
@@ -129,10 +129,11 @@ This `docs/` directory contains the complete Step 01, Step 02, Step 03, and exec
 | `PHASE-03` Pre-Implementation Audit | Pre-execution audit of `MIG-001`, repositories, domain primitives, and dependency readiness | [PHASE_03_PRE_IMPLEMENTATION_AUDIT.md](./08-execution-reports/PHASE_03_PRE_IMPLEMENTATION_AUDIT.md) |
 | `PHASE-03` Execution & Device Verification Report | Core Ledger, Reversal, Search/Filters, Custom Date & Home Dashboard verification | [PHASE_03_EXECUTION_REPORT.md](./08-execution-reports/PHASE_03_EXECUTION_REPORT.md) |
 | `PHASE-04` Pre-Implementation Audit | Baseline audit of `MIG-001`, `MoneyMinorUnits`, currency gaps & `OD-016` blockers | [PHASE_04_PRE_IMPLEMENTATION_AUDIT.md](./08-execution-reports/PHASE_04_PRE_IMPLEMENTATION_AUDIT.md) |
-| `PHASE-04` Pre-Coding FX Contracts (`OD-016` Gate) | Four owner-decision contracts (Provider, Cache, Precedence, Missing-Rate UX) blocking `MIG-002` | [PHASE_04_FX_IMPLEMENTATION_CONTRACTS.md](./08-execution-reports/PHASE_04_FX_IMPLEMENTATION_CONTRACTS.md) |
+| `PHASE-04` Pre-Coding FX Contracts (`OD-016` Gate) | Four ratified FX contracts (Provider, Cache, Precedence, Missing-Rate UX) | [PHASE_04_FX_IMPLEMENTATION_CONTRACTS.md](./08-execution-reports/PHASE_04_FX_IMPLEMENTATION_CONTRACTS.md) |
+| `PHASE-04` Execution & Device Verification Report | Multi-currency `MIG-002` v2, `FxConversionPolicy`, FX UI & hardware verification | [PHASE_04_EXECUTION_REPORT.md](./08-execution-reports/PHASE_04_EXECUTION_REPORT.md) |
 
 ## 3. Owner Decisions and Step 03 Gate
 
-Owner-approved on 2026-12-09: `OD-001`–`OD-005` & `OD-010`–`OD-012` (Step 01/02 product baseline) plus `OD-006`–`OD-009`, `OD-013`–`OD-016` (Step 03 technical & FX ratification: Typed Repositories, Controlled State + Zod 4, `expo-notifications` local-only + `"Preferred Window"` WorkManager copy, Biometric + Wipe & Restore `.fzbak` with independent passphrase, Custom `react-native-svg` + `fflate` OOXML `.xlsx` adapter, Budget non-rollover, `<=12` catch-up cap, and `OD-016` Option B Hybrid FX store separating tx-date snapshot vs current valuation rate).
+Owner-approved on 2026-12-09 (`OD-001`–`OD-016`) and 2026-12-10 (`PHASE-04` FX Contracts `1A+1B`, `2A`, `3A + Rule 3H-ExactDate`, `4A`).
 
-**Step 03 status: `COMPLETE` (`18/18` Quality Gates PASS) · Step 04 `PHASE-00`–`PHASE-03` status: `COMPLETED` (`TSK-0000-01`–`TSK-0204-01` verified) — `PHASE-04` STOPPED at Stage B awaiting owner approval of the 4 FX implementation contracts (`PHASE_04_FX_IMPLEMENTATION_CONTRACTS.md`).**
+**Step 03 status: `COMPLETE` (`18/18` Quality Gates PASS) · Step 04 `PHASE-00`–`PHASE-04` status: `COMPLETED` (`TSK-0000-01`–`TSK-0505-03` verified) — awaiting explicit owner authorization for `PHASE-05`.**

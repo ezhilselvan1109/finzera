@@ -252,6 +252,35 @@ export class TransactionQueryRepository extends BaseRepository {
 
     const items = rows.map((r) => mapJoinedTransactionRow(r, tagsMap));
 
+    // When the entire matching result set fits inside a single page from offset 0,
+    // aggregate currency-partitioned KPIs in memory to avoid repeating an expensive 10k-row LIKE scan.
+    if (offset === 0 && items.length < limit) {
+      const grouped = new Map<string, { income: number; expense: number }>();
+      for (const tx of items) {
+        if (tx.txType !== 'EXPENSE' && tx.txType !== 'INCOME' && tx.txType !== 'REFUND') {
+          continue;
+        }
+        const entry = grouped.get(tx.currencyCode) ?? { income: 0, expense: 0 };
+        if (tx.txType === 'INCOME') {
+          entry.income += tx.amountMinor;
+        } else if (tx.txType === 'EXPENSE') {
+          entry.expense += tx.amountMinor;
+        } else if (tx.txType === 'REFUND') {
+          entry.expense -= tx.amountMinor;
+        }
+        grouped.set(tx.currencyCode, entry);
+      }
+      const cashflowByCurrency: CurrencyCashflowSubtotal[] = Array.from(grouped.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([currencyCode, sums]) => ({
+          currencyCode,
+          incomeMinor: toMoneyMinorUnits(sums.income),
+          expenseMinor: toMoneyMinorUnits(sums.expense),
+          netSavingsMinor: toMoneyMinorUnits(sums.income - sums.expense),
+        }));
+      return { items, cashflowByCurrency };
+    }
+
     // KPI aggregate excludes TRANSFER, ADJUSTMENT, and DEBT_* strictly per BR-FIN-001/004/005, partitioned by currency.
     const kpiWhere = `${whereSql} AND t.tx_type IN ('EXPENSE', 'INCOME', 'REFUND')`;
     const kpiRows = await conn.getAllAsync<CashflowSqlRow>(

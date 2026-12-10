@@ -2,7 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { getAppContainer } from '@app/container';
+import { nowUtcIso, parseUtcIsoTimestamp } from '@core/domain/LocalDate';
 import { useSessionStore } from '@core/session/SessionStore';
+import { FxRatesManagerModal } from '@features/fx/components/FxRatesManagerModal';
+import { ManualFxRateSheet } from '@features/fx/components/ManualFxRateSheet';
+import {
+  evaluateHomeMultiCurrencyValuation,
+  type FxRateEntry,
+} from '@features/fx/domain/FxConversionPolicy';
 import type { RootStackParamList } from '@navigation/types';
 import {
   AppButton,
@@ -11,6 +18,7 @@ import {
   AppSwitch,
   EmptyState,
   FloatingActionButton,
+  FxConversionBanner,
   GradientHeader,
   GradientSurface,
   IconButton,
@@ -45,16 +53,25 @@ export function AccountsOverviewScreen({ navigation }: Props) {
   const isMasked = hideSessionOverride ?? security.hideBalances;
 
   const [accounts, setAccounts] = useState<AccountRecord[]>([]);
+  const [fxRates, setFxRates] = useState<FxRateEntry[]>([]);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [typeFilter, setTypeFilter] = useState<FilterTab>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [showArchived, setShowArchived] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [fxRefreshing, setFxRefreshing] = useState(false);
+  const [manualFxOpen, setManualFxOpen] = useState(false);
+  const [fxManagerOpen, setFxManagerOpen] = useState(false);
 
   const loadAccounts = useCallback(async () => {
     try {
-      const overview = await getAppContainer().ledger.accountUseCases.getOverview();
+      const { accountUseCases, fxUseCases } = getAppContainer().ledger;
+      const [overview, rates] = await Promise.all([
+        accountUseCases.getOverview(),
+        fxUseCases.listRates(),
+      ]);
       setAccounts(overview.accounts);
+      setFxRates(rates);
       setErrorMessage(null);
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Unable to load accounts.');
@@ -68,6 +85,33 @@ export function AccountsOverviewScreen({ navigation }: Props) {
   }, [loadAccounts, focusTick]);
 
   const summary = useMemo(() => computeAccountsOverviewSummary(accounts), [accounts]);
+  const fxValuation = useMemo(
+    () =>
+      evaluateHomeMultiCurrencyValuation({
+        accounts,
+        reportingCurrencyCode: regional.reportingCurrencyCode,
+        rates: fxRates,
+        referenceNowUtc: parseUtcIsoTimestamp(nowUtcIso()),
+      }),
+    [accounts, fxRates, regional.reportingCurrencyCode]
+  );
+
+  const handleRefreshRates = async () => {
+    setFxRefreshing(true);
+    try {
+      const quotes = summary.byCurrency
+        .map((c) => c.currencyCode)
+        .filter((c) => c !== regional.reportingCurrencyCode);
+      await getAppContainer().ledger.fxUseCases.refreshRates({
+        baseCurrencyCode: regional.reportingCurrencyCode,
+        quoteCurrencyCodes:
+          quotes.length > 0 ? quotes : [regional.reportingCurrencyCode === 'USD' ? 'EUR' : 'USD'],
+      });
+      await loadAccounts();
+    } finally {
+      setFxRefreshing(false);
+    }
+  };
 
   const filteredActive = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -150,7 +194,8 @@ export function AccountsOverviewScreen({ navigation }: Props) {
             Net Cash / Card Balance (OD-012)
           </Text>
 
-          {summary.singleCurrencySubtotal ? (
+          {summary.singleCurrencySubtotal &&
+          summary.singleCurrencySubtotal.currencyCode === regional.reportingCurrencyCode ? (
             <>
               <Text
                 testID="accounts-hero-net-balance"
@@ -191,16 +236,23 @@ export function AccountsOverviewScreen({ navigation }: Props) {
                 </View>
               </View>
             </>
-          ) : summary.hasMultipleCurrencies ? (
+          ) : summary.byCurrency.length > 0 ? (
             <View style={styles.multiCurrencyBox}>
               <Text
+                testID="accounts-hero-net-balance"
                 style={{
                   color: tokens.colors.headerText,
-                  fontSize: tokens.typography.bodyLg.fontSize,
+                  fontSize: tokens.typography.displayHero.fontSize,
                   fontWeight: '700',
+                  fontVariant: ['tabular-nums'],
                 }}
               >
-                Per-Currency Subtotals
+                {fxValuation.consolidatedAvailable
+                  ? fmt(
+                      fxValuation.consolidatedNetBalanceMinor ?? 0,
+                      regional.reportingCurrencyCode
+                    )
+                  : 'Unavailable'}
               </Text>
               <Text
                 style={{
@@ -208,7 +260,9 @@ export function AccountsOverviewScreen({ navigation }: Props) {
                   fontSize: tokens.typography.captionSm.fontSize,
                 }}
               >
-                Unlike currencies stay separated until PHASE-04 FX conversion is enabled (BR-FIN-019).
+                {fxValuation.consolidatedAvailable
+                  ? `Consolidated in ${regional.reportingCurrencyCode} (native balances below):`
+                  : 'Per-currency subtotals shown separately until FX rates are available:'}
               </Text>
               {summary.byCurrency.map((sub) => (
                 <View
@@ -234,6 +288,7 @@ export function AccountsOverviewScreen({ navigation }: Props) {
             </View>
           ) : (
             <Text
+              testID="accounts-hero-net-balance"
               style={{
                 color: tokens.colors.headerText,
                 fontSize: tokens.typography.headingLg.fontSize,
@@ -244,6 +299,33 @@ export function AccountsOverviewScreen({ navigation }: Props) {
             </Text>
           )}
         </GradientSurface>
+
+        {summary.byCurrency.some((c) => c.currencyCode !== regional.reportingCurrencyCode) ? (
+          <FxConversionBanner
+            testID="accounts-fx-banner"
+            mode={fxValuation.consolidatedAvailable ? 'CONVERTED' : 'UNAVAILABLE'}
+            freshness={
+              !fxValuation.consolidatedAvailable
+                ? fxValuation.missingPairs.some((p) => p.reason === 'EXPIRED')
+                  ? 'EXPIRED'
+                  : undefined
+                : fxValuation.hasStaleRates
+                  ? 'STALE'
+                  : 'FRESH'
+            }
+            title={
+              fxValuation.consolidatedAvailable
+                ? `Consolidated valuation (${regional.reportingCurrencyCode})`
+                : `Rate unavailable for ${fxValuation.missingPairs.map((p) => `${p.from} -> ${p.to}`).join(', ')}`
+            }
+            onPressDetails={() => setFxManagerOpen(true)}
+            onPressManualRate={!fxValuation.consolidatedAvailable ? () => setManualFxOpen(true) : undefined}
+            onPressRefresh={() => {
+              handleRefreshRates().catch(() => undefined);
+            }}
+            refreshing={fxRefreshing}
+          />
+        ) : null}
 
         <SegmentedControl
           testID="accounts-type-filter"
@@ -374,6 +456,30 @@ export function AccountsOverviewScreen({ navigation }: Props) {
         testID="accounts-add-fab"
         accessibilityLabel="Add Account"
         onPress={() => navigation.navigate('AddEditAccount')}
+      />
+
+      <ManualFxRateSheet
+        visible={manualFxOpen}
+        initialBaseCurrency={
+          fxValuation.missingPairs[0]?.from ??
+          summary.byCurrency.find((c) => c.currencyCode !== regional.reportingCurrencyCode)?.currencyCode ??
+          'USD'
+        }
+        initialQuoteCurrency={regional.reportingCurrencyCode}
+        onSaved={() => {
+          loadAccounts().catch(() => undefined);
+        }}
+        onClose={() => setManualFxOpen(false)}
+      />
+
+      <FxRatesManagerModal
+        visible={fxManagerOpen}
+        reportingCurrencyCode={regional.reportingCurrencyCode}
+        accountCurrencies={summary.byCurrency.map((c) => c.currencyCode)}
+        onRatesChanged={() => {
+          loadAccounts().catch(() => undefined);
+        }}
+        onClose={() => setFxManagerOpen(false)}
       />
     </View>
   );

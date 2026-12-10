@@ -2,7 +2,7 @@
 
 > **Document ID:** `DOC-IMP-003`  
 > **Step:** Step 03 — Feature-Level Dependency & Blocker Tracking  
-> **Status Governance:** All `OD-*` owner decisions (`OD-006`–`OD-009`, `OD-013`–`OD-016`) are **CLOSED — OWNER APPROVED (2026-12-09)**. All **`23`** features across `PHASE-01` (`6`), `PHASE-02` (`6`), and `PHASE-03` (`11`) (`FEAT-01-01..02`, `FEAT-02-01..04`, `FEAT-03-01..03`, `FEAT-03-05`, `FEAT-03-07`, `FEAT-05-01..02`, `FEAT-07-01..02`, `FEAT-08-01`, `FEAT-12-01..02`, `FEAT-15-01..03`, `FEAT-21-01..02`) are **`COMPLETED`**. The remaining **`28`** features (`PHASE-04`–`PHASE-08`) remain accurately **`BLOCKED`** pending explicit owner `PHASE-04` authorization and sequential upstream execution prerequisites (`0` features carry `OWNER_APPROVAL_REQUIRED`).  
+> **Status Governance:** All `OD-*` owner decisions (`OD-006`–`OD-009`, `OD-013`–`OD-016`) are **CLOSED — OWNER APPROVED (2026-12-09)** and all four `OD-016` FX contracts are **CLOSED — OWNER APPROVED (2026-12-10)**. All **`24`** features across `PHASE-01` (`6`), `PHASE-02` (`6`), `PHASE-03` (`11`), and `PHASE-04` (`1`: `FEAT-05-05`) are **`COMPLETED`**. The remaining **`27`** features (`PHASE-05`–`PHASE-08`) remain accurately **`BLOCKED`** pending explicit owner `PHASE-05` authorization and sequential upstream execution prerequisites (`0` features carry `OWNER_APPROVAL_REQUIRED`).  
 > **Last Updated:** 2026-12-10  
 
 ---
@@ -48,7 +48,7 @@
 | 21 | `FEAT-02-02` | Period Cashflow Summary (`Home`) | `PHASE-03` | `FEAT-03-01..03`, `12-02` | `OD-016` (Approved Opt B) | `transactions`, `app_settings` | `SCR-007` KPI cards | **`COMPLETED`** |
 | 22 | `FEAT-02-03` | Home Quick Actions & `+` FAB | `PHASE-03` | `FEAT-03-01..03` | `OD-006` | None (route dispatch) | Fast tx capture | **`COMPLETED`** |
 | 23 | `FEAT-02-04` | Accounts Strip, Budgets & Recent Tx (`Home`) | `PHASE-03` | `FEAT-05-01`, `03-01..03` *(soft hook to `06-01`)* | `OD-006` | `accounts`, `transactions`, `budgets` | Complete `SCR-007` Home | **`COMPLETED`** |
-| 24 | `FEAT-05-05` | Multi-Currency Accounts & Reporting (`FX`) | `PHASE-04` | `FEAT-05-01..02`, `03-01..03`, `02-01..02` | `OD-016` (Approved Opt B) | `accounts`, `transactions`, `app_settings`, `MIG-002` (`fx_rates`) | Consolidated `Home`, `Analysis`, `Net Worth`, Cross-ccy Transfers | **`BLOCKED`** *(Awaiting `PHASE-04` authorization; `PHASE-03` complete)* |
+| 24 | `FEAT-05-05` | Multi-Currency Accounts & Reporting (`FX`) | `PHASE-04` | `FEAT-05-01..02`, `03-01..03`, `02-01..02` | `OD-016` (Approved Opt B + 4 FX Contracts) | `accounts`, `transactions`, `app_settings`, `MIG-002` (`fx_rates`, `fx_rate_history`) | Consolidated `Home`, `Analysis`, `Net Worth`, Cross-ccy Transfers | **`COMPLETED`** *(Verified 2026-12-10 across Jest & `OPPO CPH2269`)* |
 | 25 | `FEAT-03-04` | Split Expense | `PHASE-05` | `FEAT-03-01`, `03-05` | `OD-007`, `OD-016` | `transactions`, `transaction_splits`, `categories` | `FEAT-06-01`, `11-01` | **`BLOCKED`** |
 | 26 | `FEAT-03-06` | Partial & Full Expense Refunds | `PHASE-05` | `FEAT-03-01`, `03-05`, `05-05` | `OD-007`, `OD-016` | `transactions`, `accounts` | `FEAT-06-01`, `11-01` | **`BLOCKED`** |
 | 27 | `FEAT-05-03` | Account Balance Adjustment | `PHASE-05` | `FEAT-05-01`, `05-02` | `OD-007` | `accounts`, `transactions` | Statement reconciliation | **`BLOCKED`** |

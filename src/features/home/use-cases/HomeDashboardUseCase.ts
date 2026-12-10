@@ -4,7 +4,9 @@ import {
   getDaysInMonth,
   getMonthBounds,
   getWeekBounds,
+  nowUtcIso,
   parsePeriodMonth,
+  parseUtcIsoTimestamp,
   todayLocalDate,
   type LocalDate,
   type WeekStartDay,
@@ -18,6 +20,18 @@ import {
 import type { SQLiteConnection } from '@database/types';
 import type { AccountRecord } from '@features/accounts/domain/AccountPolicy';
 import type { AccountRepository } from '@features/accounts/repositories/AccountRepository';
+import {
+  evaluateHomeMultiCurrencyValuation,
+  resolveTransactionReportingAmount,
+  type FxRateEntry,
+  type HomeMultiCurrencyValuationSummary,
+} from '@features/fx/domain/FxConversionPolicy';
+import type { FxRateRepository } from '@features/fx/repositories/FxRateRepository';
+import {
+  DEFAULT_FX_REFRESH_METADATA,
+  type ApplicationSettingsRepository,
+  type FxRefreshMetadata,
+} from '@features/settings/repositories/ApplicationSettingsRepository';
 import type { TransactionRecord } from '@features/transactions/domain/TransactionPolicy';
 import type {
   CurrencyCashflowSubtotal,
@@ -39,6 +53,14 @@ export interface HomeDebtBucket {
   readonly borrowedMinor: MoneyMinorUnits;
 }
 
+export interface HomeCashflowValuation {
+  readonly consolidatedAvailable: boolean;
+  readonly consolidatedIncomeMinor: MoneyMinorUnits;
+  readonly consolidatedExpenseMinor: MoneyMinorUnits;
+  readonly consolidatedNetSavingsMinor: MoneyMinorUnits;
+  readonly missingHistoricalPairs: readonly string[];
+}
+
 export interface HomeDashboardSnapshot {
   readonly period: HomePeriodOption;
   readonly periodStart: LocalDate;
@@ -47,9 +69,13 @@ export interface HomeDashboardSnapshot {
   readonly balanceBuckets: readonly HomeAccountBucket[];
   readonly primaryBalanceBucket: HomeAccountBucket;
   readonly balanceFxUnavailable: boolean;
+  readonly valuation: HomeMultiCurrencyValuationSummary;
   readonly cashflowByCurrency: readonly CurrencyCashflowSubtotal[];
   readonly primaryCashflow: CurrencyCashflowSubtotal;
   readonly cashflowFxUnavailable: boolean;
+  readonly cashflowValuation: HomeCashflowValuation;
+  readonly fxRefreshMetadata: FxRefreshMetadata;
+  readonly fxRates: readonly FxRateEntry[];
   readonly activeAccounts: readonly AccountRecord[];
   readonly recentTransactions: readonly TransactionRecord[];
   readonly debtBuckets: readonly HomeDebtBucket[];
@@ -141,7 +167,9 @@ export class HomeDashboardUseCase {
   constructor(
     private readonly connection: SQLiteConnection,
     private readonly accountRepo: AccountRepository,
-    private readonly txQueryRepo: TransactionQueryRepository
+    private readonly txQueryRepo: TransactionQueryRepository,
+    private readonly fxRateRepo?: FxRateRepository,
+    private readonly settingsRepo?: ApplicationSettingsRepository
   ) {}
 
   async getSnapshot(params: {
@@ -152,6 +180,7 @@ export class HomeDashboardUseCase {
     readonly referenceDate?: LocalDate;
   }): Promise<HomeDashboardSnapshot> {
     const today = params.referenceDate ?? todayLocalDate();
+    const referenceNowUtc = parseUtcIsoTimestamp(nowUtcIso());
     const { startDate, endDate } = resolveHomePeriodBounds(
       params.period,
       today,
@@ -159,51 +188,132 @@ export class HomeDashboardUseCase {
       params.firstDayOfMonth
     );
 
-    const [activeAccounts, cashflowByCurrency, recentTransactions, debtRows, notifRow, budgetRow] =
-      await Promise.all([
-        this.accountRepo.listAll({ includeArchived: false }),
-        this.txQueryRepo.getPeriodCashflowByCurrency(startDate, endDate),
-        this.txQueryRepo.listRecentTransactions(5),
-        this.connection.getAllAsync<DebtAggSqlRow>(
-          `SELECT d.direction, a.currency_code, COALESCE(SUM(d.remaining_minor), 0) AS total_remaining, COUNT(*) AS cnt
-           FROM debts d
-           INNER JOIN accounts a ON a.id = d.account_id
-           WHERE d.deleted_at_utc IS NULL AND d.status <> 'SETTLED'
-           GROUP BY d.direction, a.currency_code;`
-        ),
-        this.connection.getFirstAsync<{ cnt: number }>(
-          `SELECT COUNT(*) AS cnt FROM notifications WHERE is_read = 0;`
-        ),
-        this.connection.getFirstAsync<{ cnt: number }>(
-          `SELECT COUNT(*) AS cnt FROM budgets WHERE is_active = 1;`
-        ),
-      ]);
+    const [
+      activeAccounts,
+      periodLedger,
+      recentTransactions,
+      debtRows,
+      notifRow,
+      budgetRow,
+      fxRates,
+      fxRefreshMetadata,
+    ] = await Promise.all([
+      this.accountRepo.listAll({ includeArchived: false }),
+      this.txQueryRepo.queryLedger({
+        startDate,
+        endDate,
+        limit: 1000,
+        skipTagLoad: true,
+      }),
+      this.txQueryRepo.listRecentTransactions(5),
+      this.connection.getAllAsync<DebtAggSqlRow>(
+        `SELECT d.direction, a.currency_code, COALESCE(SUM(d.remaining_minor), 0) AS total_remaining, COUNT(*) AS cnt
+         FROM debts d
+         INNER JOIN accounts a ON a.id = d.account_id
+         WHERE d.deleted_at_utc IS NULL AND d.status <> 'SETTLED'
+         GROUP BY d.direction, a.currency_code;`
+      ),
+      this.connection.getFirstAsync<{ cnt: number }>(
+        `SELECT COUNT(*) AS cnt FROM notifications WHERE is_read = 0;`
+      ),
+      this.connection.getFirstAsync<{ cnt: number }>(
+        `SELECT COUNT(*) AS cnt FROM budgets WHERE is_active = 1;`
+      ),
+      this.fxRateRepo ? this.fxRateRepo.listAll() : Promise.resolve<FxRateEntry[]>([]),
+      this.settingsRepo
+        ? this.settingsRepo.loadFxRefreshMetadata()
+        : Promise.resolve(DEFAULT_FX_REFRESH_METADATA),
+    ]);
 
-    // OD-012 + strict currency isolation (PHASE-03 never adds distinct currencies raw)
+    const cashflowByCurrency = periodLedger.cashflowByCurrency;
     const balanceBuckets = buildHomeBalanceBuckets(activeAccounts);
-    const reportingBucket = balanceBuckets.find(
-      (b) => b.currencyCode === params.reportingCurrencyCode
-    ) ?? {
-      currencyCode: params.reportingCurrencyCode,
-      liquidAssetsMinor: toMoneyMinorUnits(0),
-      cardOutstandingMinor: toMoneyMinorUnits(0),
-      netBalanceMinor: toMoneyMinorUnits(0),
-    };
-    const balanceFxUnavailable = balanceBuckets.some(
-      (b) => b.currencyCode !== params.reportingCurrencyCode
-    );
 
-    const primaryCashflow = cashflowByCurrency.find(
-      (c) => c.currencyCode === params.reportingCurrencyCode
-    ) ?? {
-      currencyCode: params.reportingCurrencyCode,
-      incomeMinor: toMoneyMinorUnits(0),
-      expenseMinor: toMoneyMinorUnits(0),
-      netSavingsMinor: toMoneyMinorUnits(0),
-    };
-    const cashflowFxUnavailable = cashflowByCurrency.some(
-      (c) => c.currencyCode !== params.reportingCurrencyCode
-    );
+    // OD-012 + Contract 2A + 3A + 4A current valuation
+    const valuation = evaluateHomeMultiCurrencyValuation({
+      accounts: activeAccounts,
+      reportingCurrencyCode: params.reportingCurrencyCode,
+      rates: fxRates,
+      referenceNowUtc,
+    });
+
+    const primaryBalanceBucket: HomeAccountBucket = valuation.consolidatedAvailable
+      ? {
+          currencyCode: params.reportingCurrencyCode,
+          liquidAssetsMinor:
+            valuation.consolidatedLiquidAssetsMinor ?? toMoneyMinorUnits(0),
+          cardOutstandingMinor:
+            valuation.consolidatedCardOutstandingMinor ?? toMoneyMinorUnits(0),
+          netBalanceMinor:
+            valuation.consolidatedNetBalanceMinor ?? toMoneyMinorUnits(0),
+        }
+      : balanceBuckets.find((b) => b.currencyCode === params.reportingCurrencyCode) ?? {
+          currencyCode: params.reportingCurrencyCode,
+          liquidAssetsMinor: toMoneyMinorUnits(0),
+          cardOutstandingMinor: toMoneyMinorUnits(0),
+          netBalanceMinor: toMoneyMinorUnits(0),
+        };
+    const balanceFxUnavailable = !valuation.consolidatedAvailable;
+
+    // Historical period cashflow conversion strictly via immutable snapshots + Rule 3H-ExactDate
+    let cashflowConsolidatedAvailable = true;
+    let totalIncMinor = toMoneyMinorUnits(0);
+    let totalExpMinor = toMoneyMinorUnits(0);
+    const missingHistSet = new Set<string>();
+
+    for (const tx of periodLedger.items) {
+      if (tx.txType !== 'EXPENSE' && tx.txType !== 'INCOME' && tx.txType !== 'REFUND') {
+        continue;
+      }
+      const res = resolveTransactionReportingAmount({
+        transaction: tx,
+        targetReportingCurrencyCode: params.reportingCurrencyCode,
+        rates: fxRates,
+        referenceNowUtc,
+      });
+      if (!res.available) {
+        cashflowConsolidatedAvailable = false;
+        missingHistSet.add(`${res.sourceCurrencyCode}/${res.targetCurrencyCode} (${res.txDate})`);
+        continue;
+      }
+      if (tx.txType === 'INCOME') {
+        totalIncMinor = addMinorUnits(totalIncMinor, res.amountMinor);
+      } else if (tx.txType === 'EXPENSE') {
+        totalExpMinor = addMinorUnits(totalExpMinor, res.amountMinor);
+      } else if (tx.txType === 'REFUND') {
+        totalExpMinor = subtractMinorUnits(totalExpMinor, res.amountMinor);
+      }
+    }
+
+    const cashflowValuation: HomeCashflowValuation = cashflowConsolidatedAvailable
+      ? {
+          consolidatedAvailable: true,
+          consolidatedIncomeMinor: totalIncMinor,
+          consolidatedExpenseMinor: totalExpMinor,
+          consolidatedNetSavingsMinor: subtractMinorUnits(totalIncMinor, totalExpMinor),
+          missingHistoricalPairs: [],
+        }
+      : {
+          consolidatedAvailable: false,
+          consolidatedIncomeMinor: toMoneyMinorUnits(0),
+          consolidatedExpenseMinor: toMoneyMinorUnits(0),
+          consolidatedNetSavingsMinor: toMoneyMinorUnits(0),
+          missingHistoricalPairs: Array.from(missingHistSet),
+        };
+
+    const primaryCashflow: CurrencyCashflowSubtotal = cashflowValuation.consolidatedAvailable
+      ? {
+          currencyCode: params.reportingCurrencyCode,
+          incomeMinor: cashflowValuation.consolidatedIncomeMinor,
+          expenseMinor: cashflowValuation.consolidatedExpenseMinor,
+          netSavingsMinor: cashflowValuation.consolidatedNetSavingsMinor,
+        }
+      : cashflowByCurrency.find((c) => c.currencyCode === params.reportingCurrencyCode) ?? {
+          currencyCode: params.reportingCurrencyCode,
+          incomeMinor: toMoneyMinorUnits(0),
+          expenseMinor: toMoneyMinorUnits(0),
+          netSavingsMinor: toMoneyMinorUnits(0),
+        };
+    const cashflowFxUnavailable = !cashflowValuation.consolidatedAvailable;
 
     const debtByCurrency = new Map<string, { lent: MoneyMinorUnits; borrowed: MoneyMinorUnits }>();
     let activeDebtCount = 0;
@@ -236,11 +346,15 @@ export class HomeDashboardUseCase {
       periodEnd: endDate,
       reportingCurrencyCode: params.reportingCurrencyCode,
       balanceBuckets,
-      primaryBalanceBucket: reportingBucket,
+      primaryBalanceBucket,
       balanceFxUnavailable,
+      valuation,
       cashflowByCurrency,
       primaryCashflow,
       cashflowFxUnavailable,
+      cashflowValuation,
+      fxRefreshMetadata,
+      fxRates,
       activeAccounts,
       recentTransactions,
       debtBuckets,

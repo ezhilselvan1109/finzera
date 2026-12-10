@@ -5,7 +5,7 @@
 > **Target Phase:** `PHASE-04` — Multi-Currency Engine, `MIG-002`, FX Conversion Policy & Cross-Currency Flows (`FEAT-05-05`; Tasks `TSK-0505-01`, `TSK-0505-02`, `TSK-0505-03`)  
 > **Branch / Baseline Commit:** `dev` @ `892418e` (`origin/dev` synced; `0` uncommitted changes)  
 > **Reference Project (`D:\learning\RUVILO`):** Strictly Read-Only (`0` modifications)  
-> **Gate Status:** **STOPPED AT STAGE B** *(Awaiting explicit owner approval of the four pre-coding FX implementation contracts in [PHASE_04_FX_IMPLEMENTATION_CONTRACTS.md](./PHASE_04_FX_IMPLEMENTATION_CONTRACTS.md) before modifying `MIG-002` or writing FX code.)*
+> **Gate Status:** **APPROVED (`2026-12-10`)** *(Owner approved all four contracts `1A+1B`, `2A`, `3A + Rule 3H-ExactDate`, `4A` in [PHASE_04_FX_IMPLEMENTATION_CONTRACTS.md](./PHASE_04_FX_IMPLEMENTATION_CONTRACTS.md); authorized to execute `TSK-0505-01`–`TSK-0505-03`.)*
 
 ---
 

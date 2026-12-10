@@ -14,6 +14,19 @@ export interface JoinedTransactionSqlRow {
   amount_minor: number;
   signed_delta_minor: number | null;
   currency_code: string;
+  to_amount_minor: number | null;
+  to_currency_code: string | null;
+  fee_minor: number | null;
+  fee_currency_code: string | null;
+  applied_fx_numerator: string | null;
+  applied_fx_denominator: string | null;
+  fx_rate_scale: number | null;
+  fx_effective_date: string | null;
+  fx_retrieved_utc: string | null;
+  fx_source: string | null;
+  fx_provider_name: string | null;
+  reporting_currency_at_post: string | null;
+  converted_reporting_minor: number | null;
   account_id: string;
   account_name: string;
   account_type: AccountType;
@@ -52,6 +65,19 @@ export const TRANSACTION_JOIN_SELECT = `
     t.amount_minor,
     t.signed_delta_minor,
     t.currency_code,
+    t.to_amount_minor,
+    t.to_currency_code,
+    t.fee_minor,
+    t.fee_currency_code,
+    t.applied_fx_numerator,
+    t.applied_fx_denominator,
+    t.fx_rate_scale,
+    t.fx_effective_date,
+    t.fx_retrieved_utc,
+    t.fx_source,
+    t.fx_provider_name,
+    t.reporting_currency_at_post,
+    t.converted_reporting_minor,
     t.account_id,
     a.name AS account_name,
     a.account_type AS account_type,
@@ -141,6 +167,24 @@ export function mapJoinedTransactionRow(
     signedDeltaMinor:
       row.signed_delta_minor === null ? null : toMoneyMinorUnits(row.signed_delta_minor),
     currencyCode: row.currency_code,
+    toAmountMinor: row.to_amount_minor === null ? null : toPositiveMinorUnits(row.to_amount_minor),
+    toCurrencyCode: row.to_currency_code,
+    feeMinor: row.fee_minor === null ? null : toMoneyMinorUnits(row.fee_minor),
+    feeCurrencyCode: row.fee_currency_code,
+    fxSnapshot: {
+      appliedFxNumerator: row.applied_fx_numerator,
+      appliedFxDenominator: row.applied_fx_denominator,
+      fxRateScale: row.fx_rate_scale,
+      fxEffectiveDate: row.fx_effective_date ? parseLocalDate(row.fx_effective_date) : null,
+      fxRetrievedUtc: row.fx_retrieved_utc ? parseUtcIsoTimestamp(row.fx_retrieved_utc) : null,
+      fxSource: row.fx_source,
+      fxProviderName: row.fx_provider_name,
+      reportingCurrencyAtPost: row.reporting_currency_at_post,
+      convertedReportingMinor:
+        row.converted_reporting_minor === null
+          ? null
+          : toMoneyMinorUnits(row.converted_reporting_minor),
+    },
     accountId: row.account_id,
     accountName: row.account_name,
     accountType: row.account_type,

@@ -5,6 +5,8 @@ import { getAppContainer } from '@app/container';
 import { todayLocalDate } from '@core/domain/LocalDate';
 import { useSessionStore } from '@core/session/SessionStore';
 import { AccountCard } from '@features/accounts/components/AccountCard';
+import { FxRatesManagerModal } from '@features/fx/components/FxRatesManagerModal';
+import { ManualFxRateSheet } from '@features/fx/components/ManualFxRateSheet';
 import {
   getDisplayTitleForTransaction,
   type UserEditableTxType,
@@ -16,6 +18,7 @@ import {
   ConfirmationModal,
   EmptyState,
   FloatingActionButton,
+  FxConversionBanner,
   GradientHeader,
   GradientSurface,
   IconButton,
@@ -77,6 +80,14 @@ export function HomeScreen({ navigation, onSwitchTab }: HomeScreenProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [zeroAccountPromptOpen, setZeroAccountPromptOpen] = useState(false);
   const [bellNoticeVisible, setBellNoticeVisible] = useState(false);
+  const [fxManagerOpen, setFxManagerOpen] = useState(false);
+  const [manualFxOpen, setManualFxOpen] = useState(false);
+  const [manualPair, setManualPair] = useState<{ base: string; quote: string }>({
+    base: 'USD',
+    quote: regional.reportingCurrencyCode,
+  });
+  const [fxRefreshing, setFxRefreshing] = useState(false);
+  const [fxBannerMessage, setFxBannerMessage] = useState<string | null>(null);
 
   const loadSnapshot = useCallback(async () => {
     try {
@@ -140,12 +151,47 @@ export function HomeScreen({ navigation, onSwitchTab }: HomeScreenProps) {
     }
   };
 
-  const primaryBalance = snapshot?.primaryBalanceBucket ?? {
-    currencyCode: regional.reportingCurrencyCode,
-    liquidAssetsMinor: 0,
-    cardOutstandingMinor: 0,
-    netBalanceMinor: 0,
+  const handleRefreshFxRates = async () => {
+    if (!snapshot) return;
+    setFxRefreshing(true);
+    setFxBannerMessage(null);
+    try {
+      const quotes = Array.from(
+        new Set(snapshot.balanceBuckets.map((b) => b.currencyCode))
+      ).filter((c) => c !== regional.reportingCurrencyCode);
+      const res = await getAppContainer().ledger.fxUseCases.refreshRates({
+        baseCurrencyCode: regional.reportingCurrencyCode,
+        quoteCurrencyCodes: quotes.length > 0 ? quotes : [regional.reportingCurrencyCode === 'USD' ? 'EUR' : 'USD'],
+      });
+      setFxBannerMessage(res.message);
+      await loadSnapshot();
+    } catch (err) {
+      setFxBannerMessage(err instanceof Error ? err.message : 'Unable to refresh FX rates.');
+    } finally {
+      setFxRefreshing(false);
+    }
   };
+
+  const valuation = snapshot?.valuation;
+  const hasForeignAccounts = Boolean(
+    snapshot && snapshot.balanceBuckets.some((b) => b.currencyCode !== regional.reportingCurrencyCode)
+  );
+  const heroNetBalanceText = !snapshot
+    ? fmtAmount(0, regional.reportingCurrencyCode)
+    : valuation?.consolidatedAvailable
+      ? fmtAmount(valuation.consolidatedNetBalanceMinor ?? 0, regional.reportingCurrencyCode)
+      : 'Unavailable';
+  const heroLiquidText = !snapshot
+    ? fmtAmount(0, regional.reportingCurrencyCode)
+    : valuation?.consolidatedAvailable
+      ? fmtAmount(valuation.consolidatedLiquidAssetsMinor ?? 0, regional.reportingCurrencyCode)
+      : 'Unavailable';
+  const heroCardDueText = !snapshot
+    ? fmtAmount(0, regional.reportingCurrencyCode)
+    : valuation?.consolidatedAvailable
+      ? fmtAmount(valuation.consolidatedCardOutstandingMinor ?? 0, regional.reportingCurrencyCode)
+      : 'Unavailable';
+
   const primaryCashflow = snapshot?.primaryCashflow ?? {
     currencyCode: regional.reportingCurrencyCode,
     incomeMinor: 0,
@@ -235,7 +281,7 @@ export function HomeScreen({ navigation, onSwitchTab }: HomeScreenProps) {
               fontVariant: ['tabular-nums'],
             }}
           >
-            {fmtAmount(primaryBalance.netBalanceMinor, primaryBalance.currencyCode)}
+            {heroNetBalanceText}
           </Text>
 
           <View style={styles.heroSubRow}>
@@ -244,7 +290,7 @@ export function HomeScreen({ navigation, onSwitchTab }: HomeScreenProps) {
                 LIQUID ASSETS
               </Text>
               <Text style={{ color: tokens.colors.headerText, fontWeight: '700' }}>
-                {fmtAmount(primaryBalance.liquidAssetsMinor, primaryBalance.currencyCode)}
+                {heroLiquidText}
               </Text>
             </View>
             <View style={styles.heroSubCol}>
@@ -252,28 +298,76 @@ export function HomeScreen({ navigation, onSwitchTab }: HomeScreenProps) {
                 CARD OUTSTANDING
               </Text>
               <Text style={{ color: tokens.colors.headerText, fontWeight: '700' }}>
-                {fmtAmount(primaryBalance.cardOutstandingMinor, primaryBalance.currencyCode)}
+                {heroCardDueText}
               </Text>
             </View>
           </View>
 
-          {snapshot?.balanceFxUnavailable ? (
+          {hasForeignAccounts && snapshot ? (
             <View style={styles.fxBannerBox}>
               <Text style={{ color: tokens.colors.headerText, fontSize: 12, fontWeight: '600' }}>
-                Foreign currency breakdown (FX conversion arrives in PHASE-04):
+                {valuation?.consolidatedAvailable
+                  ? 'Converted using current valuation rates (Per-currency native balances):'
+                  : 'Per-currency subtotals (Missing/expired FX rate for consolidated total):'}
               </Text>
-              {snapshot.balanceBuckets
-                .filter((b) => b.currencyCode !== regional.reportingCurrencyCode)
-                .map((b) => (
-                  <Text key={b.currencyCode} style={{ color: tokens.colors.headerSubtext, fontSize: 12 }}>
-                    {b.currencyCode}: Net {fmtAmount(b.netBalanceMinor, b.currencyCode)} (Liquid{' '}
-                    {fmtAmount(b.liquidAssetsMinor, b.currencyCode)} · Card{' '}
-                    {fmtAmount(b.cardOutstandingMinor, b.currencyCode)})
-                  </Text>
-                ))}
+              {snapshot.balanceBuckets.map((b) => (
+                <Text key={b.currencyCode} style={{ color: tokens.colors.headerSubtext, fontSize: 12 }}>
+                  {b.currencyCode}: Net {fmtAmount(b.netBalanceMinor, b.currencyCode)} (Liquid{' '}
+                  {fmtAmount(b.liquidAssetsMinor, b.currencyCode)} · Card{' '}
+                  {fmtAmount(b.cardOutstandingMinor, b.currencyCode)})
+                </Text>
+              ))}
             </View>
           ) : null}
         </GradientSurface>
+
+        {hasForeignAccounts && valuation ? (
+          <FxConversionBanner
+            testID="home-fx-banner"
+            mode={valuation.consolidatedAvailable ? 'CONVERTED' : 'UNAVAILABLE'}
+            freshness={
+              !valuation.consolidatedAvailable
+                ? valuation.missingPairs.some((p) => p.reason === 'EXPIRED')
+                  ? 'EXPIRED'
+                  : undefined
+                : valuation.hasStaleRates
+                  ? 'STALE'
+                  : 'FRESH'
+            }
+            title={
+              valuation.consolidatedAvailable
+                ? valuation.hasStaleRates
+                  ? `Using stale cached FX rate(s): ${valuation.stalePairs.join(', ')}`
+                  : `Multi-currency valuation active (${regional.reportingCurrencyCode})`
+                : `Conversion rate unavailable: ${valuation.missingPairs
+                    .map((m) => `${m.from} -> ${m.to}${m.reason === 'EXPIRED' ? ' (Expired >7d)' : ''}`)
+                    .join(', ')}`
+            }
+            metaText={
+              fxBannerMessage ??
+              (snapshot?.fxRefreshMetadata.lastSuccessUtc
+                ? `Last FX refresh: ${snapshot.fxRefreshMetadata.lastSuccessUtc.slice(0, 16).replace('T', ' ')} UTC`
+                : 'Offline local FX store · Manual entry or optional refresh')
+            }
+            onPressDetails={() => setFxManagerOpen(true)}
+            onPressManualRate={
+              !valuation.consolidatedAvailable || valuation.hasStaleRates
+                ? () => {
+                    const firstMissing = valuation.missingPairs[0];
+                    setManualPair({
+                      base: firstMissing?.from ?? 'USD',
+                      quote: regional.reportingCurrencyCode,
+                    });
+                    setManualFxOpen(true);
+                  }
+                : undefined
+            }
+            onPressRefresh={() => {
+              handleRefreshFxRates().catch(() => undefined);
+            }}
+            refreshing={fxRefreshing}
+          />
+        ) : null}
 
         {/* Period Selector & Cashflow KPI Triplet (FEAT-02-02) */}
         <SegmentedControl
@@ -288,7 +382,11 @@ export function HomeScreen({ navigation, onSwitchTab }: HomeScreenProps) {
             <MetricCard
               testID="home-kpi-income"
               label="Income"
-              value={fmtAmount(primaryCashflow.incomeMinor, primaryCashflow.currencyCode)}
+              value={
+                snapshot?.cashflowFxUnavailable
+                  ? 'Unavailable'
+                  : fmtAmount(primaryCashflow.incomeMinor, primaryCashflow.currencyCode)
+              }
               tone="income"
             />
           </View>
@@ -296,7 +394,11 @@ export function HomeScreen({ navigation, onSwitchTab }: HomeScreenProps) {
             <MetricCard
               testID="home-kpi-expense"
               label="Expense"
-              value={fmtAmount(primaryCashflow.expenseMinor, primaryCashflow.currencyCode)}
+              value={
+                snapshot?.cashflowFxUnavailable
+                  ? 'Unavailable'
+                  : fmtAmount(primaryCashflow.expenseMinor, primaryCashflow.currencyCode)
+              }
               tone="expense"
             />
           </View>
@@ -304,7 +406,11 @@ export function HomeScreen({ navigation, onSwitchTab }: HomeScreenProps) {
             <MetricCard
               testID="home-kpi-savings"
               label="Net Savings"
-              value={fmtAmount(primaryCashflow.netSavingsMinor, primaryCashflow.currencyCode)}
+              value={
+                snapshot?.cashflowFxUnavailable
+                  ? 'Unavailable'
+                  : fmtAmount(primaryCashflow.netSavingsMinor, primaryCashflow.currencyCode)
+              }
               tone="transfer"
             />
           </View>
@@ -313,14 +419,15 @@ export function HomeScreen({ navigation, onSwitchTab }: HomeScreenProps) {
         {snapshot?.cashflowFxUnavailable ? (
           <StateBanner
             kind="warning"
-            title="Foreign period cashflow separate"
+            title="Historical FX rate needed for consolidated period KPIs"
             description={snapshot.cashflowByCurrency
-              .filter((c) => c.currencyCode !== regional.reportingCurrencyCode)
               .map(
                 (c) =>
                   `${c.currencyCode}: +${fmtAmount(c.incomeMinor, c.currencyCode)} / -${fmtAmount(c.expenseMinor, c.currencyCode)}`
               )
               .join(' · ')}
+            actionLabel="Manage FX Rates"
+            onAction={() => setFxManagerOpen(true)}
           />
         ) : null}
 
@@ -544,6 +651,26 @@ export function HomeScreen({ navigation, onSwitchTab }: HomeScreenProps) {
           navigation.navigate('AddEditAccount');
         }}
         onCancel={() => setZeroAccountPromptOpen(false)}
+      />
+
+      <ManualFxRateSheet
+        visible={manualFxOpen}
+        initialBaseCurrency={manualPair.base}
+        initialQuoteCurrency={manualPair.quote}
+        onSaved={() => {
+          loadSnapshot().catch(() => undefined);
+        }}
+        onClose={() => setManualFxOpen(false)}
+      />
+
+      <FxRatesManagerModal
+        visible={fxManagerOpen}
+        reportingCurrencyCode={regional.reportingCurrencyCode}
+        accountCurrencies={(snapshot?.balanceBuckets ?? []).map((b) => b.currencyCode)}
+        onRatesChanged={() => {
+          loadSnapshot().catch(() => undefined);
+        }}
+        onClose={() => setFxManagerOpen(false)}
       />
     </View>
   );

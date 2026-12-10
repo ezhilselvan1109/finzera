@@ -17,6 +17,7 @@ import {
 } from '@core/errors/AppError';
 import type { AccountRecord, AccountType } from '@features/accounts/domain/AccountPolicy';
 import type { CategoryRecord } from '@features/categories/domain/CategoryPolicy';
+import type { TransactionFxSnapshotFields } from '@features/fx/domain/FxConversionPolicy';
 
 export type UserEditableTxType = 'EXPENSE' | 'INCOME' | 'TRANSFER';
 
@@ -43,6 +44,11 @@ export interface TransactionRecord {
   readonly amountMinor: MoneyMinorUnits;
   readonly signedDeltaMinor: MoneyMinorUnits | null;
   readonly currencyCode: string;
+  readonly toAmountMinor: MoneyMinorUnits | null;
+  readonly toCurrencyCode: string | null;
+  readonly feeMinor: MoneyMinorUnits | null;
+  readonly feeCurrencyCode: string | null;
+  readonly fxSnapshot: TransactionFxSnapshotFields;
   readonly accountId: string;
   readonly accountName: string;
   readonly accountType: AccountType;
@@ -267,21 +273,24 @@ export function detectTransferConfirmations(
   fromAccount: AccountRecord,
   toAccount: AccountRecord,
   amountMinor: MoneyMinorUnits,
-  formatAmount: (minor: MoneyMinorUnits, currencyCode: string) => string
+  formatAmount: (minor: MoneyMinorUnits, currencyCode: string) => string,
+  options?: { readonly toAmountMinor?: MoneyMinorUnits | null; readonly feeMinor?: MoneyMinorUnits | null }
 ): TransferConfirmationRequirement[] {
   const requirements: TransferConfirmationRequirement[] = [];
+  const totalSourceDebit = (amountMinor + (options?.feeMinor ?? 0)) as MoneyMinorUnits;
+  const effectiveDestAmount = options?.toAmountMinor ?? amountMinor;
   if (fromAccount.accountType === 'CREDIT_CARD') {
     requirements.push({
       kind: 'CASH_ADVANCE',
       title: 'Confirm Credit Card Cash Advance',
-      description: `Transferring ${formatAmount(amountMinor, fromAccount.currencyCode)} from "${fromAccount.name}" will increase your card outstanding balance (cash advance). Continue?`,
+      description: `Transferring ${formatAmount(totalSourceDebit, fromAccount.currencyCode)} from "${fromAccount.name}" will increase your card outstanding balance (cash advance). Continue?`,
     });
   }
-  if (toAccount.accountType === 'CREDIT_CARD' && amountMinor > toAccount.outstandingMinor) {
+  if (toAccount.accountType === 'CREDIT_CARD' && effectiveDestAmount > toAccount.outstandingMinor) {
     requirements.push({
       kind: 'CARD_OVERPAYMENT',
       title: 'Confirm Card Overpayment',
-      description: `Payment ${formatAmount(amountMinor, toAccount.currencyCode)} exceeds current outstanding (${formatAmount(toAccount.outstandingMinor, toAccount.currencyCode)}) on "${toAccount.name}", creating a credit surplus.`,
+      description: `Payment ${formatAmount(effectiveDestAmount, toAccount.currencyCode)} exceeds current outstanding (${formatAmount(toAccount.outstandingMinor, toAccount.currencyCode)}) on "${toAccount.name}", creating a credit surplus.`,
     });
   }
   return requirements;
@@ -291,22 +300,33 @@ export function assertTransferEligibility(params: {
   fromAccount: AccountRecord;
   toAccount: AccountRecord;
   amountMinor: MoneyMinorUnits;
+  toAmountMinor?: MoneyMinorUnits | null;
   confirmCashAdvance?: boolean;
   confirmOverpayment?: boolean;
 }): void {
-  const { fromAccount, toAccount, amountMinor, confirmCashAdvance, confirmOverpayment } = params;
+  const {
+    fromAccount,
+    toAccount,
+    amountMinor,
+    toAmountMinor,
+    confirmCashAdvance,
+    confirmOverpayment,
+  } = params;
 
   if (fromAccount.id === toAccount.id) {
     throw new ValidationError('Source and destination accounts must be different.');
   }
 
-  if (fromAccount.currencyCode !== toAccount.currencyCode) {
+  const isCrossCurrency = fromAccount.currencyCode !== toAccount.currencyCode;
+  if (isCrossCurrency && (!toAmountMinor || toAmountMinor <= 0)) {
     throw new FxRateUnavailableError(
       fromAccount.currencyCode,
       toAccount.currencyCode,
-      `Cross-currency transfer (${fromAccount.currencyCode} -> ${toAccount.currencyCode}) is unavailable until the PHASE-04 multi-currency FX engine is enabled.`
+      `Enter a valid exchange rate or destination amount for cross-currency transfer (${fromAccount.currencyCode} -> ${toAccount.currencyCode}).`
     );
   }
+
+  const effectiveDestAmount = toAmountMinor ?? amountMinor;
 
   if (fromAccount.accountType === 'CREDIT_CARD' && !confirmCashAdvance) {
     throw new DomainRuleError(
@@ -316,7 +336,7 @@ export function assertTransferEligibility(params: {
 
   if (
     toAccount.accountType === 'CREDIT_CARD' &&
-    amountMinor > toAccount.outstandingMinor &&
+    effectiveDestAmount > toAccount.outstandingMinor &&
     !confirmOverpayment
   ) {
     throw new DomainRuleError(

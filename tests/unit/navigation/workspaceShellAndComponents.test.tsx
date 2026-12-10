@@ -150,6 +150,8 @@ jest.mock('@shared/components/LoadingScreen', () => ({
 import { useSessionStore } from '@core/session/SessionStore';
 import { AccountSelectorField } from '@features/accounts/components/AccountSelectorField';
 import { CategorySelectorSheet } from '@features/categories/components/CategorySelectorSheet';
+import { FxRatesManagerModal } from '@features/fx/components/FxRatesManagerModal';
+import { ManualFxRateSheet } from '@features/fx/components/ManualFxRateSheet';
 import { OnboardingBiometricScreen } from '@features/onboarding/screens/OnboardingBiometricScreen';
 import { OnboardingPinSetupScreen } from '@features/onboarding/screens/OnboardingPinSetupScreen';
 import { OnboardingProfileScreen } from '@features/onboarding/screens/OnboardingProfileScreen';
@@ -171,7 +173,10 @@ import {
   AppButton,
   BottomTabBar,
   CANONICAL_BOTTOM_TABS,
+  CurrencyPickerSheet,
   FloatingActionButton,
+  FxConversionBanner,
+  FxRateDetailSheet,
   IconButton,
   ProgressBar,
   SearchField,
@@ -622,5 +627,75 @@ describe('Navigation Shell, 5 Tabs, Local-First Shared Primitives & Screens (TC-
     );
     expect(filterText).toContain('Filter Transactions');
     expect(filterText).toContain('Apply Filters');
+
+    // 5. PHASE-04 FX Shared & Feature UI Components
+    const fxBannerText = collectText(
+      FxConversionBanner({
+        mode: 'UNAVAILABLE',
+        freshness: 'EXPIRED',
+        title: 'Conversion rate unavailable',
+        metaText: 'Missing USD -> INR rate',
+        onPressManualRate: jest.fn(),
+        onPressRefresh: jest.fn(),
+        onPressDetails: jest.fn(),
+      })
+    );
+    expect(fxBannerText).toContain('Conversion rate unavailable');
+    expect(fxBannerText).toContain('Enter Manual Rate');
+    expect(fxBannerText).toContain('Refresh');
+
+    const fxDetailText = collectText(
+      FxRateDetailSheet({
+        visible: true,
+        item: {
+          baseCurrencyCode: 'USD',
+          quoteCurrencyCode: 'INR',
+          rateDisplayText: '1 USD = 85 INR',
+          effectiveDate: '2026-12-10',
+          retrievedAtUtc: '2026-12-10T10:00:00.000Z',
+          classificationLabel: 'Manual Override',
+          sourceLabel: 'Manual Entry',
+          freshness: 'MANUAL',
+          manualRateId: 'fx_1',
+        },
+        onClearManual: jest.fn(),
+        onClose: jest.fn(),
+      })
+    );
+    expect(fxDetailText).toContain('1 USD = 85 INR');
+    expect(fxDetailText).toContain('Clear Manual Override');
+
+    const manualFxText = collectText(
+      ManualFxRateSheet({
+        visible: true,
+        initialBaseCurrency: 'USD',
+        initialQuoteCurrency: 'INR',
+        onSaved: jest.fn(),
+        onClose: jest.fn(),
+      })
+    );
+    expect(manualFxText).toContain('Manual Exchange Rate');
+
+    const fxMgrText = collectText(
+      FxRatesManagerModal({
+        visible: true,
+        reportingCurrencyCode: 'INR',
+        accountCurrencies: ['INR', 'USD'],
+        onRatesChanged: jest.fn(),
+        onClose: jest.fn(),
+      })
+    );
+    expect(fxMgrText).toContain('Exchange Rates (FX)');
+
+    const ccySheetText = collectText(
+      CurrencyPickerSheet({
+        visible: true,
+        title: 'Select Reporting Currency',
+        selectedCurrencyCode: 'INR',
+        onSelectCurrency: jest.fn(),
+        onClose: jest.fn(),
+      })
+    );
+    expect(ccySheetText).toContain('Select Reporting Currency');
   });
 });

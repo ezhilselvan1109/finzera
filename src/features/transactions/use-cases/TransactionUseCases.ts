@@ -1,11 +1,26 @@
-import { nowUtcIso, parseLocalDate, type LocalDate } from '@core/domain/LocalDate';
-import { toPositiveMinorUnits, type MoneyMinorUnits } from '@core/domain/MoneyMinorUnits';
-import { DomainRuleError, ValidationError } from '@core/errors/AppError';
+import { nowUtcIso, parseLocalDate, parseUtcIsoTimestamp, type LocalDate } from '@core/domain/LocalDate';
+import {
+  parseExchangeRateString,
+  toMoneyMinorUnits,
+  toPositiveMinorUnits,
+  type MoneyMinorUnits,
+} from '@core/domain/MoneyMinorUnits';
+import { DomainRuleError, FxRateUnavailableError, ValidationError } from '@core/errors/AppError';
 import { useSessionStore } from '@core/session/SessionStore';
 import type { TransactionManager } from '@database/TransactionManager';
 import type { SQLiteConnection } from '@database/types';
 import type { AccountRepository } from '@features/accounts/repositories/AccountRepository';
 import type { CategoryRepository } from '@features/categories/repositories/CategoryRepository';
+import {
+  buildImmutableTransactionFxSnapshot,
+  calculateCrossCurrencyTransfer,
+  resolveCurrentValuationRate,
+  resolveHistoricalExactDateRate,
+  type FxRateEntry,
+  type TransactionFxSnapshotFields,
+} from '@features/fx/domain/FxConversionPolicy';
+import type { FxRateRepository } from '@features/fx/repositories/FxRateRepository';
+import type { ApplicationSettingsRepository } from '@features/settings/repositories/ApplicationSettingsRepository';
 import {
   assertTransferEligibility,
   normalizeOptionalText,
@@ -33,6 +48,9 @@ import type {
 export interface SaveTransactionInput {
   readonly txType: UserEditableTxType;
   readonly amountMinor: MoneyMinorUnits;
+  readonly toAmountMinor?: MoneyMinorUnits | null;
+  readonly feeMinor?: MoneyMinorUnits | null;
+  readonly manualFxRateText?: string | null;
   readonly accountId: string;
   readonly toAccountId?: string | null;
   readonly categoryId?: string | null;
@@ -52,7 +70,9 @@ export class TransactionUseCases {
     private readonly txRepo: TransactionRepository,
     private readonly txQueryRepo: TransactionQueryRepository,
     private readonly accountRepo: AccountRepository,
-    private readonly categoryRepo: CategoryRepository
+    private readonly categoryRepo: CategoryRepository,
+    private readonly fxRateRepo?: FxRateRepository,
+    private readonly settingsRepo?: ApplicationSettingsRepository
   ) {}
 
   async createExpense(
@@ -195,6 +215,8 @@ export class TransactionUseCases {
       const forwardDeltas = computeForwardAccountDeltas({
         txType: revived.txType,
         amountMinor: revived.amountMinor,
+        toAmountMinor: revived.toAmountMinor,
+        feeMinor: revived.feeMinor,
         accountId: revived.accountId,
         accountType: revived.accountType,
         toAccountId: revived.toAccountId,
@@ -235,6 +257,16 @@ export class TransactionUseCases {
     return this.txQueryRepo.listTransactionsForAccount(accountId, limit);
   }
 
+  private async resolveFxContextInConnection(
+    conn: SQLiteConnection
+  ): Promise<{ readonly reportingCurrencyCode: string; readonly rates: readonly FxRateEntry[] }> {
+    const reportingCurrencyCode = this.settingsRepo
+      ? (await this.settingsRepo.loadPreferencesInConnection(conn)).regional.reportingCurrencyCode
+      : useSessionStore.getState().preferences.regional.reportingCurrencyCode;
+    const rates = this.fxRateRepo ? await this.fxRateRepo.listAll(conn) : [];
+    return { reportingCurrencyCode, rates };
+  }
+
   private async validateAndBuild(
     conn: SQLiteConnection,
     input: SaveTransactionInput,
@@ -245,6 +277,8 @@ export class TransactionUseCases {
     const txTime = parseLocalTimeHHmm(input.txTime);
     const title = normalizeOptionalText(input.title, 200, 'Description');
     const notes = normalizeOptionalText(input.notes, 1000, 'Notes');
+    const referenceNowUtc = parseUtcIsoTimestamp(nowUtcIso());
+    const todayDate = referenceNowUtc.slice(0, 10) as LocalDate;
 
     const fromAccountRaw = await this.accountRepo.getById(input.accountId, conn);
     const fromAccount = validateAccountForTransaction(
@@ -252,6 +286,9 @@ export class TransactionUseCases {
       'Account',
       existing?.accountId ?? null
     );
+
+    const { reportingCurrencyCode, rates } = await this.resolveFxContextInConnection(conn);
+    const manualRateTextTrimmed = input.manualFxRateText?.trim() || null;
 
     if (input.txType === 'TRANSFER') {
       const toAccountId = input.toAccountId?.trim() ?? '';
@@ -265,10 +302,166 @@ export class TransactionUseCases {
         existing?.toAccountId ?? null
       );
 
+      const isCrossCurrency = fromAccount.currencyCode !== toAccount.currencyCode;
+      let resolvedToAmountMinor: MoneyMinorUnits = amountMinor;
+      let resolvedFeeMinor: MoneyMinorUnits | null =
+        input.feeMinor && input.feeMinor > 0 ? toMoneyMinorUnits(input.feeMinor) : null;
+      let fxSnapshot: TransactionFxSnapshotFields = {
+        appliedFxNumerator: '1',
+        appliedFxDenominator: '1',
+        fxRateScale: 0,
+        fxEffectiveDate: txDate,
+        fxRetrievedUtc: referenceNowUtc,
+        fxSource: 'IDENTITY',
+        fxProviderName: null,
+        reportingCurrencyAtPost: fromAccount.currencyCode === reportingCurrencyCode ? reportingCurrencyCode : null,
+        convertedReportingMinor: fromAccount.currencyCode === reportingCurrencyCode ? amountMinor : null,
+      };
+
+      if (isCrossCurrency) {
+        let explicitToAmountMinor =
+          input.toAmountMinor !== undefined && input.toAmountMinor !== null
+            ? toPositiveMinorUnits(input.toAmountMinor)
+            : null;
+        let explicitRate: {
+          readonly numerator: bigint;
+          readonly denominator: bigint;
+          readonly rateScale: number;
+          readonly source: string;
+          readonly providerName: string | null;
+          readonly effectiveDate: LocalDate;
+          readonly retrievedUtc: ReturnType<typeof parseUtcIsoTimestamp>;
+        } | null = null;
+
+        if (manualRateTextTrimmed) {
+          const parsedRatio = parseExchangeRateString(manualRateTextTrimmed);
+          const frac = manualRateTextTrimmed.split('.')[1] ?? '';
+          explicitRate = {
+            numerator: parsedRatio.numerator,
+            denominator: parsedRatio.denominator,
+            rateScale: frac.length,
+            source: 'MANUAL',
+            providerName: 'Manual Entry',
+            effectiveDate: txDate,
+            retrievedUtc: referenceNowUtc,
+          };
+        } else if (
+          !explicitToAmountMinor &&
+          existing &&
+          existing.txType === 'TRANSFER' &&
+          existing.currencyCode === fromAccount.currencyCode &&
+          existing.toCurrencyCode === toAccount.currencyCode &&
+          existing.amountMinor === amountMinor &&
+          existing.toAmountMinor
+        ) {
+          explicitToAmountMinor = existing.toAmountMinor;
+        } else if (!explicitToAmountMinor) {
+          const lookup =
+            txDate < todayDate
+              ? resolveHistoricalExactDateRate({
+                  fromCurrencyCode: fromAccount.currencyCode,
+                  toCurrencyCode: toAccount.currencyCode,
+                  effectiveDate: txDate,
+                  rates,
+                  referenceNowUtc,
+                  allowProviderOnExactDate: true,
+                })
+              : resolveCurrentValuationRate({
+                  fromCurrencyCode: fromAccount.currencyCode,
+                  toCurrencyCode: toAccount.currencyCode,
+                  rates,
+                  referenceNowUtc,
+                });
+
+          if (!lookup.available) {
+            throw new FxRateUnavailableError(
+              fromAccount.currencyCode,
+              toAccount.currencyCode,
+              `Enter a valid exchange rate or destination amount for ${fromAccount.currencyCode} -> ${toAccount.currencyCode} transfer.`
+            );
+          }
+
+          explicitRate = {
+            numerator: lookup.rateNumerator,
+            denominator: lookup.rateDenominator,
+            rateScale: lookup.rateScale,
+            source: lookup.rateType === 'MANUAL' ? 'MANUAL' : lookup.source,
+            providerName: lookup.providerName,
+            effectiveDate: lookup.effectiveDate,
+            retrievedUtc: lookup.retrievedAtUtc,
+          };
+        }
+
+        const calc = calculateCrossCurrencyTransfer({
+          fromCurrencyCode: fromAccount.currencyCode,
+          toCurrencyCode: toAccount.currencyCode,
+          fromAmountMinor: amountMinor,
+          explicitToAmountMinor,
+          explicitRate: explicitRate
+            ? {
+                numerator: explicitRate.numerator,
+                denominator: explicitRate.denominator,
+                rateScale: explicitRate.rateScale,
+              }
+            : null,
+          feeMinor: resolvedFeeMinor,
+          feeCurrencyCode: fromAccount.currencyCode,
+        });
+
+        resolvedToAmountMinor = calc.toAmountMinor;
+        resolvedFeeMinor = calc.feeMinor;
+
+        const reportingConv = buildImmutableTransactionFxSnapshot({
+          transactionCurrencyCode: fromAccount.currencyCode,
+          amountMinor,
+          reportingCurrencyCode,
+          txDate,
+          rates,
+          referenceNowUtc,
+          explicitOverrideRate:
+            fromAccount.currencyCode === reportingCurrencyCode
+              ? null
+              : toAccount.currencyCode === reportingCurrencyCode && explicitToAmountMinor
+                ? {
+                    rateText: calc.formattedRateText,
+                    source: 'EXPLICIT_TRANSFER',
+                    providerName: 'Explicit Transfer Amount',
+                  }
+                : manualRateTextTrimmed && toAccount.currencyCode === reportingCurrencyCode
+                  ? { rateText: manualRateTextTrimmed, source: 'MANUAL', providerName: 'Manual Entry' }
+                  : null,
+        });
+
+        fxSnapshot = {
+          appliedFxNumerator: calc.appliedFxNumerator.toString(),
+          appliedFxDenominator: calc.appliedFxDenominator.toString(),
+          fxRateScale: calc.fxRateScale,
+          fxEffectiveDate: explicitRate?.effectiveDate ?? txDate,
+          fxRetrievedUtc: explicitRate?.retrievedUtc ?? referenceNowUtc,
+          fxSource: explicitToAmountMinor && !explicitRate ? 'EXPLICIT_TRANSFER' : (explicitRate?.source ?? 'MANUAL'),
+          fxProviderName:
+            explicitToAmountMinor && !explicitRate
+              ? 'Explicit Transfer Amount'
+              : (explicitRate?.providerName ?? 'Manual Entry'),
+          reportingCurrencyAtPost: reportingConv.reportingCurrencyAtPost,
+          convertedReportingMinor: reportingConv.convertedReportingMinor,
+        };
+      } else if (resolvedFeeMinor) {
+        const feeCalc = calculateCrossCurrencyTransfer({
+          fromCurrencyCode: fromAccount.currencyCode,
+          toCurrencyCode: toAccount.currencyCode,
+          fromAmountMinor: amountMinor,
+          feeMinor: resolvedFeeMinor,
+          feeCurrencyCode: fromAccount.currencyCode,
+        });
+        resolvedFeeMinor = feeCalc.feeMinor;
+      }
+
       assertTransferEligibility({
         fromAccount,
         toAccount,
         amountMinor,
+        toAmountMinor: resolvedToAmountMinor,
         confirmCashAdvance: input.confirmCashAdvance,
         confirmOverpayment: input.confirmOverpayment,
       });
@@ -277,6 +470,11 @@ export class TransactionUseCases {
         txType: 'TRANSFER',
         amountMinor,
         currencyCode: fromAccount.currencyCode,
+        toAmountMinor: resolvedToAmountMinor,
+        toCurrencyCode: toAccount.currencyCode,
+        feeMinor: resolvedFeeMinor,
+        feeCurrencyCode: resolvedFeeMinor ? fromAccount.currencyCode : null,
+        fxSnapshot,
         accountId: fromAccount.id,
         toAccountId: toAccount.id,
         categoryId: null,
@@ -291,6 +489,8 @@ export class TransactionUseCases {
       const forwardDeltas = computeForwardAccountDeltas({
         txType: 'TRANSFER',
         amountMinor,
+        toAmountMinor: resolvedToAmountMinor,
+        feeMinor: resolvedFeeMinor,
         accountId: fromAccount.id,
         accountType: fromAccount.accountType,
         toAccountId: toAccount.id,
@@ -315,10 +515,39 @@ export class TransactionUseCases {
       subcategoryId: existing?.subcategoryId ?? null,
     });
 
+    // Preserve existing immutable FX snapshot on ordinary edits that do not change currency/amount/date/override
+    const canKeepExistingSnapshot =
+      Boolean(existing) &&
+      !manualRateTextTrimmed &&
+      existing?.txType === input.txType &&
+      existing?.currencyCode === fromAccount.currencyCode &&
+      existing?.amountMinor === amountMinor &&
+      existing?.txDate === txDate &&
+      existing?.fxSnapshot.appliedFxNumerator !== null;
+
+    const fxSnapshot = canKeepExistingSnapshot && existing
+      ? existing.fxSnapshot
+      : buildImmutableTransactionFxSnapshot({
+          transactionCurrencyCode: fromAccount.currencyCode,
+          amountMinor,
+          reportingCurrencyCode,
+          txDate,
+          rates,
+          referenceNowUtc,
+          explicitOverrideRate: manualRateTextTrimmed
+            ? { rateText: manualRateTextTrimmed, source: 'MANUAL', providerName: 'Manual Entry' }
+            : null,
+        });
+
     const persistInput: PersistTransactionRowInput = {
       txType: input.txType,
       amountMinor,
       currencyCode: fromAccount.currencyCode,
+      toAmountMinor: null,
+      toCurrencyCode: null,
+      feeMinor: null,
+      feeCurrencyCode: null,
+      fxSnapshot,
       accountId: fromAccount.id,
       toAccountId: null,
       categoryId,

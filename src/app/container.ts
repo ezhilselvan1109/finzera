@@ -27,9 +27,14 @@ import { ApplicationSettingsRepository } from '@features/settings/repositories/A
 import { TagRepository } from '@features/tags/repositories/TagRepository';
 import { TagUseCases } from '@features/tags/use-cases/TagUseCases';
 import { HomeDashboardUseCase } from '@features/home/use-cases/HomeDashboardUseCase';
+import { FxRateRepository } from '@features/fx/repositories/FxRateRepository';
+import { FxUseCases } from '@features/fx/use-cases/FxUseCases';
 import { TransactionQueryRepository } from '@features/transactions/repositories/TransactionQueryRepository';
 import { TransactionRepository } from '@features/transactions/repositories/TransactionRepository';
 import { TransactionUseCases } from '@features/transactions/use-cases/TransactionUseCases';
+import { CurrencyApiFallbackProvider } from '@infra/fx/CurrencyApiFallbackProvider';
+import { FrankfurterV2Provider } from '@infra/fx/FrankfurterV2Provider';
+import type { FxRateProviderPort, NetworkConnectivityPort } from '@infra/fx/FxProviderTypes';
 
 export interface DatabaseInfrastructure {
   readonly connection: SQLiteConnection;
@@ -49,11 +54,13 @@ export interface LedgerContainer {
   readonly categoryRepo: CategoryRepository;
   readonly accountRepo: AccountRepository;
   readonly tagRepo: TagRepository;
+  readonly fxRateRepo: FxRateRepository;
   readonly txRepo: TransactionRepository;
   readonly txQueryRepo: TransactionQueryRepository;
   readonly categoryUseCases: CategoryUseCases;
   readonly accountUseCases: AccountUseCases;
   readonly tagUseCases: TagUseCases;
+  readonly fxUseCases: FxUseCases;
   readonly txUseCases: TransactionUseCases;
   readonly homeUseCase: HomeDashboardUseCase;
   readonly completeOnboardingUseCase: CompleteOnboardingUseCase;
@@ -85,6 +92,9 @@ export interface ContainerBootstrapOverrides {
   readonly fs?: FileSystemPort;
   readonly crypto?: NativeCryptoProvider;
   readonly biometricService?: BiometricAuthPort;
+  readonly fxPrimaryProvider?: FxRateProviderPort;
+  readonly fxFallbackProvider?: FxRateProviderPort | null;
+  readonly networkConnectivityPort?: NetworkConnectivityPort;
   readonly documentDirectoryUri?: string;
   readonly cacheDirectoryUri?: string;
   readonly nowMs?: () => number;
@@ -196,27 +206,54 @@ export async function createDatabaseInfrastructure(
 
 export function createLedgerContainer(
   infra: DatabaseInfrastructure,
-  platform?: PlatformContainer
+  platform?: PlatformContainer,
+  overrides: Pick<
+    ContainerBootstrapOverrides,
+    'fxPrimaryProvider' | 'fxFallbackProvider' | 'networkConnectivityPort' | 'nowMs'
+  > = {}
 ): LedgerContainer {
   const categoryRepo = new CategoryRepository(infra.connection, infra.txManager);
   const accountRepo = new AccountRepository(infra.connection, infra.txManager);
   const tagRepo = new TagRepository(infra.connection, infra.txManager);
+  const fxRateRepo = new FxRateRepository(infra.connection, infra.txManager);
   const txRepo = new TransactionRepository(infra.connection, infra.txManager);
   const txQueryRepo = new TransactionQueryRepository(infra.connection, infra.txManager);
   const settingsRepo =
     platform?.settingsRepo ?? new ApplicationSettingsRepository(infra.connection, infra.txManager);
 
+  const primaryProvider = overrides.fxPrimaryProvider ?? new FrankfurterV2Provider();
+  const fallbackProvider =
+    overrides.fxFallbackProvider === undefined
+      ? new CurrencyApiFallbackProvider()
+      : overrides.fxFallbackProvider;
+
   const categoryUseCases = new CategoryUseCases(categoryRepo);
   const accountUseCases = new AccountUseCases(accountRepo);
   const tagUseCases = new TagUseCases(tagRepo);
+  const fxUseCases = new FxUseCases(
+    fxRateRepo,
+    settingsRepo,
+    primaryProvider,
+    fallbackProvider,
+    overrides.networkConnectivityPort,
+    overrides.nowMs
+  );
   const txUseCases = new TransactionUseCases(
     infra.txManager,
     txRepo,
     txQueryRepo,
     accountRepo,
-    categoryRepo
+    categoryRepo,
+    fxRateRepo,
+    settingsRepo
   );
-  const homeUseCase = new HomeDashboardUseCase(infra.connection, accountRepo, txQueryRepo);
+  const homeUseCase = new HomeDashboardUseCase(
+    infra.connection,
+    accountRepo,
+    txQueryRepo,
+    fxRateRepo,
+    settingsRepo
+  );
   const completeOnboardingUseCase = new CompleteOnboardingUseCase(
     infra.txManager,
     categoryRepo,
@@ -227,11 +264,13 @@ export function createLedgerContainer(
     categoryRepo,
     accountRepo,
     tagRepo,
+    fxRateRepo,
     txRepo,
     txQueryRepo,
     categoryUseCases,
     accountUseCases,
     tagUseCases,
+    fxUseCases,
     txUseCases,
     homeUseCase,
     completeOnboardingUseCase,
@@ -274,7 +313,7 @@ export async function initializeAppContainer(
   }
   const infra = await createDatabaseInfrastructure(overrides);
   const platform = createPlatformContainer(infra, overrides);
-  const ledger = createLedgerContainer(infra, platform);
+  const ledger = createLedgerContainer(infra, platform, overrides);
 
   const container: AppContainer = {
     infra,

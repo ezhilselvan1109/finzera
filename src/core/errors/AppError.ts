@@ -9,7 +9,8 @@ export type AppErrorCode =
   | 'CRYPTO_PROVIDER_NOT_CONFIGURED'
   | 'BACKUP_ERROR'
   | 'RESTORE_ERROR'
-  | 'FX_RATE_UNAVAILABLE';
+  | 'FX_RATE_UNAVAILABLE'
+  | 'EXTERNAL_SERVICE_ERROR';
 
 export class AppError extends Error {
   readonly code: AppErrorCode;
@@ -101,5 +102,11 @@ export class FxRateUnavailableError extends AppError {
     );
     this.fromCurrency = fromCurrency;
     this.toCurrency = toCurrency;
+  }
+}
+
+export class ExternalServiceError extends AppError {
+  constructor(message: string, causeDetail?: string) {
+    super('EXTERNAL_SERVICE_ERROR', message, causeDetail);
   }
 }

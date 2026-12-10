@@ -2,10 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { getAppContainer } from '@app/container';
-import { todayLocalDate, type LocalDate } from '@core/domain/LocalDate';
+import { nowUtcIso, todayLocalDate, type LocalDate } from '@core/domain/LocalDate';
 import {
+  convertMinorUnitsByRate,
   getCurrencyMinorUnitsDecimals,
+  parseExchangeRateString,
   parseMajorAmountToMinorUnits,
+  toNonNegativeMinorUnits,
   toPositiveMinorUnits,
   type MoneyMinorUnits,
 } from '@core/domain/MoneyMinorUnits';
@@ -17,6 +20,14 @@ import {
   buildCategoryTree,
   type CategoryRecord,
 } from '@features/categories/domain/CategoryPolicy';
+import { ManualFxRateSheet } from '@features/fx/components/ManualFxRateSheet';
+import {
+  calculateCrossCurrencyTransfer,
+  formatRationalRateDecimal,
+  resolveCurrentValuationRate,
+  resolveHistoricalExactDateRate,
+  type FxRateEntry,
+} from '@features/fx/domain/FxConversionPolicy';
 import { TagSelectorSheet } from '@features/tags/components/TagSelectorSheet';
 import type { TagRecord } from '@features/tags/domain/TagPolicy';
 import type { RootStackParamList } from '@navigation/types';
@@ -29,6 +40,7 @@ import {
   ConfirmationModal,
   DatePickerField,
   EmptyState,
+  FxConversionBanner,
   GradientHeader,
   ListCard,
   PageSurface,
@@ -72,12 +84,19 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
   const [accounts, setAccounts] = useState<AccountRecord[]>([]);
   const [categories, setCategories] = useState<CategoryRecord[]>([]);
   const [tags, setTags] = useState<TagRecord[]>([]);
+  const [fxRates, setFxRates] = useState<FxRateEntry[]>([]);
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [categorySheetOpen, setCategorySheetOpen] = useState(false);
   const [tagSheetOpen, setTagSheetOpen] = useState(false);
+  const [manualFxSheetOpen, setManualFxSheetOpen] = useState(false);
   const [notesExpanded, setNotesExpanded] = useState(false);
+  const [fxInputMode, setFxInputMode] = useState<'AUTO' | 'RATE' | 'TO_AMOUNT'>('AUTO');
+  const [fxRateText, setFxRateText] = useState('');
+  const [toAmountText, setToAmountText] = useState('');
+  const [feeText, setFeeText] = useState('');
+  const [feeExpanded, setFeeExpanded] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [discardPromptOpen, setDiscardPromptOpen] = useState(false);
   const [pendingConfirmations, setPendingConfirmations] = useState<
@@ -119,12 +138,13 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
     let cancelled = false;
     (async () => {
       try {
-        const { accountUseCases, categoryUseCases, tagUseCases, txUseCases } =
+        const { accountUseCases, categoryUseCases, tagUseCases, txUseCases, fxUseCases } =
           getAppContainer().ledger;
-        const [allAccounts, allCategories, allTags, sourceDetail] = await Promise.all([
+        const [allAccounts, allCategories, allTags, allFxRates, sourceDetail] = await Promise.all([
           accountUseCases.listAccounts({ includeArchived: true }),
           categoryUseCases.listCategories({ includeArchived: true }),
           tagUseCases.listTags(),
+          fxUseCases.listRates(),
           (isEdit || isDuplicate) && params?.transactionId
             ? txUseCases.getTransactionDetails(params.transactionId)
             : Promise.resolve(null),
@@ -134,6 +154,7 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
         setAccounts(allAccounts);
         setCategories(allCategories);
         setTags(allTags);
+        setFxRates(allFxRates);
 
         const activeAccounts = allAccounts.filter((a) => !a.isArchived);
         if (sourceDetail?.transaction) {
@@ -143,6 +164,33 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
           setCurrencyForSchema(tx.currencyCode);
           setSelectedTagIds(tx.tags.map((t) => t.id));
           if (tx.notes) setNotesExpanded(true);
+          if (tx.feeMinor && tx.feeMinor > 0) {
+            setFeeExpanded(true);
+            setFeeText(formatMinorUnitsForInput(tx.feeMinor, tx.feeCurrencyCode ?? tx.currencyCode));
+          }
+          if (
+            tx.txType === 'TRANSFER' &&
+            tx.toAmountMinor &&
+            tx.toCurrencyCode &&
+            tx.currencyCode !== tx.toCurrencyCode
+          ) {
+            setToAmountText(formatMinorUnitsForInput(tx.toAmountMinor, tx.toCurrencyCode));
+            setFxInputMode('TO_AMOUNT');
+          } else if (
+            tx.fxSnapshot.appliedFxNumerator &&
+            tx.fxSnapshot.appliedFxDenominator &&
+            tx.fxSnapshot.fxSource === 'MANUAL' &&
+            tx.currencyCode !== regional.reportingCurrencyCode
+          ) {
+            setFxRateText(
+              formatRationalRateDecimal(
+                BigInt(tx.fxSnapshot.appliedFxNumerator),
+                BigInt(tx.fxSnapshot.appliedFxDenominator),
+                Math.max(4, tx.fxSnapshot.fxRateScale ?? 4)
+              )
+            );
+            setFxInputMode('RATE');
+          }
           resetFormRef.current({
             txType: mappedType,
             amountText: formatMinorUnitsForInput(tx.amountMinor, tx.currencyCode),
@@ -250,6 +298,237 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
     form.values.txType === 'TRANSFER' &&
     Boolean(activeAccount && destinationAccount && activeAccount.currencyCode !== destinationAccount.currencyCode);
 
+  const fmtAmount = useCallback(
+    (minor: MoneyMinorUnits, currencyCode: string) =>
+      MoneyFormatter.format(minor, {
+        currencyCode,
+        grouping: regional.numberGrouping,
+        decimalSeparator: regional.decimalSeparator,
+        symbolPlacement: regional.currencySymbolPlacement,
+      }),
+    [regional.currencySymbolPlacement, regional.decimalSeparator, regional.numberGrouping]
+  );
+
+  const parsedSourceAmountMinor = useMemo(() => {
+    try {
+      const dec = getCurrencyMinorUnitsDecimals(currencyForSchema);
+      return toPositiveMinorUnits(parseMajorAmountToMinorUnits(form.values.amountText, dec, false));
+    } catch {
+      return null;
+    }
+  }, [currencyForSchema, form.values.amountText]);
+
+  const feeEvaluation = useMemo(() => {
+    const trimmed = feeText.trim();
+    if (!trimmed) {
+      return { feeMinor: null as MoneyMinorUnits | null, error: null as string | null };
+    }
+    try {
+      const dec = getCurrencyMinorUnitsDecimals(currencyForSchema);
+      const parsed = toNonNegativeMinorUnits(parseMajorAmountToMinorUnits(trimmed, dec, false));
+      return { feeMinor: parsed > 0 ? parsed : null, error: null };
+    } catch (err) {
+      return {
+        feeMinor: null,
+        error: err instanceof Error ? err.message : 'Enter a valid non-negative transfer fee.',
+      };
+    }
+  }, [currencyForSchema, feeText]);
+
+  const crossCurrencyPreview = useMemo(() => {
+    if (!isCrossCurrencyTransfer || !activeAccount || !destinationAccount) {
+      return null;
+    }
+    const nowUtc = nowUtcIso();
+    const todayDate = todayLocalDate();
+    const lookup =
+      form.values.txDate < todayDate
+        ? resolveHistoricalExactDateRate({
+            fromCurrencyCode: activeAccount.currencyCode,
+            toCurrencyCode: destinationAccount.currencyCode,
+            effectiveDate: form.values.txDate,
+            rates: fxRates,
+            referenceNowUtc: nowUtc,
+            allowProviderOnExactDate: true,
+          })
+        : resolveCurrentValuationRate({
+            fromCurrencyCode: activeAccount.currencyCode,
+            toCurrencyCode: destinationAccount.currencyCode,
+            rates: fxRates,
+            referenceNowUtc: nowUtc,
+          });
+
+    let fxRateError: string | null = null;
+    let toAmountError: string | null = null;
+    let parsedToMinor: MoneyMinorUnits | null = null;
+    let parsedRateRatio: {
+      numerator: bigint;
+      denominator: bigint;
+      rateScale: number;
+    } | null = null;
+
+    if (fxInputMode === 'TO_AMOUNT' && toAmountText.trim()) {
+      try {
+        const destDec = getCurrencyMinorUnitsDecimals(destinationAccount.currencyCode);
+        parsedToMinor = toPositiveMinorUnits(
+          parseMajorAmountToMinorUnits(toAmountText, destDec, false)
+        );
+      } catch (err) {
+        toAmountError = err instanceof Error ? err.message : 'Enter a positive destination amount.';
+      }
+    } else if (fxInputMode === 'RATE' && fxRateText.trim()) {
+      try {
+        const parsed = parseExchangeRateString(fxRateText);
+        const frac = fxRateText.trim().split('.')[1] ?? '';
+        parsedRateRatio = {
+          numerator: parsed.numerator,
+          denominator: parsed.denominator,
+          rateScale: frac.length,
+        };
+      } catch (err) {
+        fxRateError = err instanceof Error ? err.message : 'Enter a valid positive exchange rate.';
+      }
+    }
+
+    const activeRate = parsedRateRatio
+      ? parsedRateRatio
+      : lookup.available && fxInputMode !== 'TO_AMOUNT'
+        ? {
+            numerator: lookup.rateNumerator,
+            denominator: lookup.rateDenominator,
+            rateScale: lookup.rateScale,
+          }
+        : null;
+
+    const hasValidSettlementInput =
+      (fxInputMode === 'TO_AMOUNT' && parsedToMinor !== null && !toAmountError) ||
+      (fxInputMode === 'RATE' && parsedRateRatio !== null && !fxRateError) ||
+      (fxInputMode === 'AUTO' && lookup.available);
+
+    let calc: ReturnType<typeof calculateCrossCurrencyTransfer> | null = null;
+    if (parsedSourceAmountMinor && (parsedToMinor || activeRate)) {
+      try {
+        calc = calculateCrossCurrencyTransfer({
+          fromCurrencyCode: activeAccount.currencyCode,
+          toCurrencyCode: destinationAccount.currencyCode,
+          fromAmountMinor: parsedSourceAmountMinor,
+          explicitToAmountMinor: parsedToMinor,
+          explicitRate: activeRate,
+          feeMinor: feeEvaluation.feeMinor,
+          feeCurrencyCode: activeAccount.currencyCode,
+        });
+      } catch {
+        calc = null;
+      }
+    }
+
+    const displayRate = calc
+      ? `1 ${activeAccount.currencyCode} = ${formatRationalRateDecimal(
+          calc.appliedFxNumerator,
+          calc.appliedFxDenominator,
+          6
+        )} ${destinationAccount.currencyCode}`
+      : activeRate
+        ? `1 ${activeAccount.currencyCode} = ${formatRationalRateDecimal(
+            activeRate.numerator,
+            activeRate.denominator,
+            6
+          )} ${destinationAccount.currencyCode}`
+        : undefined;
+
+    return {
+      lookup,
+      calc,
+      fxRateError,
+      toAmountError,
+      parsedToMinor,
+      displayRate,
+      hasValidSettlementInput,
+      isBlocked: !hasValidSettlementInput || Boolean(feeEvaluation.error),
+    };
+  }, [
+    activeAccount,
+    destinationAccount,
+    feeEvaluation.error,
+    feeEvaluation.feeMinor,
+    form.values.txDate,
+    fxInputMode,
+    fxRateText,
+    fxRates,
+    isCrossCurrencyTransfer,
+    parsedSourceAmountMinor,
+    toAmountText,
+  ]);
+
+  const foreignEntryPreview = useMemo(() => {
+    if (
+      form.values.txType === 'TRANSFER' ||
+      !activeAccount ||
+      activeAccount.currencyCode === regional.reportingCurrencyCode
+    ) {
+      return null;
+    }
+    const nowUtc = nowUtcIso();
+    const todayDate = todayLocalDate();
+    const lookup =
+      form.values.txDate < todayDate
+        ? resolveHistoricalExactDateRate({
+            fromCurrencyCode: activeAccount.currencyCode,
+            toCurrencyCode: regional.reportingCurrencyCode,
+            effectiveDate: form.values.txDate,
+            rates: fxRates,
+            referenceNowUtc: nowUtc,
+            allowProviderOnExactDate: true,
+          })
+        : resolveCurrentValuationRate({
+            fromCurrencyCode: activeAccount.currencyCode,
+            toCurrencyCode: regional.reportingCurrencyCode,
+            rates: fxRates,
+            referenceNowUtc: nowUtc,
+          });
+
+    let overrideError: string | null = null;
+    let overrideParsed: { numerator: bigint; denominator: bigint } | null = null;
+    if (fxRateText.trim()) {
+      try {
+        overrideParsed = parseExchangeRateString(fxRateText);
+      } catch (err) {
+        overrideError = err instanceof Error ? err.message : 'Enter a positive FX rate.';
+      }
+    }
+
+    const activeRatio = overrideParsed
+      ? overrideParsed
+      : lookup.available
+        ? { numerator: lookup.rateNumerator, denominator: lookup.rateDenominator }
+        : null;
+
+    let convertedMinor: MoneyMinorUnits | null = null;
+    if (parsedSourceAmountMinor && activeRatio) {
+      convertedMinor = convertMinorUnitsByRate(
+        parsedSourceAmountMinor,
+        getCurrencyMinorUnitsDecimals(activeAccount.currencyCode),
+        getCurrencyMinorUnitsDecimals(regional.reportingCurrencyCode),
+        activeRatio
+      );
+    }
+
+    return {
+      lookup,
+      overrideError,
+      activeRatio,
+      convertedMinor,
+    };
+  }, [
+    activeAccount,
+    form.values.txDate,
+    form.values.txType,
+    fxRateText,
+    fxRates,
+    parsedSourceAmountMinor,
+    regional.reportingCurrencyCode,
+  ]);
+
   const handleRequestBack = useCallback(() => {
     if (dirty && !form.submitting) {
       setDiscardPromptOpen(true);
@@ -263,17 +542,6 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
     const sub = BackHandler.addEventListener('hardwareBackPress', handleRequestBack);
     return () => sub.remove();
   }, [handleRequestBack]);
-
-  const fmtAmount = useCallback(
-    (minor: MoneyMinorUnits, currencyCode: string) =>
-      MoneyFormatter.format(minor, {
-        currencyCode,
-        grouping: regional.numberGrouping,
-        decimalSeparator: regional.decimalSeparator,
-        symbolPlacement: regional.currencySymbolPlacement,
-      }),
-    [regional.currencySymbolPlacement, regional.decimalSeparator, regional.numberGrouping]
-  );
 
   const updateField = <K extends keyof TransactionFormValues>(
     field: K,
@@ -294,10 +562,25 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
       const amountMinor = toPositiveMinorUnits(
         parseMajorAmountToMinorUnits(parsed.amountText, decimals, false)
       );
+      if (feeEvaluation.error) {
+        form.setSubmitError(feeEvaluation.error);
+        form.setSubmitting(false);
+        return;
+      }
       const { txUseCases } = getAppContainer().ledger;
       const payload = {
         txType: parsed.txType,
         amountMinor,
+        toAmountMinor:
+          parsed.txType === 'TRANSFER' && isCrossCurrencyTransfer && fxInputMode === 'TO_AMOUNT'
+            ? (crossCurrencyPreview?.parsedToMinor ?? null)
+            : null,
+        feeMinor: parsed.txType === 'TRANSFER' ? feeEvaluation.feeMinor : null,
+        manualFxRateText:
+          (parsed.txType !== 'TRANSFER' && fxRateText.trim()) ||
+          (parsed.txType === 'TRANSFER' && isCrossCurrencyTransfer && fxInputMode === 'RATE' && fxRateText.trim())
+            ? fxRateText.trim()
+            : null,
         accountId: parsed.accountId,
         toAccountId: parsed.txType === 'TRANSFER' ? parsed.toAccountId : null,
         categoryId: parsed.txType === 'TRANSFER' ? null : parsed.categoryId,
@@ -339,9 +622,15 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
         form.setSubmitError('Select both source and destination accounts.');
         return;
       }
-      if (isCrossCurrencyTransfer) {
+      if (feeEvaluation.error) {
+        form.setSubmitError(feeEvaluation.error);
+        return;
+      }
+      if (isCrossCurrencyTransfer && crossCurrencyPreview?.isBlocked) {
         form.setSubmitError(
-          `Cross-currency transfer (${activeAccount.currencyCode} -> ${destinationAccount.currencyCode}) requires PHASE-04 FX rates and is unavailable in v1 core ledger.`
+          crossCurrencyPreview.fxRateError ??
+            crossCurrencyPreview.toAmountError ??
+            `Enter a valid exchange rate or destination amount for ${activeAccount.currencyCode} -> ${destinationAccount.currencyCode} transfer.`
         );
         return;
       }
@@ -353,7 +642,13 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
         activeAccount,
         destinationAccount,
         amountMinor,
-        fmtAmount
+        fmtAmount,
+        {
+          toAmountMinor: isCrossCurrencyTransfer
+            ? (crossCurrencyPreview?.calc?.toAmountMinor ?? crossCurrencyPreview?.parsedToMinor ?? null)
+            : amountMinor,
+          feeMinor: feeEvaluation.feeMinor,
+        }
       );
       if (confirmations.length > 0) {
         confirmedFlagsRef.current = { cashAdvance: false, overpayment: false };
@@ -525,13 +820,129 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
                       onSelectAccount={(acc) => updateField('toAccountId', acc.id)}
                       errorText={form.errors.toAccountId}
                     />
-                    {isCrossCurrencyTransfer && activeAccount && destinationAccount ? (
-                      <StateBanner
-                        kind="warning"
-                        title="Cross-currency FX unavailable"
-                        description={`${activeAccount.currencyCode} -> ${destinationAccount.currencyCode} transfers require PHASE-04 multi-currency FX rates. Select accounts in the same currency.`}
-                      />
+                    {isCrossCurrencyTransfer && activeAccount && destinationAccount && crossCurrencyPreview ? (
+                      <View style={styles.fxSectionGap}>
+                        <FxConversionBanner
+                          testID="tx-transfer-fx-banner"
+                          mode={crossCurrencyPreview.hasValidSettlementInput ? 'CONVERTED' : 'UNAVAILABLE'}
+                          freshness={
+                            fxInputMode === 'RATE' || fxInputMode === 'TO_AMOUNT'
+                              ? 'MANUAL'
+                              : crossCurrencyPreview.lookup.available
+                                ? crossCurrencyPreview.lookup.freshness
+                                : crossCurrencyPreview.lookup.reason === 'EXPIRED'
+                                  ? 'EXPIRED'
+                                  : undefined
+                          }
+                          title={
+                            crossCurrencyPreview.hasValidSettlementInput
+                              ? crossCurrencyPreview.calc
+                                ? `Destination will receive ${fmtAmount(crossCurrencyPreview.calc.toAmountMinor, destinationAccount.currencyCode)}`
+                                : `Cross-currency settlement ready (${activeAccount.currencyCode} -> ${destinationAccount.currencyCode})`
+                              : `FX rate required for ${activeAccount.currencyCode} -> ${destinationAccount.currencyCode}`
+                          }
+                          rateSummaryText={crossCurrencyPreview.displayRate}
+                          metaText={
+                            crossCurrencyPreview.hasValidSettlementInput
+                              ? crossCurrencyPreview.calc && crossCurrencyPreview.calc.feeMinor
+                                ? `Total debit from ${activeAccount.name}: ${fmtAmount(crossCurrencyPreview.calc.totalSourceDebitMinor, activeAccount.currencyCode)}`
+                                : 'Exact source & destination amounts are locked cleanly upon save.'
+                              : 'Enter a manual FX rate or destination amount below, or store a manual rate first.'
+                          }
+                          onPressManualRate={() => setManualFxSheetOpen(true)}
+                        />
+
+                        <AppInput
+                          testID="tx-fx-rate-input"
+                          label={`Exchange Rate (1 ${activeAccount.currencyCode} = ? ${destinationAccount.currencyCode})`}
+                          value={
+                            fxInputMode === 'TO_AMOUNT' && crossCurrencyPreview.calc
+                              ? formatRationalRateDecimal(
+                                  crossCurrencyPreview.calc.appliedFxNumerator,
+                                  crossCurrencyPreview.calc.appliedFxDenominator,
+                                  6
+                                )
+                              : fxRateText
+                          }
+                          onChangeText={(txt) => {
+                            setDirty(true);
+                            setFxInputMode(txt.trim() ? 'RATE' : 'AUTO');
+                            setFxRateText(txt);
+                            if (txt.trim()) {
+                              setToAmountText('');
+                            }
+                          }}
+                          placeholder={
+                            crossCurrencyPreview.lookup.available
+                              ? formatRationalRateDecimal(
+                                  crossCurrencyPreview.lookup.rateNumerator,
+                                  crossCurrencyPreview.lookup.rateDenominator,
+                                  6
+                                )
+                              : 'e.g. 84.50'
+                          }
+                          keyboardType="decimal-pad"
+                          error={crossCurrencyPreview.fxRateError ?? undefined}
+                        />
+
+                        <AmountInput
+                          testID="tx-to-amount-input"
+                          label={`Destination Amount (${destinationAccount.currencyCode})`}
+                          value={
+                            fxInputMode === 'TO_AMOUNT'
+                              ? toAmountText
+                              : crossCurrencyPreview.calc
+                                ? formatMinorUnitsForInput(
+                                    crossCurrencyPreview.calc.toAmountMinor,
+                                    destinationAccount.currencyCode
+                                  )
+                                : ''
+                          }
+                          onChangeText={(txt) => {
+                            setDirty(true);
+                            setFxInputMode(txt.trim() ? 'TO_AMOUNT' : 'AUTO');
+                            setToAmountText(txt);
+                          }}
+                          currencyCode={destinationAccount.currencyCode}
+                          error={crossCurrencyPreview.toAmountError ?? undefined}
+                        />
+                      </View>
                     ) : null}
+
+                    {feeExpanded || feeText.trim().length > 0 || isCrossCurrencyTransfer ? (
+                      <AmountInput
+                        testID="tx-fee-input"
+                        label={`Transfer Fee (Optional, ${activeAccount?.currencyCode ?? currencyForSchema})`}
+                        value={feeText}
+                        onChangeText={(txt) => {
+                          setDirty(true);
+                          setFeeText(txt);
+                        }}
+                        currencyCode={activeAccount?.currencyCode ?? currencyForSchema}
+                        error={feeEvaluation.error ?? undefined}
+                      />
+                    ) : (
+                      <Pressable
+                        testID="tx-fee-toggle-btn"
+                        accessibilityRole="button"
+                        onPress={() => setFeeExpanded(true)}
+                        style={[
+                          styles.metaPill,
+                          {
+                            alignSelf: 'flex-start',
+                            minHeight: 38,
+                            borderRadius: tokens.radius.pill,
+                            borderColor: tokens.colors.border,
+                            backgroundColor: tokens.colors.surfaceAlt,
+                          },
+                        ]}
+                      >
+                        <AppIcon name="plus" size={14} color={tokens.colors.primary} />
+                        <Text style={{ color: tokens.colors.primary, fontWeight: '600', fontSize: 13 }}>
+                          + Transfer Fee
+                        </Text>
+                      </Pressable>
+                    )}
                   </>
                 ) : (
                   <>
@@ -723,6 +1134,54 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
                     error={form.errors.notes}
                   />
                 ) : null}
+
+                {foreignEntryPreview && activeAccount ? (
+                  <View style={styles.fxSectionGap}>
+                    <FxConversionBanner
+                      testID="tx-foreign-fx-banner"
+                      mode={foreignEntryPreview.activeRatio ? 'CONVERTED' : 'UNAVAILABLE'}
+                      freshness={
+                        fxRateText.trim()
+                          ? 'MANUAL'
+                          : foreignEntryPreview.lookup.available
+                            ? foreignEntryPreview.lookup.freshness
+                            : foreignEntryPreview.lookup.reason === 'EXPIRED'
+                              ? 'EXPIRED'
+                              : undefined
+                      }
+                      title={
+                        foreignEntryPreview.convertedMinor !== null
+                          ? `Reporting snapshot: ≈ ${fmtAmount(foreignEntryPreview.convertedMinor, regional.reportingCurrencyCode)}`
+                          : foreignEntryPreview.activeRatio
+                            ? `FX snapshot ready (${activeAccount.currencyCode} -> ${regional.reportingCurrencyCode})`
+                            : `No FX snapshot rate for ${activeAccount.currencyCode} -> ${regional.reportingCurrencyCode}`
+                      }
+                      rateSummaryText={
+                        foreignEntryPreview.activeRatio
+                          ? `1 ${activeAccount.currencyCode} = ${formatRationalRateDecimal(
+                              foreignEntryPreview.activeRatio.numerator,
+                              foreignEntryPreview.activeRatio.denominator,
+                              6
+                            )} ${regional.reportingCurrencyCode}`
+                          : undefined
+                      }
+                      metaText="Native amount stays in account currency; snapshot locks at save without mutating history."
+                      onPressManualRate={() => setManualFxSheetOpen(true)}
+                    />
+                    <AppInput
+                      testID="tx-fx-rate-input"
+                      label={`Optional Transaction FX Rate (1 ${activeAccount.currencyCode} = ? ${regional.reportingCurrencyCode})`}
+                      value={fxRateText}
+                      onChangeText={(txt) => {
+                        setDirty(true);
+                        setFxRateText(txt);
+                      }}
+                      placeholder="Leave blank to use stored rate for tx date"
+                      keyboardType="decimal-pad"
+                      error={foreignEntryPreview.overrideError ?? undefined}
+                    />
+                  </View>
+                ) : null}
               </View>
             </ListCard>
 
@@ -733,7 +1192,10 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
                 handleSavePress().catch(() => undefined);
               }}
               loading={form.submitting}
-              disabled={form.submitting || isCrossCurrencyTransfer}
+              disabled={
+                form.submitting ||
+                Boolean(isCrossCurrencyTransfer && crossCurrencyPreview?.isBlocked)
+              }
             />
           </>
         )}
@@ -793,6 +1255,26 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
         }}
         onCancel={() => setPendingConfirmations([])}
       />
+
+      <ManualFxRateSheet
+        testID="tx-manual-fx-sheet"
+        visible={manualFxSheetOpen}
+        initialBaseCurrency={activeAccount?.currencyCode ?? 'USD'}
+        initialQuoteCurrency={
+          isCrossCurrencyTransfer && destinationAccount
+            ? destinationAccount.currencyCode
+            : regional.reportingCurrencyCode
+        }
+        initialEffectiveDate={form.values.txDate}
+        onSaved={() => {
+          setManualFxSheetOpen(false);
+          getAppContainer()
+            .ledger.fxUseCases.listRates()
+            .then((next) => setFxRates(next))
+            .catch(() => undefined);
+        }}
+        onClose={() => setManualFxSheetOpen(false)}
+      />
     </View>
   );
 }
@@ -825,4 +1307,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   tagChipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  fxSectionGap: { gap: 10 },
 });

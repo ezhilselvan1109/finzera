@@ -4,7 +4,7 @@
 > **Created Date:** 2026-12-10  
 > **Governing Decision:** `OD-016` — Option B (*Hybrid Local FX Store with Manual Entry/Override + Optional User-Triggered Refresh*)  
 > **Related Audit:** [PHASE_04_PRE_IMPLEMENTATION_AUDIT.md](./PHASE_04_PRE_IMPLEMENTATION_AUDIT.md)  
-> **Approval Gate Status:** **`PENDING OWNER APPROVAL`** — **`MIG-002` (`TSK-0505-01`), `FxConversionPolicy` (`TSK-0505-02`), and FX UI (`TSK-0505-03`) MUST NOT begin until the Project Owner explicitly approves all four contracts below.**
+> **Approval Gate Status:** **`CLOSED — OWNER APPROVED (2026-12-10)`** — Owner explicitly ratified **Contract 1 (`1A + 1B`)**, **Contract 2 (`2A`)**, **Contract 3 (`3A + Rule 3H-ExactDate`)**, and **Contract 4 (`4A`)**. Authorized for sequential execution of `TSK-0505-01`, `TSK-0505-02`, and `TSK-0505-03`.
 
 ---
 
@@ -161,7 +161,7 @@ If a `v1` transaction or foreign transaction in `INR` is viewed while `reporting
 
 | Contract | Decision Required from Project Owner | Recommended Option | Owner Status |
 |---|---|---|---|
-| **Contract 1 — FX Provider** | Approve optional online provider (`1A`: Frankfurter v2, `1B`: Fawaz Ahmed `CC0-1.0` CDN + `pages.dev` mirror, `1A+1B`: Dual Primary+Fallback, or `Manual-Only`) | **`1B` (`@fawazahmed0/currency-api` CDN, `CC0-1.0`) or `1A+1B` (`Frankfurter v2` + CDN Failover)** | **`PENDING APPROVAL`** |
-| **Contract 2 — Cache & Refresh** | Approve refresh trigger (`Manual tap only`, 30s cooldown) & expiry policy (`2A`: `24h` fresh / `24h–7d` explicit Stale badge / `>7d` Unavailable; `2B`: Strict `24h` expiry; `2C`: Never expire) | **`2A` (`24h` Fresh · `<=7d` Warned Stale · `>7d` Unavailable; Manual pinned)** | **`PENDING APPROVAL`** |
-| **Contract 3 — Rate Precedence** | Approve precedence (`3A`: `MANUAL` > `CACHED_PROVIDER`, exact `BigInt` swapped reverse `1/R`, exact tx-date match on historical reporting switch, no silent triangulation) | **`3A` + `Rule 3H-ExactDate`** | **`PENDING APPROVAL`** |
-| **Contract 4 — Missing-Rate UX** | Approve UX fallback priority (`4A`: Native currency truth + full per-currency subtotals + `"Unavailable"` consolidated state + `Save` block without valid cross-currency rate/amount) | **`4A`** | **`PENDING APPROVAL`** |
+| **Contract 1 — FX Provider** | Approve optional online provider (`1A`: Frankfurter v2, `1B`: Fawaz Ahmed `CC0-1.0` CDN + `pages.dev` mirror, `1A+1B`: Dual Primary+Fallback, or `Manual-Only`) | **`1B` (`@fawazahmed0/currency-api` CDN, `CC0-1.0`) or `1A+1B` (`Frankfurter v2` + CDN Failover)** | **`OWNER APPROVED — 1A + 1B (2026-12-10)`** |
+| **Contract 2 — Cache & Refresh** | Approve refresh trigger (`Manual tap only`, 30s cooldown) & expiry policy (`2A`: `24h` fresh / `24h–7d` explicit Stale badge / `>7d` Unavailable; `2B`: Strict `24h` expiry; `2C`: Never expire) | **`2A` (`24h` Fresh · `<=7d` Warned Stale · `>7d` Unavailable; Manual pinned)** | **`OWNER APPROVED — 2A (2026-12-10)`** |
+| **Contract 3 — Rate Precedence** | Approve precedence (`3A`: `MANUAL` > `CACHED_PROVIDER`, exact `BigInt` swapped reverse `1/R`, exact tx-date match on historical reporting switch, no silent triangulation) | **`3A` + `Rule 3H-ExactDate`** | **`OWNER APPROVED — 3A + Rule 3H-ExactDate (2026-12-10)`** |
+| **Contract 4 — Missing-Rate UX** | Approve UX fallback priority (`4A`: Native currency truth + full per-currency subtotals + `"Unavailable"` consolidated state + `Save` block without valid cross-currency rate/amount) | **`4A`** | **`OWNER APPROVED — 4A (2026-12-10)`** |

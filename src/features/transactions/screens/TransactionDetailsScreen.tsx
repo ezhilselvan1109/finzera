@@ -2,13 +2,23 @@ import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { getAppContainer } from '@app/container';
+import { nowUtcIso } from '@core/domain/LocalDate';
 import { useSessionStore } from '@core/session/SessionStore';
 import type { AccountRecord } from '@features/accounts/domain/AccountPolicy';
+import { ManualFxRateSheet } from '@features/fx/components/ManualFxRateSheet';
+import {
+  formatRationalRateDecimal,
+  resolveTransactionReportingAmount,
+  type FxRateEntry,
+} from '@features/fx/domain/FxConversionPolicy';
 import type { RootStackParamList } from '@navigation/types';
 import {
   AppButton,
   ConfirmationModal,
   EmptyState,
+  FxConversionBanner,
+  FxRateDetailSheet,
+  type FxRateDetailItem,
   GradientHeader,
   GradientSurface,
   KeyValueRow,
@@ -45,6 +55,9 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
   const [fromAccount, setFromAccount] = useState<AccountRecord | null>(null);
   const [toAccount, setToAccount] = useState<AccountRecord | null>(null);
   const [activeRefundCount, setActiveRefundCount] = useState(0);
+  const [fxRates, setFxRates] = useState<FxRateEntry[]>([]);
+  const [fxDetailOpen, setFxDetailOpen] = useState(false);
+  const [manualFxOpen, setManualFxOpen] = useState(false);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -52,10 +65,14 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
 
   const loadDetails = useCallback(async () => {
     try {
-      const { txUseCases, accountRepo } = getAppContainer().ledger;
-      const details = await txUseCases.getTransactionDetails(transactionId);
+      const { txUseCases, accountRepo, fxUseCases } = getAppContainer().ledger;
+      const [details, ratesList] = await Promise.all([
+        txUseCases.getTransactionDetails(transactionId),
+        fxUseCases.listRates(),
+      ]);
       setTx(details.transaction);
       setActiveRefundCount(details.activeRefundCount);
+      setFxRates(ratesList);
       if (details.transaction) {
         const [from, to] = await Promise.all([
           accountRepo.getById(details.transaction.accountId),
@@ -158,6 +175,68 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
       : `${signPrefix}${fmtAmount(tx.amountMinor, tx.currencyCode)}`
     : '';
 
+  const isCrossCurrencyTransfer = Boolean(
+    tx &&
+      tx.txType === 'TRANSFER' &&
+      tx.toAmountMinor &&
+      tx.toCurrencyCode &&
+      tx.currencyCode !== tx.toCurrencyCode
+  );
+  const isForeignSingleCurrencyTx = Boolean(
+    tx && tx.txType !== 'TRANSFER' && tx.currencyCode !== regional.reportingCurrencyCode
+  );
+
+  const reportingResolution =
+    tx && isForeignSingleCurrencyTx
+      ? resolveTransactionReportingAmount({
+          transaction: tx,
+          targetReportingCurrencyCode: regional.reportingCurrencyCode,
+          rates: fxRates,
+          referenceNowUtc: nowUtcIso(),
+        })
+      : null;
+
+  let snapshotDetailItem: FxRateDetailItem | null = null;
+  if (tx && isCrossCurrencyTransfer && tx.fxSnapshot.appliedFxNumerator && tx.fxSnapshot.appliedFxDenominator && tx.toCurrencyCode) {
+    snapshotDetailItem = {
+      baseCurrencyCode: tx.currencyCode,
+      quoteCurrencyCode: tx.toCurrencyCode,
+      rateDisplayText: `1 ${tx.currencyCode} = ${formatRationalRateDecimal(
+        BigInt(tx.fxSnapshot.appliedFxNumerator),
+        BigInt(tx.fxSnapshot.appliedFxDenominator),
+        6
+      )} ${tx.toCurrencyCode}`,
+      effectiveDate: tx.fxSnapshot.fxEffectiveDate ?? tx.txDate,
+      retrievedAtUtc: tx.fxSnapshot.fxRetrievedUtc,
+      classificationLabel:
+        tx.fxSnapshot.fxSource === 'EXACT_AMOUNTS'
+          ? 'Exact Cross-Currency Settlement'
+          : 'Immutable Transaction Snapshot',
+      sourceLabel: tx.fxSnapshot.fxProviderName ?? tx.fxSnapshot.fxSource ?? 'Locked at save',
+      freshness: 'MANUAL',
+      isReadOnlySnapshot: true,
+    };
+  } else if (tx && isForeignSingleCurrencyTx && reportingResolution?.available) {
+    snapshotDetailItem = {
+      baseCurrencyCode: tx.currencyCode,
+      quoteCurrencyCode: regional.reportingCurrencyCode,
+      rateDisplayText: `1 ${tx.currencyCode} = ${formatRationalRateDecimal(
+        reportingResolution.rateNumerator,
+        reportingResolution.rateDenominator,
+        6
+      )} ${regional.reportingCurrencyCode}`,
+      effectiveDate: reportingResolution.effectiveDate,
+      retrievedAtUtc: tx.fxSnapshot.fxRetrievedUtc,
+      classificationLabel:
+        reportingResolution.mode === 'IMMUTABLE_SNAPSHOT'
+          ? 'Immutable Transaction Snapshot'
+          : 'Exact-Date Manual Rate',
+      sourceLabel: tx.fxSnapshot.fxProviderName ?? reportingResolution.rateSource,
+      freshness: 'MANUAL',
+      isReadOnlySnapshot: true,
+    };
+  }
+
   return (
     <View style={[styles.flex, { backgroundColor: tokens.colors.background }]}>
       <GradientHeader
@@ -203,6 +282,17 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
               <Text style={{ color: tokens.colors.headerSubtext, fontSize: tokens.typography.bodyLg.fontSize }}>
                 {displayTitle}
               </Text>
+              {!isMasked && isCrossCurrencyTransfer && tx.toAmountMinor && tx.toCurrencyCode ? (
+                <Text style={{ color: tokens.colors.headerSubtext, fontSize: 13, fontWeight: '600' }}>
+                  Destination received {fmtAmount(tx.toAmountMinor, tx.toCurrencyCode)}
+                </Text>
+              ) : !isMasked && isForeignSingleCurrencyTx ? (
+                <Text style={{ color: tokens.colors.headerSubtext, fontSize: 13, fontWeight: '600' }}>
+                  {reportingResolution?.available
+                    ? `≈ ${fmtAmount(reportingResolution.amountMinor, regional.reportingCurrencyCode)} (${regional.reportingCurrencyCode})`
+                    : `${regional.reportingCurrencyCode} historical conversion unavailable`}
+                </Text>
+              ) : null}
             </GradientSurface>
 
             <ListCard>
@@ -222,7 +312,25 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
                 {tx.txType === 'TRANSFER' && tx.toAccountName ? (
                   <KeyValueRow
                     label="To Account"
-                    value={`${tx.toAccountName}${tx.toAccountIsArchived ? ' (Archived)' : ''}`}
+                    value={`${tx.toAccountName}${tx.toAccountIsArchived ? ' (Archived)' : ''} (${tx.toCurrencyCode ?? tx.currencyCode})`}
+                  />
+                ) : null}
+                {isCrossCurrencyTransfer && tx.toAmountMinor && tx.toCurrencyCode ? (
+                  <>
+                    <KeyValueRow
+                      label="Sent (Source)"
+                      value={fmtAmount(tx.amountMinor, tx.currencyCode)}
+                    />
+                    <KeyValueRow
+                      label="Received (Destination)"
+                      value={fmtAmount(tx.toAmountMinor, tx.toCurrencyCode)}
+                    />
+                  </>
+                ) : null}
+                {tx.feeMinor && tx.feeMinor > 0 ? (
+                  <KeyValueRow
+                    label="Transfer Fee"
+                    value={fmtAmount(tx.feeMinor, tx.feeCurrencyCode ?? tx.currencyCode)}
                   />
                 ) : null}
                 {tx.categoryName ? (
@@ -245,6 +353,26 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
                 {tx.notes ? <KeyValueRow label="Notes" value={tx.notes} /> : null}
               </View>
             </ListCard>
+
+            {snapshotDetailItem ? (
+              <FxConversionBanner
+                testID="tx-detail-fx-banner"
+                mode="CONVERTED"
+                freshness="MANUAL"
+                title={snapshotDetailItem.classificationLabel}
+                rateSummaryText={snapshotDetailItem.rateDisplayText}
+                metaText={`Tx Date ${tx.txDate} · Source: ${snapshotDetailItem.sourceLabel}`}
+                onPressDetails={() => setFxDetailOpen(true)}
+              />
+            ) : isForeignSingleCurrencyTx ? (
+              <FxConversionBanner
+                testID="tx-detail-fx-banner"
+                mode="UNAVAILABLE"
+                title={`No historical FX rate for ${tx.currencyCode} -> ${regional.reportingCurrencyCode}`}
+                metaText={`Rule 3H-ExactDate: original ${fmtAmount(tx.amountMinor, tx.currencyCode)} preserved; enter an exact-date rate for ${tx.txDate}.`}
+                onPressManualRate={() => setManualFxOpen(true)}
+              />
+            ) : null}
 
             <View style={styles.actionsRow}>
               <View style={styles.actionItem}>
@@ -301,6 +429,28 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
             handleConfirmDelete().catch(() => undefined);
           }}
           onCancel={() => setDeleteConfirmOpen(false)}
+        />
+      ) : null}
+
+      <FxRateDetailSheet
+        testID="tx-detail-fx-sheet"
+        visible={fxDetailOpen}
+        item={snapshotDetailItem}
+        onClose={() => setFxDetailOpen(false)}
+      />
+
+      {tx ? (
+        <ManualFxRateSheet
+          testID="tx-detail-manual-fx-sheet"
+          visible={manualFxOpen}
+          initialBaseCurrency={tx.currencyCode}
+          initialQuoteCurrency={regional.reportingCurrencyCode}
+          initialEffectiveDate={tx.txDate}
+          onSaved={() => {
+            setManualFxOpen(false);
+            loadDetails().catch(() => undefined);
+          }}
+          onClose={() => setManualFxOpen(false)}
         />
       ) : null}
     </View>

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { DatabaseError, MigrationError } from '@core/errors/AppError';
 import { MigrationRunner } from '@database/MigrationRunner';
 import { TransactionManager } from '@database/TransactionManager';
-import { DATABASE_MIGRATIONS } from '@database/migrations';
+import { migration0001InitialV1Schema } from '@database/migrations';
 import type { DatabaseMigration } from '@database/migrations/types';
 import { NodeSQLiteConnection } from '../../helpers/nodeSqliteConnection';
 
@@ -37,7 +37,7 @@ describe('MIG-001 Schema, MigrationRunner & TransactionManager (TC-FND-003, TC-F
     const db = new NodeSQLiteConnection(':memory:');
     try {
       const txManager = new TransactionManager(db);
-      const runner = new MigrationRunner(db, txManager, DATABASE_MIGRATIONS);
+      const runner = new MigrationRunner(db, txManager, [migration0001InitialV1Schema]);
 
       const v1 = await runner.runPendingMigrations();
       expect(v1).toBe(1);
@@ -81,7 +81,7 @@ describe('MIG-001 Schema, MigrationRunner & TransactionManager (TC-FND-003, TC-F
     const db = new NodeSQLiteConnection(':memory:');
     try {
       const txManager = new TransactionManager(db);
-      const runner = new MigrationRunner(db, txManager, DATABASE_MIGRATIONS);
+      const runner = new MigrationRunner(db, txManager, [migration0001InitialV1Schema]);
       await runner.runPendingMigrations();
 
       const now = '2026-12-09T10:00:00.000Z';
@@ -137,7 +137,7 @@ describe('MIG-001 Schema, MigrationRunner & TransactionManager (TC-FND-003, TC-F
     const db = new NodeSQLiteConnection(dbPath);
     try {
       const txManager = new TransactionManager(db);
-      const r1 = new MigrationRunner(db, txManager, DATABASE_MIGRATIONS);
+      const r1 = new MigrationRunner(db, txManager, [migration0001InitialV1Schema]);
       await r1.runPendingMigrations();
 
       const cleaned: string[] = [];
@@ -151,7 +151,7 @@ describe('MIG-001 Schema, MigrationRunner & TransactionManager (TC-FND-003, TC-F
         },
       };
 
-      const r2 = new MigrationRunner(db, txManager, [...DATABASE_MIGRATIONS, failingV2], {
+      const r2 = new MigrationRunner(db, txManager, [migration0001InitialV1Schema, failingV2], {
         async createPreMigrationBackup() {
           await db.exportConsistentSnapshotAsync(snapPath);
           return snapPath;
@@ -184,7 +184,7 @@ describe('MIG-001 Schema, MigrationRunner & TransactionManager (TC-FND-003, TC-F
     const db = new NodeSQLiteConnection(':memory:');
     try {
       const txManager = new TransactionManager(db);
-      const runner = new MigrationRunner(db, txManager, DATABASE_MIGRATIONS);
+      const runner = new MigrationRunner(db, txManager, [migration0001InitialV1Schema]);
       await runner.runPendingMigrations();
 
       // Nested guard

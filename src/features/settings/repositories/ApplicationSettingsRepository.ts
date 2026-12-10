@@ -15,6 +15,36 @@ const APPEARANCE_PREFS_KEY = 'appearance_preferences_v1';
 const REGIONAL_PREFS_KEY = 'regional_preferences_v1';
 const SECURITY_PREFS_KEY = 'security_preferences_v1';
 const ONBOARDING_COMPLETED_KEY = 'onboarding_completed';
+const FX_REFRESH_METADATA_KEY = 'fx_refresh_metadata_v1';
+
+export type FxRefreshStatus = 'NEVER' | 'SUCCESS' | 'FAILED' | 'OFFLINE';
+
+export interface FxRefreshMetadata {
+  readonly status: FxRefreshStatus;
+  readonly lastAttemptUtc: string | null;
+  readonly lastSuccessUtc: string | null;
+  readonly providerId: string | null;
+  readonly providerName: string | null;
+  readonly lastErrorMessage: string | null;
+}
+
+export const DEFAULT_FX_REFRESH_METADATA: FxRefreshMetadata = {
+  status: 'NEVER',
+  lastAttemptUtc: null,
+  lastSuccessUtc: null,
+  providerId: null,
+  providerName: null,
+  lastErrorMessage: null,
+};
+
+const fxRefreshMetadataSchema = z.object({
+  status: z.enum(['NEVER', 'SUCCESS', 'FAILED', 'OFFLINE']).default('NEVER'),
+  lastAttemptUtc: z.string().nullable().default(null),
+  lastSuccessUtc: z.string().nullable().default(null),
+  providerId: z.string().nullable().default(null),
+  providerName: z.string().nullable().default(null),
+  lastErrorMessage: z.string().nullable().default(null),
+});
 
 const FORBIDDEN_SECRET_PATTERNS = [
   'pin',
@@ -80,9 +110,10 @@ export class ApplicationSettingsRepository extends BaseRepository {
     }
   }
 
-  async getSettingJson(key: string): Promise<string | null> {
+  async getSettingJson(key: string, conn?: SQLiteConnection): Promise<string | null> {
     this.assertSafeSettingKey(key);
-    const row = await this.db.getFirstAsync<{ value_json: string }>(
+    const runner = conn ?? this.db;
+    const row = await runner.getFirstAsync<{ value_json: string }>(
       `SELECT value_json FROM app_settings WHERE key = ?;`,
       [key]
     );
@@ -136,9 +167,13 @@ export class ApplicationSettingsRepository extends BaseRepository {
     await this.setSettingJson(ONBOARDING_COMPLETED_KEY, completed ? 1 : 0);
   }
 
-  async loadPreferences(): Promise<UserPreferences> {
+  async loadPreferencesInConnection(conn: SQLiteConnection): Promise<UserPreferences> {
+    return this.loadPreferences(conn);
+  }
+
+  async loadPreferences(conn?: SQLiteConnection): Promise<UserPreferences> {
     let appearance = DEFAULT_USER_PREFERENCES.appearance;
-    const rawAppearance = await this.getSettingJson(APPEARANCE_PREFS_KEY);
+    const rawAppearance = await this.getSettingJson(APPEARANCE_PREFS_KEY, conn);
     if (rawAppearance) {
       try {
         const parsed = appearancePrefsSchema.safeParse(JSON.parse(rawAppearance));
@@ -151,7 +186,7 @@ export class ApplicationSettingsRepository extends BaseRepository {
     }
 
     let regional = DEFAULT_USER_PREFERENCES.regional;
-    const rawRegional = await this.getSettingJson(REGIONAL_PREFS_KEY);
+    const rawRegional = await this.getSettingJson(REGIONAL_PREFS_KEY, conn);
     if (rawRegional) {
       try {
         const parsed = regionalPrefsSchema.safeParse(JSON.parse(rawRegional));
@@ -164,7 +199,7 @@ export class ApplicationSettingsRepository extends BaseRepository {
     }
 
     let security = DEFAULT_USER_PREFERENCES.security;
-    const rawSecurity = await this.getSettingJson(SECURITY_PREFS_KEY);
+    const rawSecurity = await this.getSettingJson(SECURITY_PREFS_KEY, conn);
     if (rawSecurity) {
       try {
         const parsed = securityPrefsSchema.safeParse(JSON.parse(rawSecurity));
@@ -237,6 +272,44 @@ export class ApplicationSettingsRepository extends BaseRepository {
       throw new ValidationError(validated.error.issues[0]?.message ?? 'Invalid security preferences.');
     }
     await this.setSettingJson(SECURITY_PREFS_KEY, validated.data);
+    return validated.data;
+  }
+
+  async loadFxRefreshMetadata(): Promise<FxRefreshMetadata> {
+    const raw = await this.getSettingJson(FX_REFRESH_METADATA_KEY);
+    if (!raw) {
+      return DEFAULT_FX_REFRESH_METADATA;
+    }
+    try {
+      const parsed = fxRefreshMetadataSchema.safeParse(JSON.parse(raw));
+      return parsed.success ? parsed.data : DEFAULT_FX_REFRESH_METADATA;
+    } catch {
+      return DEFAULT_FX_REFRESH_METADATA;
+    }
+  }
+
+  async saveFxRefreshMetadataInConnection(
+    conn: SQLiteConnection,
+    metadata: FxRefreshMetadata
+  ): Promise<FxRefreshMetadata> {
+    const validated = fxRefreshMetadataSchema.safeParse(metadata);
+    if (!validated.success) {
+      throw new ValidationError(
+        validated.error.issues[0]?.message ?? 'Invalid FX refresh metadata.'
+      );
+    }
+    await this.setSettingJsonInConnection(conn, FX_REFRESH_METADATA_KEY, validated.data);
+    return validated.data;
+  }
+
+  async saveFxRefreshMetadata(metadata: FxRefreshMetadata): Promise<FxRefreshMetadata> {
+    const validated = fxRefreshMetadataSchema.safeParse(metadata);
+    if (!validated.success) {
+      throw new ValidationError(
+        validated.error.issues[0]?.message ?? 'Invalid FX refresh metadata.'
+      );
+    }
+    await this.setSettingJson(FX_REFRESH_METADATA_KEY, validated.data);
     return validated.data;
   }
 }

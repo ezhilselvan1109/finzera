@@ -32,3 +32,5 @@ export * from './FloatingActionButton';
 export * from './ProgressBar';
 export * from './UndoSnackbar';
 export * from './CurrencyPickerSheet';
+export * from './FxConversionBanner';
+export * from './FxRateDetailSheet';

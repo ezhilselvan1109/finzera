@@ -7,9 +7,12 @@ import { parseLocalDate } from '@core/domain/LocalDate';
 import { toMoneyMinorUnits } from '@core/domain/MoneyMinorUnits';
 import { useSessionStore } from '@core/session/SessionStore';
 import type { RootStackParamList } from '@navigation/types';
+import { FxRatesManagerModal } from '@features/fx/components/FxRatesManagerModal';
 import {
   AppButton,
+  AppIcon,
   AppInput,
+  CurrencyPickerSheet,
   GradientHeader,
   KeyValueRow,
   ListCard,
@@ -20,6 +23,7 @@ import {
   SettingsRow,
   StateBanner,
 } from '@shared/components';
+import { getCurrencyCatalogItem } from '@shared/constants/currencies';
 import { useControlledForm } from '@shared/hooks/useControlledForm';
 import {
   LocalDateFormatter,
@@ -38,18 +42,9 @@ import {
   type ThemeMode,
 } from '@theme/theme';
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Settings'>;
+import { Pressable } from 'react-native';
 
-const CURRENCY_OPTIONS = [
-  { value: 'INR', label: 'INR (₹) — Indian Rupee', description: '2 decimals' },
-  { value: 'USD', label: 'USD ($) — US Dollar', description: '2 decimals' },
-  { value: 'EUR', label: 'EUR (€) — Euro', description: '2 decimals' },
-  { value: 'GBP', label: 'GBP (£) — British Pound', description: '2 decimals' },
-  { value: 'JPY', label: 'JPY (¥) — Japanese Yen', description: '0 decimals' },
-  { value: 'KWD', label: 'KWD (KD) — Kuwaiti Dinar', description: '3 decimals' },
-  { value: 'AED', label: 'AED — UAE Dirham', description: '2 decimals' },
-  { value: 'SGD', label: 'SGD (S$) — Singapore Dollar', description: '2 decimals' },
-] as const;
+type Props = NativeStackScreenProps<RootStackParamList, 'Settings'>;
 
 const ACCENT_OPTIONS: readonly { value: AccentPresetKey; label: string }[] = [
   { value: 'violet', label: 'Finzera Violet (Default)' },
@@ -88,6 +83,8 @@ export function SettingsScreen({ navigation }: Props) {
   const isMasked = hideSessionOverride ?? security.hideBalances;
 
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [pickingCurrencyFor, setPickingCurrencyFor] = useState<'REPORTING' | 'DEFAULT_ACCOUNT' | null>(null);
+  const [fxModalOpen, setFxModalOpen] = useState(false);
 
   const profileForm = useControlledForm(
     { displayName: regional.displayName },
@@ -261,24 +258,76 @@ export function SettingsScreen({ navigation }: Props) {
           <View style={{ gap: tokens.spacing.mdCompact }}>
             <KeyValueRow label="Format Preview" value={`${sampleAmount} · ${sampleDate}`} numeric />
 
-            <SelectDropdown
-              testID="settings-reporting-currency"
-              label="Reporting Currency (OD-011)"
-              value={regional.reportingCurrencyCode}
-              options={CURRENCY_OPTIONS}
-              onSelect={(v) => {
-                updateRegional({ reportingCurrencyCode: v }).catch(() => undefined);
-              }}
-            />
+            <View style={{ gap: 6 }}>
+              <Text style={{ color: tokens.colors.textSecondary, fontSize: tokens.typography.labelMd.fontSize, fontWeight: '600' }}>
+                Reporting Currency (OD-011)
+              </Text>
+              <Pressable
+                testID="settings-reporting-currency"
+                accessibilityRole="button"
+                accessibilityLabel="Select reporting currency"
+                onPress={() => setPickingCurrencyFor('REPORTING')}
+                style={{
+                  minHeight: tokens.minTouchTargetDp,
+                  borderWidth: 1,
+                  borderColor: tokens.colors.border,
+                  borderRadius: tokens.radius.md,
+                  backgroundColor: tokens.colors.inputBackground,
+                  paddingHorizontal: 14,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <Text style={{ color: tokens.colors.textPrimary, fontWeight: '600' }}>
+                  {regional.reportingCurrencyCode}{' '}
+                  {(() => {
+                    const item = getCurrencyCatalogItem(regional.reportingCurrencyCode);
+                    return item ? `(${item.symbol}) — ${item.name} (${item.minorUnits} dec)` : '';
+                  })()}
+                </Text>
+                <AppIcon name="chevronDown" size={18} color={tokens.colors.textMuted} />
+              </Pressable>
+            </View>
 
-            <SelectDropdown
-              testID="settings-default-account-currency"
-              label="Default Account Currency"
-              value={regional.defaultAccountCurrencyCode}
-              options={CURRENCY_OPTIONS}
-              onSelect={(v) => {
-                updateRegional({ defaultAccountCurrencyCode: v }).catch(() => undefined);
-              }}
+            <View style={{ gap: 6 }}>
+              <Text style={{ color: tokens.colors.textSecondary, fontSize: tokens.typography.labelMd.fontSize, fontWeight: '600' }}>
+                Default Account Currency
+              </Text>
+              <Pressable
+                testID="settings-default-account-currency"
+                accessibilityRole="button"
+                accessibilityLabel="Select default account currency"
+                onPress={() => setPickingCurrencyFor('DEFAULT_ACCOUNT')}
+                style={{
+                  minHeight: tokens.minTouchTargetDp,
+                  borderWidth: 1,
+                  borderColor: tokens.colors.border,
+                  borderRadius: tokens.radius.md,
+                  backgroundColor: tokens.colors.inputBackground,
+                  paddingHorizontal: 14,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <Text style={{ color: tokens.colors.textPrimary, fontWeight: '600' }}>
+                  {regional.defaultAccountCurrencyCode}{' '}
+                  {(() => {
+                    const item = getCurrencyCatalogItem(regional.defaultAccountCurrencyCode);
+                    return item ? `(${item.symbol}) — ${item.name} (${item.minorUnits} dec)` : '';
+                  })()}
+                </Text>
+                <AppIcon name="chevronDown" size={18} color={tokens.colors.textMuted} />
+              </Pressable>
+            </View>
+
+            <SettingsRow
+              icon="globe"
+              title="Exchange Rates & Manual Overrides"
+              subtitle="View cached rates, enter manual rate, or refresh online (OD-016)"
+              testID="settings-fx-manage-row"
+              onPress={() => setFxModalOpen(true)}
             />
 
             <SelectDropdown<DateFormatOption>
@@ -429,6 +478,37 @@ export function SettingsScreen({ navigation }: Props) {
           onPress={() => navigation.navigate('SecurityAndPrivacy')}
         />
       </PageSurface>
+
+      <CurrencyPickerSheet
+        visible={pickingCurrencyFor !== null}
+        title={
+          pickingCurrencyFor === 'REPORTING'
+            ? 'Select Reporting Currency'
+            : 'Select Default Account Currency'
+        }
+        selectedCurrencyCode={
+          pickingCurrencyFor === 'REPORTING'
+            ? regional.reportingCurrencyCode
+            : regional.defaultAccountCurrencyCode
+        }
+        onSelectCurrency={(code) => {
+          if (pickingCurrencyFor === 'REPORTING') {
+            updateRegional({ reportingCurrencyCode: code }).catch(() => undefined);
+          } else {
+            updateRegional({ defaultAccountCurrencyCode: code }).catch(() => undefined);
+          }
+        }}
+        onClose={() => setPickingCurrencyFor(null)}
+        testID="settings-currency-picker-sheet"
+      />
+
+      <FxRatesManagerModal
+        visible={fxModalOpen}
+        reportingCurrencyCode={regional.reportingCurrencyCode}
+        accountCurrencies={[]}
+        onRatesChanged={() => undefined}
+        onClose={() => setFxModalOpen(false)}
+      />
     </View>
   );
 }

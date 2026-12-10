@@ -2,10 +2,20 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { getAppContainer } from '@app/container';
-import { todayLocalDate, type LocalDate } from '@core/domain/LocalDate';
+import { nowUtcIso, todayLocalDate, type LocalDate } from '@core/domain/LocalDate';
+import {
+  addMinorUnits,
+  subtractMinorUnits,
+  toMoneyMinorUnits,
+} from '@core/domain/MoneyMinorUnits';
 import { useSessionStore } from '@core/session/SessionStore';
 import type { AccountRecord } from '@features/accounts/domain/AccountPolicy';
 import type { CategoryRecord } from '@features/categories/domain/CategoryPolicy';
+import { ManualFxRateSheet } from '@features/fx/components/ManualFxRateSheet';
+import {
+  resolveTransactionReportingAmount,
+  type FxRateEntry,
+} from '@features/fx/domain/FxConversionPolicy';
 import type { TagRecord } from '@features/tags/domain/TagPolicy';
 import type { RootStackParamList } from '@navigation/types';
 import {
@@ -13,6 +23,7 @@ import {
   EmptyState,
   FilterChipGroup,
   FloatingActionButton,
+  FxConversionBanner,
   GradientHeader,
   IconButton,
   ListCard,
@@ -89,6 +100,11 @@ export function TransactionsListScreen({ navigation }: TransactionsListScreenPro
   const [accounts, setAccounts] = useState<AccountRecord[]>([]);
   const [categories, setCategories] = useState<CategoryRecord[]>([]);
   const [tags, setTags] = useState<TagRecord[]>([]);
+  const [fxRates, setFxRates] = useState<FxRateEntry[]>([]);
+  const [manualFxContext, setManualFxContext] = useState<{
+    baseCurrency: string;
+    txDate: LocalDate;
+  } | null>(null);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -106,9 +122,9 @@ export function TransactionsListScreen({ navigation }: TransactionsListScreenPro
 
   const loadLedger = useCallback(async () => {
     try {
-      const { txUseCases, accountUseCases, categoryUseCases, tagUseCases } =
+      const { txUseCases, accountUseCases, categoryUseCases, tagUseCases, fxUseCases } =
         getAppContainer().ledger;
-      const [ledgerRes, accList, catList, tagList] = await Promise.all([
+      const [ledgerRes, accList, catList, tagList, ratesList] = await Promise.all([
         txUseCases.queryLedger({
           typeTab,
           startDate: filterSpec.fromDate ? null : activeRange.startDate,
@@ -119,6 +135,7 @@ export function TransactionsListScreen({ navigation }: TransactionsListScreenPro
         accountUseCases.listAccounts({ includeArchived: true }),
         categoryUseCases.listCategories({ includeArchived: true }),
         tagUseCases.listTags(),
+        fxUseCases.listRates(),
       ]);
 
       setItems(ledgerRes.items);
@@ -126,6 +143,7 @@ export function TransactionsListScreen({ navigation }: TransactionsListScreenPro
       setAccounts(accList);
       setCategories(catList);
       setTags(tagList);
+      setFxRates(ratesList);
       setErrorMessage(null);
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Unable to load transactions.');
@@ -172,17 +190,66 @@ export function TransactionsListScreen({ navigation }: TransactionsListScreenPro
   }, [items]);
 
   const activeFilterCount = countActiveFilterFacets(filterSpec);
-  const reportingCashflow = cashflowByCurrency.find(
-    (c) => c.currencyCode === regional.reportingCurrencyCode
-  ) ?? {
-    currencyCode: regional.reportingCurrencyCode,
-    incomeMinor: 0,
-    expenseMinor: 0,
-    netSavingsMinor: 0,
-  };
   const hasMixedCurrencies = cashflowByCurrency.some(
     (c) => c.currencyCode !== regional.reportingCurrencyCode
   );
+
+  const historicalCashflowSummary = useMemo(() => {
+    const referenceNowUtc = nowUtcIso();
+    const rowResolution = new Map<
+      string,
+      ReturnType<typeof resolveTransactionReportingAmount>
+    >();
+
+    let consolidatedIncomeMinor = toMoneyMinorUnits(0);
+    let consolidatedExpenseMinor = toMoneyMinorUnits(0);
+    let missingHistoricalSample: { baseCurrency: string; txDate: LocalDate } | null = null;
+
+    for (const row of items) {
+      if (row.txType === 'TRANSFER') {
+        continue;
+      }
+      const res = resolveTransactionReportingAmount({
+        transaction: row,
+        targetReportingCurrencyCode: regional.reportingCurrencyCode,
+        rates: fxRates,
+        referenceNowUtc,
+      });
+      rowResolution.set(row.id, res);
+
+      if (row.txType === 'INCOME' || row.txType === 'REFUND') {
+        if (res.available) {
+          consolidatedIncomeMinor = addMinorUnits(consolidatedIncomeMinor, res.amountMinor);
+        } else if (!missingHistoricalSample) {
+          missingHistoricalSample = { baseCurrency: row.currencyCode, txDate: row.txDate };
+        }
+      } else if (row.txType === 'EXPENSE' || row.txType === 'ADJUSTMENT') {
+        if (res.available) {
+          consolidatedExpenseMinor = addMinorUnits(consolidatedExpenseMinor, res.amountMinor);
+        } else if (!missingHistoricalSample) {
+          missingHistoricalSample = { baseCurrency: row.currencyCode, txDate: row.txDate };
+        }
+      }
+    }
+
+    const consolidatedNetMinor = subtractMinorUnits(
+      consolidatedIncomeMinor,
+      consolidatedExpenseMinor
+    );
+    const foreignCount = cashflowByCurrency.filter(
+      (c) => c.currencyCode !== regional.reportingCurrencyCode
+    ).length;
+
+    return {
+      rowResolution,
+      consolidatedAvailable: missingHistoricalSample === null,
+      consolidatedIncomeMinor,
+      consolidatedExpenseMinor,
+      consolidatedNetMinor,
+      missingHistoricalSample,
+      hasForeignActivity: hasMixedCurrencies || foreignCount > 0,
+    };
+  }, [cashflowByCurrency, fxRates, hasMixedCurrencies, items, regional.reportingCurrencyCode]);
 
   const periodLabel =
     periodMode === 'DAY'
@@ -327,33 +394,72 @@ export function TransactionsListScreen({ navigation }: TransactionsListScreenPro
           </View>
         ) : null}
 
-        {hasMixedCurrencies ? (
-          <StateBanner
-            kind="info"
-            title="Multi-currency subtotals active"
-            description="Showing per-currency KPI totals without mixing distinct currencies until PHASE-04 FX conversion."
+        {historicalCashflowSummary.hasForeignActivity ? (
+          <FxConversionBanner
+            testID="transactions-fx-banner"
+            mode={historicalCashflowSummary.consolidatedAvailable ? 'CONVERTED' : 'UNAVAILABLE'}
+            freshness={historicalCashflowSummary.consolidatedAvailable ? 'MANUAL' : undefined}
+            title={
+              historicalCashflowSummary.consolidatedAvailable
+                ? `Period KPIs consolidated in ${regional.reportingCurrencyCode} using tx-date snapshots`
+                : `Missing historical FX rate for ${historicalCashflowSummary.missingHistoricalSample?.baseCurrency ?? 'foreign'} (${historicalCashflowSummary.missingHistoricalSample?.txDate ?? ''})`
+            }
+            metaText={
+              historicalCashflowSummary.consolidatedAvailable
+                ? 'Original currencies remain preserved per entry; historical snapshots never rewrite on rate refresh.'
+                : 'Rule 3H-ExactDate: enter a manual rate for the exact transaction date or view per-currency subtotals below.'
+            }
+            onPressManualRate={
+              historicalCashflowSummary.missingHistoricalSample
+                ? () => setManualFxContext(historicalCashflowSummary.missingHistoricalSample)
+                : undefined
+            }
           />
         ) : null}
 
         <View style={styles.kpiRow}>
           <View style={styles.kpiCard}>
             <MetricCard
+              testID="transactions-kpi-income"
               label="Income"
-              value={fmtAmount(reportingCashflow.incomeMinor, reportingCashflow.currencyCode)}
+              value={
+                historicalCashflowSummary.consolidatedAvailable
+                  ? fmtAmount(
+                      historicalCashflowSummary.consolidatedIncomeMinor,
+                      regional.reportingCurrencyCode
+                    )
+                  : 'Unavailable'
+              }
               tone="income"
             />
           </View>
           <View style={styles.kpiCard}>
             <MetricCard
+              testID="transactions-kpi-expense"
               label="Expense"
-              value={fmtAmount(reportingCashflow.expenseMinor, reportingCashflow.currencyCode)}
+              value={
+                historicalCashflowSummary.consolidatedAvailable
+                  ? fmtAmount(
+                      historicalCashflowSummary.consolidatedExpenseMinor,
+                      regional.reportingCurrencyCode
+                    )
+                  : 'Unavailable'
+              }
               tone="expense"
             />
           </View>
           <View style={styles.kpiCard}>
             <MetricCard
+              testID="transactions-kpi-net"
               label="Net"
-              value={fmtAmount(reportingCashflow.netSavingsMinor, reportingCashflow.currencyCode)}
+              value={
+                historicalCashflowSummary.consolidatedAvailable
+                  ? fmtAmount(
+                      historicalCashflowSummary.consolidatedNetMinor,
+                      regional.reportingCurrencyCode
+                    )
+                  : 'Unavailable'
+              }
               tone="transfer"
             />
           </View>
@@ -435,6 +541,23 @@ export function TransactionsListScreen({ navigation }: TransactionsListScreenPro
                   ? '••••••'
                   : `${txKind === 'INCOME' ? '+' : txKind === 'EXPENSE' ? '-' : ''}${fmtAmount(row.amountMinor, row.currencyCode)}`;
 
+                let convertedSubtitle: string | undefined;
+                if (!isMasked) {
+                  if (
+                    row.txType === 'TRANSFER' &&
+                    row.toAmountMinor &&
+                    row.toCurrencyCode &&
+                    row.currencyCode !== row.toCurrencyCode
+                  ) {
+                    convertedSubtitle = `-> ${fmtAmount(row.toAmountMinor, row.toCurrencyCode)}`;
+                  } else if (row.currencyCode !== regional.reportingCurrencyCode) {
+                    const resolved = historicalCashflowSummary.rowResolution.get(row.id);
+                    convertedSubtitle = resolved?.available
+                      ? `≈ ${fmtAmount(resolved.amountMinor, regional.reportingCurrencyCode)}`
+                      : 'Rate unavailable';
+                  }
+                }
+
                 return (
                   <View
                     key={row.id}
@@ -450,6 +573,7 @@ export function TransactionsListScreen({ navigation }: TransactionsListScreenPro
                       title={title}
                       subtitle={subtitle}
                       formattedAmount={formatted}
+                      convertedSubtitle={convertedSubtitle}
                       txKind={txKind}
                       icon={(row.categoryIconName as AppIconName | undefined) ?? undefined}
                       onPress={() =>
@@ -499,6 +623,19 @@ export function TransactionsListScreen({ navigation }: TransactionsListScreenPro
         onApply={setFilterSpec}
         onReset={() => setFilterSpec(EMPTY_TRANSACTION_FILTER_SPEC)}
         onClose={() => setFilterSheetOpen(false)}
+      />
+
+      <ManualFxRateSheet
+        testID="transactions-manual-fx-sheet"
+        visible={Boolean(manualFxContext)}
+        initialBaseCurrency={manualFxContext?.baseCurrency ?? 'USD'}
+        initialQuoteCurrency={regional.reportingCurrencyCode}
+        initialEffectiveDate={manualFxContext?.txDate}
+        onSaved={() => {
+          setManualFxContext(null);
+          loadLedger().catch(() => undefined);
+        }}
+        onClose={() => setManualFxContext(null)}
       />
     </View>
   );

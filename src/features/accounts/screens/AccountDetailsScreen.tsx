@@ -1,8 +1,16 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { getAppContainer } from '@app/container';
+import { nowUtcIso, parseUtcIsoTimestamp } from '@core/domain/LocalDate';
 import { useSessionStore } from '@core/session/SessionStore';
+import { ManualFxRateSheet } from '@features/fx/components/ManualFxRateSheet';
+import {
+  convertMinorUnitsWithLookup,
+  formatRationalRateDecimal,
+  resolveCurrentValuationRate,
+  type FxRateEntry,
+} from '@features/fx/domain/FxConversionPolicy';
 import {
   getDisplayTitleForTransaction,
   type TransactionRecord,
@@ -13,6 +21,8 @@ import {
   AppButton,
   ConfirmationModal,
   EmptyState,
+  FxConversionBanner,
+  FxRateDetailSheet,
   GradientHeader,
   GradientSurface,
   KeyValueRow,
@@ -23,6 +33,7 @@ import {
   StateBanner,
   StatusPill,
   TransactionRow,
+  type FxRateDetailItem,
 } from '@shared/components';
 import { LocalDateFormatter, MoneyFormatter } from '@shared/utils/uiFormatters';
 import { useAppTheme } from '@theme/theme';
@@ -47,21 +58,27 @@ export function AccountDetailsScreen({ navigation, route }: Props) {
 
   const [account, setAccount] = useState<AccountRecord | null>(null);
   const [accountTransactions, setAccountTransactions] = useState<TransactionRecord[]>([]);
+  const [fxRates, setFxRates] = useState<FxRateEntry[]>([]);
   const [referenceCount, setReferenceCount] = useState(0);
   const [confirmArchiveOpen, setConfirmArchiveOpen] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [fxRefreshing, setFxRefreshing] = useState(false);
+  const [fxDetailItem, setFxDetailItem] = useState<FxRateDetailItem | null>(null);
+  const [manualFxOpen, setManualFxOpen] = useState(false);
 
   const loadDetails = useCallback(async () => {
     try {
-      const { accountUseCases, txUseCases } = getAppContainer().ledger;
-      const [res, txList] = await Promise.all([
+      const { accountUseCases, txUseCases, fxUseCases } = getAppContainer().ledger;
+      const [res, txList, rates] = await Promise.all([
         accountUseCases.getAccountDetails(accountId),
         txUseCases.listTransactionsForAccount(accountId, 15),
+        fxUseCases.listRates(),
       ]);
       setAccount(res.account);
       setReferenceCount(res.referenceCount);
       setAccountTransactions(txList);
+      setFxRates(rates);
       setErrorMessage(null);
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Unable to load account details.');
@@ -120,6 +137,34 @@ export function AccountDetailsScreen({ navigation, route }: Props) {
       presetAmountMinor: prefill.presetAmountMinor,
       presetTitle: `Card Payment — ${account.name}`,
     });
+  };
+
+  const currentFxEval = useMemo(() => {
+    if (!account || account.currencyCode === regional.reportingCurrencyCode) return null;
+    const nowRef = parseUtcIsoTimestamp(nowUtcIso());
+    const lookup = resolveCurrentValuationRate({
+      fromCurrencyCode: account.currencyCode,
+      toCurrencyCode: regional.reportingCurrencyCode,
+      rates: fxRates,
+      referenceNowUtc: nowRef,
+    });
+    const valMinor = account.accountType === 'CREDIT_CARD' ? account.outstandingMinor : account.currentBalanceMinor;
+    const conv = convertMinorUnitsWithLookup(valMinor, lookup);
+    return { lookup, conv };
+  }, [account, fxRates, regional.reportingCurrencyCode]);
+
+  const handleRefreshAccountFx = async () => {
+    if (!account) return;
+    setFxRefreshing(true);
+    try {
+      await getAppContainer().ledger.fxUseCases.refreshRates({
+        baseCurrencyCode: regional.reportingCurrencyCode,
+        quoteCurrencyCodes: [account.currencyCode],
+      });
+      await loadDetails();
+    } finally {
+      setFxRefreshing(false);
+    }
   };
 
   if (!account) {
@@ -213,6 +258,56 @@ export function AccountDetailsScreen({ navigation, route }: Props) {
             </View>
           ) : null}
         </GradientSurface>
+
+        {currentFxEval ? (
+          <FxConversionBanner
+            testID="account-detail-fx-banner"
+            mode={currentFxEval.conv.available ? 'CONVERTED' : 'UNAVAILABLE'}
+            freshness={
+              currentFxEval.lookup.available
+                ? currentFxEval.lookup.freshness
+                : currentFxEval.lookup.reason === 'EXPIRED'
+                  ? 'EXPIRED'
+                  : undefined
+            }
+            title={
+              currentFxEval.conv.available
+                ? `≈ ${fmt(currentFxEval.conv.convertedAmountMinor, regional.reportingCurrencyCode)} (${regional.reportingCurrencyCode})`
+                : `Reporting valuation unavailable (${account.currencyCode} -> ${regional.reportingCurrencyCode})`
+            }
+            rateSummaryText={
+              currentFxEval.lookup.available
+                ? `1 ${account.currencyCode} = ${formatRationalRateDecimal(currentFxEval.lookup.rateNumerator, currentFxEval.lookup.rateDenominator, 6)} ${regional.reportingCurrencyCode}`
+                : currentFxEval.lookup.reason === 'EXPIRED'
+                  ? 'Cached rate expired (>7 days). Refresh or set manual rate.'
+                  : 'Enter a manual rate or refresh online.'
+            }
+            onPressDetails={
+              currentFxEval.lookup.available
+                ? () => {
+                    const lk = currentFxEval.lookup;
+                    if (!lk.available) return;
+                    setFxDetailItem({
+                      baseCurrencyCode: lk.fromCurrencyCode,
+                      quoteCurrencyCode: lk.toCurrencyCode,
+                      rateDisplayText: formatRationalRateDecimal(lk.rateNumerator, lk.rateDenominator, 6),
+                      effectiveDate: lk.effectiveDate,
+                      retrievedAtUtc: lk.retrievedAtUtc,
+                      classificationLabel: lk.rateType === 'MANUAL' ? 'Manual Entry' : 'Cached Provider',
+                      sourceLabel: lk.providerName ?? lk.source,
+                      freshness: lk.freshness,
+                      manualRateId: lk.rateType === 'MANUAL' ? lk.storedRecordId : null,
+                    });
+                  }
+                : undefined
+            }
+            onPressManualRate={!currentFxEval.conv.available ? () => setManualFxOpen(true) : undefined}
+            onPressRefresh={() => {
+              handleRefreshAccountFx().catch(() => undefined);
+            }}
+            refreshing={fxRefreshing}
+          />
+        ) : null}
 
         {isCard && account.creditLimitMinor !== null ? (
           <ListCard>
@@ -362,6 +457,40 @@ export function AccountDetailsScreen({ navigation, route }: Props) {
         confirmLabel="Delete"
         onConfirm={handleDeleteConfirm}
         onCancel={() => setConfirmDeleteOpen(false)}
+      />
+
+      <ManualFxRateSheet
+        visible={manualFxOpen}
+        initialBaseCurrency={account.currencyCode}
+        initialQuoteCurrency={regional.reportingCurrencyCode}
+        onSaved={() => {
+          loadDetails().catch(() => undefined);
+        }}
+        onClose={() => setManualFxOpen(false)}
+      />
+
+      <FxRateDetailSheet
+        visible={fxDetailItem !== null}
+        item={fxDetailItem}
+        onClose={() => setFxDetailItem(null)}
+        onOverrideManual={() => {
+          setFxDetailItem(null);
+          setManualFxOpen(true);
+        }}
+        onClearManual={(rateId) => {
+          getAppContainer()
+            .ledger.fxUseCases.clearManualRate(rateId)
+            .then(() => {
+              setFxDetailItem(null);
+              loadDetails().catch(() => undefined);
+            })
+            .catch(() => undefined);
+        }}
+        onRefreshRates={() => {
+          setFxDetailItem(null);
+          handleRefreshAccountFx().catch(() => undefined);
+        }}
+        refreshing={fxRefreshing}
       />
     </View>
   );

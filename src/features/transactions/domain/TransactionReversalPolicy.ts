@@ -1,4 +1,10 @@
-import { negateMinorUnits, toPositiveMinorUnits, type MoneyMinorUnits } from '@core/domain/MoneyMinorUnits';
+import {
+  addMinorUnits,
+  negateMinorUnits,
+  toNonNegativeMinorUnits,
+  toPositiveMinorUnits,
+  type MoneyMinorUnits,
+} from '@core/domain/MoneyMinorUnits';
 import { DomainRuleError } from '@core/errors/AppError';
 import type { AccountRecord, AccountType } from '@features/accounts/domain/AccountPolicy';
 import type { LedgerTxType, TransactionRecord } from './TransactionPolicy';
@@ -55,6 +61,8 @@ export function assertTransactionMutable(
 export function computeForwardAccountDeltas(params: {
   readonly txType: 'EXPENSE' | 'INCOME' | 'TRANSFER';
   readonly amountMinor: MoneyMinorUnits;
+  readonly toAmountMinor?: MoneyMinorUnits | null;
+  readonly feeMinor?: MoneyMinorUnits | null;
   readonly accountId: string;
   readonly accountType: AccountType;
   readonly toAccountId?: string | null;
@@ -101,21 +109,27 @@ export function computeForwardAccountDeltas(params: {
     ];
   }
 
-  // TRANSFER: debit source (or cash-advance card) -> credit destination (or repay card BR-FIN-003).
+  // TRANSFER: debit source (plus explicit fee if any) -> credit exact destination amount.
   if (!params.toAccountId || !params.toAccountType) {
     throw new DomainRuleError('Transfer reversal requires a valid destination account.');
   }
+
+  const feePositive = params.feeMinor ? toNonNegativeMinorUnits(params.feeMinor) : (0 as MoneyMinorUnits);
+  const sourceTotalDebit = addMinorUnits(positive, feePositive);
+  const negativeSource = negateMinorUnits(sourceTotalDebit);
+  const destPositive = params.toAmountMinor ? toPositiveMinorUnits(params.toAmountMinor) : positive;
+  const negativeDest = negateMinorUnits(destPositive);
 
   const fromDelta: AccountBalanceDelta =
     params.accountType === 'CREDIT_CARD'
       ? {
           accountId: params.accountId,
           currentBalanceDeltaMinor: 0 as MoneyMinorUnits,
-          outstandingDeltaMinor: positive,
+          outstandingDeltaMinor: sourceTotalDebit,
         }
       : {
           accountId: params.accountId,
-          currentBalanceDeltaMinor: negative,
+          currentBalanceDeltaMinor: negativeSource,
           outstandingDeltaMinor: 0 as MoneyMinorUnits,
         };
 
@@ -124,11 +138,11 @@ export function computeForwardAccountDeltas(params: {
       ? {
           accountId: params.toAccountId,
           currentBalanceDeltaMinor: 0 as MoneyMinorUnits,
-          outstandingDeltaMinor: negative,
+          outstandingDeltaMinor: negativeDest,
         }
       : {
           accountId: params.toAccountId,
-          currentBalanceDeltaMinor: positive,
+          currentBalanceDeltaMinor: destPositive,
           outstandingDeltaMinor: 0 as MoneyMinorUnits,
         };
 
@@ -138,7 +152,14 @@ export function computeForwardAccountDeltas(params: {
 export function computeReverseAccountDeltas(
   tx: Pick<
     TransactionRecord,
-    'txType' | 'amountMinor' | 'accountId' | 'accountType' | 'toAccountId' | 'toAccountType'
+    | 'txType'
+    | 'amountMinor'
+    | 'toAmountMinor'
+    | 'feeMinor'
+    | 'accountId'
+    | 'accountType'
+    | 'toAccountId'
+    | 'toAccountType'
   >
 ): AccountBalanceDelta[] {
   if (tx.txType !== 'EXPENSE' && tx.txType !== 'INCOME' && tx.txType !== 'TRANSFER') {
@@ -147,6 +168,8 @@ export function computeReverseAccountDeltas(
   const forward = computeForwardAccountDeltas({
     txType: tx.txType,
     amountMinor: tx.amountMinor,
+    toAmountMinor: tx.toAmountMinor,
+    feeMinor: tx.feeMinor,
     accountId: tx.accountId,
     accountType: tx.accountType,
     toAccountId: tx.toAccountId,
