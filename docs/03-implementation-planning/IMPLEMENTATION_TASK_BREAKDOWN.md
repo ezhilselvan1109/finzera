@@ -3,8 +3,8 @@
 > **Document ID:** `DOC-IMP-005`  
 > **Step:** Step 03 — Sequential Feature-Level Task Blueprint  
 > **Workflow Adaptation:** Tasks are adapted strictly per feature's active architecture layers (Domain / Database / Repo & Use-Case / UI & Nav / Unit, Integration & UI Tests / AC & Docs Verification).  
-> **Status Governance:** All `OD-*` owner decisions are **CLOSED — OWNER APPROVED (2026-12-09)**. `PHASE-00` (`TSK-0000-01`–`TSK-0000-03`), `PHASE-01` (`TSK-0101-01`–`TSK-1503-01`), and `PHASE-02` (`TSK-0701-01`–`TSK-0102-01`) are **`COMPLETED`**; all downstream feature tasks (`PHASE-03`–`PHASE-08`) remain **`BLOCKED`** pending explicit owner authorization for `PHASE-03` and sequential upstream task prerequisites (`0` tasks carry `OWNER_APPROVAL_REQUIRED`).  
-> **Last Updated:** 2026-12-09  
+> **Status Governance:** All `OD-*` owner decisions are **CLOSED — OWNER APPROVED (2026-12-09)** and all four `OD-016` FX contracts are **CLOSED — OWNER APPROVED (2026-12-10)**. **`PHASE-00` (`TSK-0000-01`–`TSK-0000-03`), `PHASE-01` (`TSK-0101-01`–`TSK-1503-01`), `PHASE-02` (`TSK-0701-01`–`TSK-0102-01`), `PHASE-03` (`TSK-0301-01`–`TSK-0204-01`), and `PHASE-04` (`TSK-0505-01`–`TSK-0505-03`) are `COMPLETED`** (`34` tasks total); downstream tasks (`PHASE-05`–`PHASE-08`) remain **`BLOCKED`** pending explicit owner authorization for `PHASE-05` and sequential upstream task prerequisites (`0` tasks carry `OWNER_APPROVAL_REQUIRED`).  
+> **Last Updated:** 2026-12-10  
 
 ---
 
@@ -85,9 +85,9 @@
 
 | Task ID | Feature ID | Task Name | Description | Dependencies | Expected Output | Test Requirement | Acceptance Condition | Est | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| `TSK-0304-01` | `FEAT-03-04` | Split Expense Domain, Repo & `SplitExpenseEditor` | Implement `transaction_splits` atomic write (`SUM(splits) === parent`, `>=2` splits `>0`), `SplitExpenseEditor` UI (`SCR-010`), and breakdown view (`SCR-011`). | `FEAT-03-01`, `03-05`, **`OD-007`** | Split use case & editor component | `TC-TRN-004`, `TC-FIN-004` | Sum mismatch blocks save; account debited once (`BR-FIN-014`) | M | `BLOCKED` (`PHASE-03`, `OD-007`) |
-| `TSK-0306-01` | `FEAT-03-06` | Partial Expense Refund & `RecordRefundSheet` | Implement `CreateExpenseRefundUseCase` (`SUM(refunds) <= parent`, reverse parent FX snapshot `OD-016`) + modal bottom sheet on `SCR-011`. | `FEAT-03-05`, `05-05` (`OD-016`) | Refund use case & sheet | `TC-TRN-006`, `TC-FIN-006` | Over-refund rejected; net category spend & card due drop | M | `BLOCKED` (`PHASE-04`, `OD-016`) |
-| `TSK-0503-01` | `FEAT-05-03` | Balance Adjustment & `BalanceAdjustmentSheet` | Implement `ReconcileAccountBalanceUseCase` (`ADJUSTMENT` signed delta preserving `opening_balance_minor`) + live delta preview sheet on `SCR-016`. | `FEAT-05-01..02`, `OD-007` | Adjustment use case & sheet | `TC-ACC-003`, `TC-FIN-009` | Zero delta blocked; excluded from Expense/Income | S | `BLOCKED` (`PHASE-02`, `OD-007`) |
+| `TSK-0304-01` | `FEAT-03-04` | Split Expense Domain, Repo & `SplitExpenseEditor` | Implement `transaction_splits` atomic write (`SUM(splits) === parent`, `>=2` splits `>0`), `SplitExpenseEditor` UI (`SCR-010`), and breakdown view (`SCR-011`). | `FEAT-03-01`, `03-05`, **`OD-007`** | Split use case & editor component | `TC-TRN-004`, `TC-FIN-004` | Sum mismatch blocks save; account debited once (`BR-FIN-014`) | M | `BLOCKED` *(Awaiting `PHASE-05` auth; `PHASE-03` DONE)* |
+| `TSK-0306-01` | `FEAT-03-06` | Partial Expense Refund & `RecordRefundSheet` | Implement `CreateExpenseRefundUseCase` (`SUM(refunds) <= parent`, reverse parent FX snapshot `OD-016`) + modal bottom sheet on `SCR-011`. | `FEAT-03-05`, `05-05` (`OD-016`) | Refund use case & sheet | `TC-TRN-006`, `TC-FIN-006` | Over-refund rejected; net category spend & card due drop | M | `BLOCKED` *(Awaiting `PHASE-05` auth; `PHASE-04` DONE)* |
+| `TSK-0503-01` | `FEAT-05-03` | Balance Adjustment & `BalanceAdjustmentSheet` | Implement `ReconcileAccountBalanceUseCase` (`ADJUSTMENT` signed delta preserving `opening_balance_minor`) + live delta preview sheet on `SCR-016`. | `FEAT-05-01..02`, `OD-007` | Adjustment use case & sheet | `TC-ACC-003`, `TC-FIN-009` | Zero delta blocked; excluded from Expense/Income | S | `BLOCKED` *(Awaiting `PHASE-05` auth; `PHASE-02` DONE)* |
 
 ---
 

@@ -2,15 +2,15 @@
 
 > **Document ID:** `DOC-IMP-004`  
 > **Step:** Step 03 — Feature-by-Feature Implementation Blueprint (`51` Features Across `21` Modules)  
-> **Attribute Schema:** Every feature specifies all `23` mandatory blueprint attributes plus required architecture layers & tracking status (`BLOCKED` strictly on sequential upstream execution prerequisites; `0` features remain `OWNER_APPROVAL_REQUIRED` after **2026-12-09** owner ratification).  
-> **Last Updated:** 2026-12-09  
+> **Attribute Schema:** Every feature specifies all `23` mandatory blueprint attributes plus required architecture layers & tracking status (**`24`** features across `PHASE-01`–`PHASE-04` are **`COMPLETED`**; **`27`** downstream features across `PHASE-05`–`PHASE-08` remain **`BLOCKED`** pending explicit phase authorization and sequential upstream prerequisites; `0` features remain `OWNER_APPROVAL_REQUIRED` after **2026-12-09** / **2026-12-10** owner ratifications).  
+> **Last Updated:** 2026-12-10  
 
 ---
 
 ## Module 01 — App Foundation
 
 ### `FEAT-01-01` — Encrypted Local Runtime & Migrations
-- **Feature ID & Name:** `FEAT-01-01` — Encrypted Local Runtime & Migrations *(Phase: `PHASE-01` · Layers: `App, Domain, Data, Platform` · Status: **`BLOCKED` [Upstream: `PHASE-00`; `OD-006` Approved Opt A]**)*
+- **Feature ID & Name:** `FEAT-01-01` — Encrypted Local Runtime & Migrations *(Phase: `PHASE-01` · Layers: `App, Domain, Data, Platform` · Status: **`COMPLETED` [`PHASE-01`, `MIG-001` Verified]**)*
 - **Business Objective:** Guarantee zero-plaintext SQLCipher encryption at rest, KeyStore custody, and crash-safe schema evolution across app upgrades.
 - **User Workflow:** App cold starts (`SCR-001`) -> splash displays pin-`F` emblem while `AppContainer` verifies recovery marker, unlocks SQLCipher, runs migrations -> routes cleanly to Onboarding, App Lock, or Home.
 - **PRD / Functional Req:** `PR-001`, `PR-002` / `FR-FND-001` (`NFR-SEC-001`, `NFR-REL-003`)
@@ -31,7 +31,7 @@
 - **Completion Definition:** SQLCipher verified via fail-closed test, `MIG-001` passes `foreign_key_check=0`, `SCR-001` transitions cleanly, `tsc`/`lint`/`jest` pass.
 
 ### `FEAT-01-02` — Onboarding Wizard & Restore Entry
-- **Feature ID & Name:** `FEAT-01-02` — Onboarding Wizard & Restore Entry *(Phase: `PHASE-02` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`OD-006`, `OD-007`, `OD-009`]**)*
+- **Feature ID & Name:** `FEAT-01-02` — Onboarding Wizard & Restore Entry *(Phase: `PHASE-02` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-02` Verified]**)*
 - **Business Objective:** Guide first-time users through local currency choice, optional PIN/Biometric setup, or direct `.fzbak` backup restore offline.
 - **User Workflow:** Welcome (`SCR-002`) -> `Restore Existing Backup` (`SCR-039`) OR `Get Started` -> Currency & Display Name (`SCR-003`) -> Optional PIN (`SCR-004`) -> Optional Biometric (`SCR-005`) -> Lands on `Home` (`SCR-007`).
 - **PRD / Functional Req:** `PR-003`, `PR-026` / `FR-FND-002`
@@ -77,7 +77,7 @@
 ## Module 02 — Home
 
 ### `FEAT-02-01` — Hero Balance Card & Privacy Mask
-- **Feature ID & Name:** `FEAT-02-01` — Hero Balance Card & Privacy Mask *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream: `FEAT-05-01..02, 15-03`; `OD-012/016` Approved]**)*
+- **Feature ID & Name:** `FEAT-02-01` — Hero Balance Card & Privacy Mask *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-03` Verified; `PHASE-04` FX Enhanced]**)*
 - **Business Objective:** Show consolidated Net Cash/Card Balance (`OD-012`) with liquid vs card-due breakdown and shoulder-surfing eye toggle.
 - **User Workflow:** User opens `Home` (`SCR-007`) -> views Net Cash/Card Balance + `Liquid Cash` vs `Card Due` pills -> taps Eye icon to mask/unmask -> taps FX pill if multi-currency (`FxRateDetailSheet`).
 - **PRD / Functional Req:** `PR-005`, `PR-026` / `FR-HOM-001`, `FR-CUR-001`
@@ -98,7 +98,7 @@
 - **Completion Definition:** Single-currency formula passes `OD-012`, eye mask toggles cleanly, multi-currency waits on `OD-016`.
 
 ### `FEAT-02-02` — Period Cashflow Summary (`Today/Week/Month/Year`)
-- **Feature ID & Name:** `FEAT-02-02` — Period Cashflow Summary (`Today/Week/Month/Year`) *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream: `FEAT-03-01..03, 12-02`; `OD-016` Approved Opt B]**)*
+- **Feature ID & Name:** `FEAT-02-02` — Period Cashflow Summary (`Today/Week/Month/Year`) *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-03` Verified; `PHASE-04` FX Enhanced]**)*
 - **Business Objective:** Give instant Income, Expense, and Net Savings metrics for the selected window without transfer/debt distortion.
 - **User Workflow:** User taps `Today | Week | Month | Year` pill on `SCR-007` -> KPI cards update instantly from local SQLite.
 - **PRD / Functional Req:** `PR-005` / `FR-HOM-002`
@@ -119,7 +119,7 @@
 - **Completion Definition:** Switching periods updates Income/Expense/Net accurately excluding transfers/debts/adjustments.
 
 ### `FEAT-02-03` — Quick Actions & `+` FAB
-- **Feature ID & Name:** `FEAT-02-03` — Quick Actions & `+` FAB *(Phase: `PHASE-03` · Layers: `App` · Status: **`BLOCKED` [`FEAT-03-01..03`]**)*
+- **Feature ID & Name:** `FEAT-02-03` — Quick Actions & `+` FAB *(Phase: `PHASE-03` · Layers: `App` · Status: **`COMPLETED` [`PHASE-03` Verified]**)*
 - **Business Objective:** Minimize taps from launch to logging Expense, Income, or Transfer.
 - **User Workflow:** Tap `Add Expense`, `Add Income`, `Transfer`, or global `+` FAB -> opens `SCR-010` with `initialType` pre-selected.
 - **PRD / Functional Req:** `PR-005` / `FR-HOM-002`
@@ -140,7 +140,7 @@
 - **Completion Definition:** All 3 quick actions and FAB navigate with correct `initialType` and pass `TC-HOM-003`.
 
 ### `FEAT-02-04` — Accounts Strip, Budgets Snapshot & Recent Transactions
-- **Feature ID & Name:** `FEAT-02-04` — Accounts Strip, Budgets Snapshot & Recent Transactions *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`FEAT-05-01`, `03-01..03`]**)*
+- **Feature ID & Name:** `FEAT-02-04` — Accounts Strip, Budgets Snapshot & Recent Transactions *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-03` Verified]**)*
 - **Business Objective:** Surface active accounts, budget health, debt summary, and last 5 transactions on `Home` with clean drilldowns.
 - **User Workflow:** Scroll Home -> inspect `AccountCard` strip (`View All` -> `SCR-015`), top `BudgetProgressCard`s (`View All` -> `SCR-018`), Debt mini card (`SCR-026`), and Recent 5 `TransactionRow`s (`View All` -> Tab 2 `Transactions`).
 - **PRD / Functional Req:** `PR-005` / `FR-HOM-002`
@@ -165,7 +165,7 @@
 ## Module 03 — Transactions
 
 ### `FEAT-03-01` — Expense Recording
-- **Feature ID & Name:** `FEAT-03-01` — Expense Recording *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream: `PHASE-02`; `OD-006/007` Approved Opt A]**)*
+- **Feature ID & Name:** `FEAT-03-01` — Expense Recording *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-03` Verified; `PHASE-04` FX Enhanced]**)*
 - **Business Objective:** Capture expenses from Bank, Wallet, or Credit Card with category, subcategory, tags, contact, attachment, and note atomically.
 - **User Workflow:** Open `SCR-010` (`Expense`) -> type amount -> pick Category/Subcategory -> pick Account -> adjust Date/Time -> add optional Tags/Contact/Attachment/Note -> `Save Expense` -> updates DB & `goBack()`.
 - **PRD / Functional Req:** `PR-006`, `PR-008` / `FR-TRN-001`
@@ -186,7 +186,7 @@
 - **Completion Definition:** Bank expense decrements balance, CC expense increments `outstanding_minor`, zero float drift, atomic rollback verified.
 
 ### `FEAT-03-02` — Income Recording
-- **Feature ID & Name:** `FEAT-03-02` — Income Recording *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream: `PHASE-02`; `OD-006/007` Approved Opt A]**)*
+- **Feature ID & Name:** `FEAT-03-02` — Income Recording *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-03` Verified; `PHASE-04` FX Enhanced]**)*
 - **Business Objective:** Log salary, freelance, interest, or cashback inflows into Bank, Wallet, or Credit Card statement credits accurately.
 - **User Workflow:** Open `SCR-010` (`Income`) -> enter amount -> pick `INCOME` Category -> pick destination Account -> Save.
 - **PRD / Functional Req:** `PR-006` / `FR-TRN-002`
@@ -207,7 +207,7 @@
 - **Completion Definition:** Income updates account balance & Calendar green activity state without touching Expense totals.
 
 ### `FEAT-03-03` — Inter-Account Transfer & Credit Card Bill Pay
-- **Feature ID & Name:** `FEAT-03-03` — Inter-Account Transfer & Credit Card Bill Pay *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream: `PHASE-02`; `OD-007` Opt A / `OD-016` Opt B Approved]**)*
+- **Feature ID & Name:** `FEAT-03-03` — Inter-Account Transfer & Credit Card Bill Pay *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-03` Verified; `PHASE-04` Cross-Currency Enhanced]**)*
 - **Business Objective:** Move liquidity between user accounts or pay credit card bills atomically without creating duplicate income or expenses.
 - **User Workflow:** Open `SCR-010` (`Transfer` or `Pay Now` from `SCR-016`) -> select `From` & `To` accounts -> enter amount (or dual FX amounts once `OD-016` resolves) -> confirm cash-advance or card-overpayment modal if triggered -> Save.
 - **PRD / Functional Req:** `PR-006`, `PR-007`, `PR-008` / `FR-TRN-003`, `FR-ACC-002`
@@ -228,7 +228,7 @@
 - **Completion Definition:** Both accounts update atomically; Income/Expense/Budgets remain unchanged; rollback vector `TC-FIN-011` passes.
 
 ### `FEAT-03-04` — Split Expense
-- **Feature ID & Name:** `FEAT-03-04` — Split Expense *(Phase: `PHASE-05` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`FEAT-03-01`, `03-05`, `OD-007`, `OD-016`]**)*
+- **Feature ID & Name:** `FEAT-03-04` — Split Expense *(Phase: `PHASE-05` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Awaiting `PHASE-05` auth; Upstream `PHASE-03` & `PHASE-04` COMPLETE; `OD-007`, `OD-016` Approved]**)*
 - **Business Objective:** Divide one purchase receipt across 2+ expense categories accurately for budgets and analytics while debiting the payment account once.
 - **User Workflow:** Toggle `Split across categories` in `SCR-010` -> add `>=2` category rows in `SplitExpenseEditor` until `Remaining = 0` -> Save.
 - **PRD / Functional Req:** `PR-006` / `FR-TRN-004`
@@ -249,7 +249,7 @@
 - **Completion Definition:** Multi-category split writes parent + child rows atomically and budget/report queries read `transaction_splits`.
 
 ### `FEAT-03-05` — Transaction Details, Edit, Duplicate & Delete
-- **Feature ID & Name:** `FEAT-03-05` — Transaction Details, Edit, Duplicate & Delete *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`FEAT-03-01..03`, `OD-007`]**)*
+- **Feature ID & Name:** `FEAT-03-05` — Transaction Details, Edit, Duplicate & Delete *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-03` Verified; `PHASE-04` FX Enhanced]**)*
 - **Business Objective:** Inspect full audit metadata, duplicate entries quickly, or safely edit/soft-delete with exact balance & budget reversal.
 - **User Workflow:** Tap `TransactionRow` -> `SCR-011` renders immediately -> tap `Duplicate` (`SCR-010` draft), `Edit` (`SCR-010` edit), or `Delete` (`ConfirmationModal` showing exact balance reversal -> soft-delete + optional `UndoSnackbar` on ledger list).
 - **PRD / Functional Req:** `PR-006`, `PR-008` / `FR-TRN-005`
@@ -270,7 +270,7 @@
 - **Completion Definition:** Edit changing amount + category + account + Soft-Delete + Undo all reconcile to 0 paise/cents discrepancy.
 
 ### `FEAT-03-06` — Partial & Full Expense Refunds
-- **Feature ID & Name:** `FEAT-03-06` — Partial & Full Expense Refunds *(Phase: `PHASE-05` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`FEAT-03-01`, `03-05`, `05-05`, `OD-016`]**)*
+- **Feature ID & Name:** `FEAT-03-06` — Partial & Full Expense Refunds *(Phase: `PHASE-05` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Awaiting `PHASE-05` auth; Upstream `PHASE-03` & `PHASE-04` COMPLETE; `OD-007`, `OD-016` Approved]**)*
 - **Business Objective:** Link merchant refunds directly to the original expense so net category spend, budgets, and card balances stay accurate without inflating income.
 - **User Workflow:** On Expense `SCR-011` -> tap `... -> Record Refund` -> enter `<= refundable_remaining`, account, date -> confirm -> returns & updates detail view.
 - **PRD / Functional Req:** `PR-006`, `PR-008` / `FR-TRN-006`
@@ -291,7 +291,7 @@
 - **Completion Definition:** Partial refund reduces card outstanding and net category/budget spend while keeping gross Income = 0.
 
 ### `FEAT-03-07` — Ledger Views (`All/Expense/Income/Transfer`, `Day/Calendar/Custom`)
-- **Feature ID & Name:** `FEAT-03-07` — Ledger Views (`All/Expense/Income/Transfer`, `Day/Calendar/Custom`) *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`OD-006`, `FEAT-03-01..03`]**)*
+- **Feature ID & Name:** `FEAT-03-07` — Ledger Views (`All/Expense/Income/Transfer`, `Day/Calendar/Custom`) *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-03` Verified; `PHASE-04` FX Enhanced]**)*
 - **Business Objective:** Browse date-grouped transactions cleanly across type tabs and period modes with zero skeleton delays.
 - **User Workflow:** Open Tab 2 `Transactions` (`SCR-008`) -> toggle `All|Expense|Income|Transfer`, switch `Day|Calendar|Custom` or `< Month >` -> scroll grouped `SectionList` -> tap row for `SCR-011`.
 - **PRD / Functional Req:** `PR-004`, `PR-006` / `FR-TRN-007`
@@ -362,7 +362,7 @@
 ## Module 05 — Accounts & Cards
 
 ### `FEAT-05-01` — Bank & Wallet Accounts CRUD + Archiving
-- **Feature ID & Name:** `FEAT-05-01` — Bank & Wallet Accounts CRUD + Archiving *(Phase: `PHASE-02` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream: `FEAT-01-01`; `OD-006/007` Approved Opt A]**)*
+- **Feature ID & Name:** `FEAT-05-01` — Bank & Wallet Accounts CRUD + Archiving *(Phase: `PHASE-02` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-02` Verified; `PHASE-04` Currency Picker Enhanced]**)*
 - **Business Objective:** Create, organize, edit, and safely archive Bank Accounts and Cash/Digital Wallets with exact opening and running balances.
 - **User Workflow:** Open `More -> Accounts & Cards` (`SCR-015`) -> tap `+` (`SCR-017`) -> select Bank/Wallet, Name, Currency, Opening Balance -> Save; inspect ledger in `SCR-016`; archive when retired.
 - **PRD / Functional Req:** `PR-007`, `PR-026` / `FR-ACC-001`
@@ -383,7 +383,7 @@
 - **Completion Definition:** Accounts CRUD + archive preserve all historical transactions and exclude archived accounts from creation pickers.
 
 ### `FEAT-05-02` — Credit Card Management & Pay Now
-- **Feature ID & Name:** `FEAT-05-02` — Credit Card Management & Pay Now *(Phase: `PHASE-02` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream: `FEAT-05-01`; `OD-006/007` Approved Opt A]**)*
+- **Feature ID & Name:** `FEAT-05-02` — Credit Card Management & Pay Now *(Phase: `PHASE-02` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-02` Verified]**)*
 - **Business Objective:** Track card credit limit, billing statement/due days, current `outstanding_minor`, available credit, and one-tap bill settlement.
 - **User Workflow:** Add Credit Card in `SCR-017` -> view utilization & billing cycle in `SCR-015`/`SCR-016` -> tap `Pay Now` -> opens `SCR-010` Transfer pre-filled `toAccount = Card, amount = outstanding_minor`.
 - **PRD / Functional Req:** `PR-007`, `PR-008` / `FR-ACC-002`
@@ -404,7 +404,7 @@
 - **Completion Definition:** Card outstanding increments on spend, decreases on Transfer repayment without duplicate expense, available credit matches exact formula.
 
 ### `FEAT-05-03` — Account Balance Adjustment
-- **Feature ID & Name:** `FEAT-05-03` — Account Balance Adjustment *(Phase: `PHASE-05` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`FEAT-05-01`, `05-02`, `OD-007`]**)*
+- **Feature ID & Name:** `FEAT-05-03` — Account Balance Adjustment *(Phase: `PHASE-05` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Awaiting `PHASE-05` auth; Upstream `PHASE-02`–`04` COMPLETE; `OD-007` Approved]**)*
 - **Business Objective:** Reconcile real-world bank/cash/card statement balances cleanly with an auditable `ADJUSTMENT` record that never distorts Income/Expense reports.
 - **User Workflow:** Open `SCR-016` -> tap `Adjust Balance` -> enter actual `Target Balance` + optional note -> preview live signed delta -> Confirm.
 - **PRD / Functional Req:** `PR-007` / `FR-ACC-003`
@@ -496,7 +496,7 @@
 ## Module 07 — Categories
 
 ### `FEAT-07-01` — Default Seed & Custom Category/Subcategory CRUD
-- **Feature ID & Name:** `FEAT-07-01` — Default Seed & Custom Category/Subcategory CRUD *(Phase: `PHASE-02` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream: `FEAT-01-01`; `OD-006/007` Approved Opt A]**)*
+- **Feature ID & Name:** `FEAT-07-01` — Default Seed & Custom Category/Subcategory CRUD *(Phase: `PHASE-02` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-02` Verified]**)*
 - **Business Objective:** Provide a curated starter taxonomy plus customizable 2-level (`Category -> Subcategory`) icons and colors.
 - **User Workflow:** Open `More -> Categories` (`SCR-021`) -> switch `Expense | Income` -> tap `+` (`SCR-022`) -> pick Parent (optional), Icon, Color, Name -> Save.
 - **PRD / Functional Req:** `PR-009` / `FR-CAT-001`
@@ -517,7 +517,7 @@
 - **Completion Definition:** Seeding, parent/child creation, type-mismatch blocking, and picker tree display pass `TC-CAT-001`.
 
 ### `FEAT-07-02` — Safe Category Archiving
-- **Feature ID & Name:** `FEAT-07-02` — Safe Category Archiving *(Phase: `PHASE-02` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`FEAT-07-01`, `OD-006`]**)*
+- **Feature ID & Name:** `FEAT-07-02` — Safe Category Archiving *(Phase: `PHASE-02` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-02` Verified]**)*
 - **Business Objective:** Hide retired categories from new forms without breaking historical transactions, budgets, or reports (`BR-FIN-010`).
 - **User Workflow:** Tap Archive on category (`SCR-021`) -> `ConfirmationModal` warns if linked to active schedules -> sets `is_archived = 1`; toggle `"Show Archived"` to inspect/unarchive.
 - **PRD / Functional Req:** `PR-009` / `FR-CAT-001`
@@ -542,7 +542,7 @@
 ## Module 08 — Tags
 
 ### `FEAT-08-01` — Custom Tags CRUD & Multi-Tagging
-- **Feature ID & Name:** `FEAT-08-01` — Custom Tags CRUD & Multi-Tagging *(Phase: `PHASE-02` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream: `FEAT-01-01`; `OD-006/007` Approved Opt A]**)*
+- **Feature ID & Name:** `FEAT-08-01` — Custom Tags CRUD & Multi-Tagging *(Phase: `PHASE-02` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-02` Verified]**)*
 - **Business Objective:** Allow cross-cutting multi-tag labeling (`#Essential`, `#Trip2026`) independent of strict categories.
 - **User Workflow:** Open `More -> Tags` (`SCR-023`) to create/rename/colorize/merge/delete tags, or select multiple chips via `TagSelectorSheet` inside `SCR-010`; tap a tag in `SCR-023` to view filtered transactions in `SCR-008`.
 - **PRD / Functional Req:** `PR-009` / `FR-TAG-001`
@@ -726,7 +726,7 @@
 ## Module 12 — Settings
 
 ### `FEAT-12-01` — Theme & Accent Personalization
-- **Feature ID & Name:** `FEAT-12-01` — Theme & Accent Personalization *(Phase: `PHASE-01` · Layers: `App, Data, Platform` · Status: **`BLOCKED` [`FEAT-01-01` (`OD-006`)]**)*
+- **Feature ID & Name:** `FEAT-12-01` — Theme & Accent Personalization *(Phase: `PHASE-01` · Layers: `App, Data, Platform` · Status: **`COMPLETED` [`PHASE-01` Verified]**)*
 - **Business Objective:** Support seamless Light, Dark, and System-adaptive themes using the approved Violet/Purple brand palette (`OD-003`) and typography/density scaling.
 - **User Workflow:** Open `More -> Settings` (`SCR-041`) -> pick `Light | Dark | System`, accent preset (`Violet` default), Layout Density (`Comfortable | Compact`), Font Size -> app theme updates instantaneously across all mounted screens.
 - **PRD / Functional Req:** `PR-023` / `FR-SET-001` (`OD-003`, `NFR-ACC-002`)
@@ -747,7 +747,7 @@
 - **Completion Definition:** Light/Dark/System toggles update theme live, persist across restart, and satisfy contrast tokens (`TC-SET-001`).
 
 ### `FEAT-12-02` — Regional Formatting & General Preferences
-- **Feature ID & Name:** `FEAT-12-02` — Regional Formatting & General Preferences *(Phase: `PHASE-01` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`FEAT-01-01` (`OD-006`)]**)*
+- **Feature ID & Name:** `FEAT-12-02` — Regional Formatting & General Preferences *(Phase: `PHASE-01` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-01` Verified; `PHASE-04` FX Preferences Enhanced]**)*
 - **Business Objective:** Configure local profile name, Reporting Currency, Default Account Currency, date/time/decimal/grouping formats, `week_starts_on`, `first_day_of_month`, and app defaults.
 - **User Workflow:** Open `More -> Settings` (`SCR-041`) -> update display name, reporting currency, date/time/number formats, or default account/category -> updates UI formatters immediately without altering historical DB numbers (`ASM-003`).
 - **PRD / Functional Req:** `PR-023`, `PR-026` / `FR-SET-001` (`OD-010`, `OD-011`)
@@ -906,7 +906,7 @@
 ## Module 15 — Security & Privacy
 
 ### `FEAT-15-01` — App Lock (4–6 Digit PIN) & Lockout
-- **Feature ID & Name:** `FEAT-15-01` — App Lock (4–6 Digit PIN) & Lockout *(Phase: `PHASE-01` · Layers: `App, Domain, Data, Platform` · Status: **`BLOCKED` [Upstream: `FEAT-01-01`; `OD-009` Approved Opt A]**)*
+- **Feature ID & Name:** `FEAT-15-01` — App Lock (4–6 Digit PIN) & Lockout *(Phase: `PHASE-01` · Layers: `App, Domain, Data, Platform` · Status: **`COMPLETED` [`PHASE-01` Verified]**)*
 - **Business Objective:** Protect app launch & background return against unauthorized physical access using PBKDF2-salted PIN verification and exponential lockout.
 - **User Workflow:** Enable/change PIN in `SCR-042` (`SCR-004` during onboarding with clear warning that a forgotten PIN cannot be recovered via email or OTP) -> app locks when backgrounded past `auto_lock_seconds` -> `SCR-006` blocks all stack/tab/sheet portals until valid PIN or Biometric unlock (only if explicitly enrolled/enabled), or guided Erase & Restore from `.fzbak` backup (`OD-009`).
 - **PRD / Functional Req:** `PR-022` / `FR-SEC-001` (`NFR-SEC-002`, `NFR-SEC-006`)
@@ -927,7 +927,7 @@
 - **Completion Definition:** PBKDF2 storage, `30s..300s` persistent lockout, auto-lock timeout, onboarding warning, independent backup passphrase, and Erase & Restore `.fzbak` recovery pass `TC-SEC-001..003`.
 
 ### `FEAT-15-02` — Biometric Authentication
-- **Feature ID & Name:** `FEAT-15-02` — Biometric Authentication *(Phase: `PHASE-01` · Layers: `App, Platform, Data` · Status: **`BLOCKED` [`FEAT-15-01` (`OD-009`)]**)*
+- **Feature ID & Name:** `FEAT-15-02` — Biometric Authentication *(Phase: `PHASE-01` · Layers: `App, Platform, Data` · Status: **`COMPLETED` [`PHASE-01` Verified]**)*
 - **Business Objective:** Provide frictionless Android Fingerprint / Face unlock whenever an App PIN is active.
 - **User Workflow:** Enable Biometrics in `SCR-005` / `SCR-042` (only when PIN set & `BiometricAuthService.isAvailable()`) -> launch / resume triggers Android `BiometricPrompt` -> cancel/fail falls back cleanly to numeric PIN keypad on `SCR-006`.
 - **PRD / Functional Req:** `PR-022` / `FR-SEC-001` (`NFR-SEC-002`)
@@ -948,7 +948,7 @@
 - **Completion Definition:** Biometric unlock & clean PIN fallback pass unit/device checks (`TC-SEC-004`).
 
 ### `FEAT-15-03` — Hide Balances & App Switcher Privacy (`FLAG_SECURE`)
-- **Feature ID & Name:** `FEAT-15-03` — Hide Balances & App Switcher Privacy (`FLAG_SECURE`) *(Phase: `PHASE-01` · Layers: `App, Platform, Data` · Status: **`BLOCKED` [`FEAT-15-01`]**)*
+- **Feature ID & Name:** `FEAT-15-03` — Hide Balances & App Switcher Privacy (`FLAG_SECURE`) *(Phase: `PHASE-01` · Layers: `App, Platform, Data` · Status: **`COMPLETED` [`PHASE-01` Verified]**)*
 - **Business Objective:** Prevent visual shoulder surfing (`••••••` masking) and Android Recent Apps screenshots/thumbnails (`FLAG_SECURE`).
 - **User Workflow:** Toggle `Hide Balances` or `App Switcher Privacy` in `SCR-042` (or Eye icon on `SCR-007`) -> masks monetary text immediately & sets Android `WindowManager.LayoutParams.FLAG_SECURE` via `withFlagSecure.js`.
 - **PRD / Functional Req:** `PR-022`, `PR-005` / `FR-SEC-001`, `FR-HOM-001` (`NFR-SEC-005`)
@@ -1119,7 +1119,7 @@
 ## Module 21 — Advanced Search
 
 ### `FEAT-21-01` — Global Keyword Transaction Search
-- **Feature ID & Name:** `FEAT-21-01` — Global Keyword Transaction Search *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`FEAT-03-07`, `OD-006`]**)*
+- **Feature ID & Name:** `FEAT-21-01` — Global Keyword Transaction Search *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-03` Verified]**)*
 - **Business Objective:** Locate any historical transaction in milliseconds via live keyword matching across descriptions, notes, categories, tags, contacts, accounts, and amounts.
 - **User Workflow:** Tap Search magnifying glass on `SCR-008` -> collapsible `SearchField` expands -> type keyword (`250ms` debounce) -> grouped results & summary strip update instantly; Android Back or `Clear` collapses cleanly.
 - **PRD / Functional Req:** `PR-024` / `FR-SRC-001` (`NFR-PERF-002`)
@@ -1140,7 +1140,7 @@
 - **Completion Definition:** Multi-entity keyword matching & escaping pass at `<=100ms` on 10k rows (`TC-SRC-001`).
 
 ### `FEAT-21-02` — Multi-Criteria Filter Sheet & Chips
-- **Feature ID & Name:** `FEAT-21-02` — Multi-Criteria Filter Sheet & Chips *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`FEAT-21-01`, `08-01`, `OD-006`, `OD-007`]**)*
+- **Feature ID & Name:** `FEAT-21-02` — Multi-Criteria Filter Sheet & Chips *(Phase: `PHASE-03` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-03` Verified]**)*
 - **Business Objective:** Slice transactions by arbitrary combinations of Type, Date Range, Accounts, Categories (incl. archived), Tags, Amount Min/Max, and Scheduled status.
 - **User Workflow:** Tap Funnel icon on `SCR-008`, `SCR-009`, `SCR-013`, or `SCR-040` -> configure facets inside `FilterSheet` (`SCR-012`) -> tap `Apply Filters` -> inspect removable active chips & filtered KPIs; tap `×` on chip or `Reset` to clear.
 - **PRD / Functional Req:** `PR-024`, `PR-006` / `FR-TRN-007`, `FR-SRC-001`

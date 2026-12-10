@@ -3,7 +3,7 @@
 > **Document ID:** `DOC-EXE-005`  
 > **Phase:** `PHASE-04` — Multi-Currency Engine, FX Conversion & Cross-Currency Settlement (`FEAT-05-05`, `MIG-002`)  
 > **Execution Date:** 2026-12-10  
-> **Branch / Baseline:** `dev` (built on `892418e` `PHASE-03` baseline; uncommitted verified `PHASE-04` implementation)  
+> **Branch / Commit Status:** `dev` — Originally verified on uncommitted working tree over `892418e` / `4e8220f`; subsequently committed & pushed by owner as **`6d732cd`** (`feat: implement phase 04 multi-currency engine and fx conversion support`), synchronized 1:1 with `origin/dev`.  
 > **Reference Project (`RUVILO`):** Strictly Read-Only (`0` modified files)  
 > **Final Decision:** **`PHASE-04 — PASS`** *(All `3` tasks, `4` owner-approved FX contracts, automated gates, and physical Android 12 hardware checks verified; awaiting explicit owner authorization for `PHASE-05`)*
 
@@ -70,5 +70,5 @@ Executed after final source edits (`0` skipped or relaxed tests):
 ## 5. Governance & Next Phase Readiness
 
 - **Phase Boundaries Maintained:** Zero `PHASE-05`–`PHASE-08` code implemented (`SplitExpense`, `RecordRefund`, `Budgets`, `Scheduled`, `Debts`, `Calendar`, `Analytics`, `Backup/Restore`).
-- **Workspace Hygiene:** `D:\learning\RUVILO` untouched (`0` modifications); no Git commits or pushes executed.
+- **Workspace Hygiene & Git State:** `D:\learning\RUVILO` untouched (`0` modifications). No Git commits or pushes were executed during initial `PHASE-04` runtime verification (`2026-12-10`); the verified `63`-file deliverable was subsequently committed and pushed to `dev` / `origin/dev` at **`6d732cd`** (`2026-12-10 13:08:28 +0530`).
 - **Final Acceptance:** **`PHASE-04 — PASS`** *(Ready for explicit Product Owner review & `PHASE-05` authorization).*

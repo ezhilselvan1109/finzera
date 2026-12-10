@@ -1,8 +1,8 @@
 # Finzera — Project Documentation Index
 
 > **Project:** Finzera — Personal Finance & Expense Management Application  
-> **Current Phase:** **Step 04 Execution — `PHASE-00` through `PHASE-04` COMPLETE (`Multi-Currency Engine, MIG-002 & Cross-Currency Settlement` Verified); Awaiting Explicit `PHASE-05` Authorization**  
-> **Documentation Status:** **Step 01, Step 02 & Step 03 COMPLETE (`18/18` Gates); `PHASE-00` through `PHASE-04` (`TSK-0000-01`–`TSK-0505-03`) COMPLETE**  
+> **Current Phase:** **Step 04 Execution — `PHASE-00` through `PHASE-04` COMPLETE (`6d732cd`, Reconciled) · `PHASE-05` Readiness Audit COMPLETE — Awaiting Owner Sign-Off**  
+> **Documentation Status:** **Step 01, Step 02 & Step 03 COMPLETE (`18/18` Gates); `PHASE-00` through `PHASE-04` (`TSK-0000-01`–`TSK-0505-03`) COMPLETE; `PHASE-05` Audited**  
 > **Repository Branch:** `dev` (`D:\learning\finzera`)  
 > **Reference Foundation:** `D:\learning\RUVILO` (**ANALYZED** — read-only)  
 > **Last Updated:** 2026-12-10  
@@ -11,7 +11,7 @@
 
 ## 1. Documentation Scope & Source Status
 
-This `docs/` directory contains the complete Step 01, Step 02, Step 03, and execution verification documentation (`69` Markdown files + `4` visual design plates under `docs/`).
+This `docs/` directory contains the complete Step 01, Step 02, Step 03, and execution verification documentation (`72` Markdown files + `4` visual design plates under `docs/`).
 
 - **Source Materials Analyzed:**
   - Master Prompt & Audit Instructions (`SRC-MP`)
@@ -25,7 +25,7 @@ This `docs/` directory contains the complete Step 01, Step 02, Step 03, and exec
 
 ---
 
-## 2. Documentation Map (`69` Markdown Files + `4` Visual Plates)
+## 2. Documentation Map (`72` Markdown Files + `4` Visual Plates)
 
 ### 00 — Project Overview (`5`)
 | Document | Purpose | Link |
@@ -120,7 +120,7 @@ This `docs/` directory contains the complete Step 01, Step 02, Step 03, and exec
 | Quality Gates | Step 01 exit, PR merge, and release quality gates | [QUALITY_GATES.md](./07-testing-and-quality/QUALITY_GATES.md) |
 
 
-### 08 — Execution Reports (`8`)
+### 08 — Execution Reports (`11`)
 | Document | Purpose | Link |
 |---|---|---|
 | `PHASE-00` Android Smoke Test Report | Physical device Android 12 smoke test (`OPPO CPH2269`) for scaffold & native plugins | [PHASE_00_ANDROID_SMOKE_TEST_REPORT.md](./08-execution-reports/PHASE_00_ANDROID_SMOKE_TEST_REPORT.md) |
@@ -131,6 +131,9 @@ This `docs/` directory contains the complete Step 01, Step 02, Step 03, and exec
 | `PHASE-04` Pre-Implementation Audit | Baseline audit of `MIG-001`, `MoneyMinorUnits`, currency gaps & `OD-016` blockers | [PHASE_04_PRE_IMPLEMENTATION_AUDIT.md](./08-execution-reports/PHASE_04_PRE_IMPLEMENTATION_AUDIT.md) |
 | `PHASE-04` Pre-Coding FX Contracts (`OD-016` Gate) | Four ratified FX contracts (Provider, Cache, Precedence, Missing-Rate UX) | [PHASE_04_FX_IMPLEMENTATION_CONTRACTS.md](./08-execution-reports/PHASE_04_FX_IMPLEMENTATION_CONTRACTS.md) |
 | `PHASE-04` Execution & Device Verification Report | Multi-currency `MIG-002` v2, `FxConversionPolicy`, FX UI & hardware verification | [PHASE_04_EXECUTION_REPORT.md](./08-execution-reports/PHASE_04_EXECUTION_REPORT.md) |
+| Post `PHASE-04` Reconciliation Report | Git (`dev` == `origin/dev` @ `6d732cd`) & Step 03 planning/governance reconciliation | [POST_PHASE_04_RECONCILIATION_REPORT.md](./08-execution-reports/POST_PHASE_04_RECONCILIATION_REPORT.md) |
+| `PHASE-05` Pre-Implementation Audit | Readiness audit of `FEAT-03-04`, `03-06`, `05-03`, `MIG-001/002` schema & code gaps | [PHASE_05_PRE_IMPLEMENTATION_AUDIT.md](./08-execution-reports/PHASE_05_PRE_IMPLEMENTATION_AUDIT.md) |
+| `PHASE-05` Implementation Contracts (`OD-P5-*` Gate) | Implementation contracts & open owner decisions (`OD-P5-01..04`) for `PHASE-05` | [PHASE_05_IMPLEMENTATION_CONTRACTS.md](./08-execution-reports/PHASE_05_IMPLEMENTATION_CONTRACTS.md) |
 
 ## 3. Owner Decisions and Step 03 Gate
 

@@ -13,9 +13,9 @@
 - [x] RUVILO foundation (`D:\learning\RUVILO`) inspected & documented in `foundation-analysis.md` (**ANALYZED**).
 - [x] All 20 unique reference images + 4 duplicates + 3 logo assets inspected and mapped in `REFERENCE_IMAGE_CATALOG.md`.
 - [x] Missing Source B `.txt` files and all conflicting/open decisions (`OD-001..015`) explicitly logged without silent resolution.
-- [ ] **Owner Sign-Off Required:** Review & resolve `OPEN_DECISIONS.md` (`OD-001..015`) before Step 02/03 implementation.
+- [x] **Owner Sign-Off Resolved (Historical Gate 1):** `OPEN_DECISIONS.md` (`OD-001..016`) explicitly reviewed and **OWNER APPROVED (2026-12-09)**.
 
-### Gate 2 — Per-PR / Pre-Merge Code Quality Gate (Future Implementation)
+### Gate 2 — Per-PR / Pre-Merge Code Quality Gate (Active)
 1. `npx tsc --noEmit` passes with `0` errors (`strict: true`, `noImplicitAny: true`).
 2. `npm run lint` passes with `0` errors (pure-domain isolation, screen-repository isolation, zero `any`).
 3. `npm test` (unit + integration + financial validation tests) passes `100%` with zero skipped assertions.
