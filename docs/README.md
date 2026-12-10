@@ -11,7 +11,7 @@
 
 ## 1. Documentation Scope & Source Status
 
-This `docs/` directory contains the complete Step 01, Step 02, Step 03, and execution verification documentation (`66` Markdown files + `4` visual design plates under `docs/`).
+This `docs/` directory contains the complete Step 01, Step 02, Step 03, and execution verification documentation (`68` Markdown files + `4` visual design plates under `docs/`).
 
 - **Source Materials Analyzed:**
   - Master Prompt & Audit Instructions (`SRC-MP`)
@@ -25,7 +25,7 @@ This `docs/` directory contains the complete Step 01, Step 02, Step 03, and exec
 
 ---
 
-## 2. Documentation Map (`66` Markdown Files + `4` Visual Plates)
+## 2. Documentation Map (`68` Markdown Files + `4` Visual Plates)
 
 ### 00 — Project Overview (`5`)
 | Document | Purpose | Link |
@@ -120,7 +120,7 @@ This `docs/` directory contains the complete Step 01, Step 02, Step 03, and exec
 | Quality Gates | Step 01 exit, PR merge, and release quality gates | [QUALITY_GATES.md](./07-testing-and-quality/QUALITY_GATES.md) |
 
 
-### 08 — Execution Reports (`5`)
+### 08 — Execution Reports (`7`)
 | Document | Purpose | Link |
 |---|---|---|
 | `PHASE-00` Android Smoke Test Report | Physical device Android 12 smoke test (`OPPO CPH2269`) for scaffold & native plugins | [PHASE_00_ANDROID_SMOKE_TEST_REPORT.md](./08-execution-reports/PHASE_00_ANDROID_SMOKE_TEST_REPORT.md) |
@@ -128,9 +128,11 @@ This `docs/` directory contains the complete Step 01, Step 02, Step 03, and exec
 | `PHASE-02` Execution & Device Verification Report | Categories, Bank/Wallet Accounts, Credit Cards, Tags & Offline Onboarding verification | [PHASE_02_EXECUTION_REPORT.md](./08-execution-reports/PHASE_02_EXECUTION_REPORT.md) |
 | `PHASE-03` Pre-Implementation Audit | Pre-execution audit of `MIG-001`, repositories, domain primitives, and dependency readiness | [PHASE_03_PRE_IMPLEMENTATION_AUDIT.md](./08-execution-reports/PHASE_03_PRE_IMPLEMENTATION_AUDIT.md) |
 | `PHASE-03` Execution & Device Verification Report | Core Ledger, Reversal, Search/Filters, Custom Date & Home Dashboard verification | [PHASE_03_EXECUTION_REPORT.md](./08-execution-reports/PHASE_03_EXECUTION_REPORT.md) |
+| `PHASE-04` Pre-Implementation Audit | Baseline audit of `MIG-001`, `MoneyMinorUnits`, currency gaps & `OD-016` blockers | [PHASE_04_PRE_IMPLEMENTATION_AUDIT.md](./08-execution-reports/PHASE_04_PRE_IMPLEMENTATION_AUDIT.md) |
+| `PHASE-04` Pre-Coding FX Contracts (`OD-016` Gate) | Four owner-decision contracts (Provider, Cache, Precedence, Missing-Rate UX) blocking `MIG-002` | [PHASE_04_FX_IMPLEMENTATION_CONTRACTS.md](./08-execution-reports/PHASE_04_FX_IMPLEMENTATION_CONTRACTS.md) |
 
 ## 3. Owner Decisions and Step 03 Gate
 
 Owner-approved on 2026-12-09: `OD-001`–`OD-005` & `OD-010`–`OD-012` (Step 01/02 product baseline) plus `OD-006`–`OD-009`, `OD-013`–`OD-016` (Step 03 technical & FX ratification: Typed Repositories, Controlled State + Zod 4, `expo-notifications` local-only + `"Preferred Window"` WorkManager copy, Biometric + Wipe & Restore `.fzbak` with independent passphrase, Custom `react-native-svg` + `fflate` OOXML `.xlsx` adapter, Budget non-rollover, `<=12` catch-up cap, and `OD-016` Option B Hybrid FX store separating tx-date snapshot vs current valuation rate).
 
-**Step 03 status: `COMPLETE` (`18/18` Quality Gates PASS) · Step 04 `PHASE-00`, `PHASE-01`, `PHASE-02` & `PHASE-03` status: `COMPLETED` (`TSK-0000-01`–`TSK-0204-01` verified) — Awaiting explicit owner authorization to begin `PHASE-04`.**
+**Step 03 status: `COMPLETE` (`18/18` Quality Gates PASS) · Step 04 `PHASE-00`–`PHASE-03` status: `COMPLETED` (`TSK-0000-01`–`TSK-0204-01` verified) — `PHASE-04` STOPPED at Stage B awaiting owner approval of the 4 FX implementation contracts (`PHASE_04_FX_IMPLEMENTATION_CONTRACTS.md`).**
