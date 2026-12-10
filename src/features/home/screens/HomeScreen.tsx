@@ -9,6 +9,7 @@ import { FxRatesManagerModal } from '@features/fx/components/FxRatesManagerModal
 import { ManualFxRateSheet } from '@features/fx/components/ManualFxRateSheet';
 import {
   getDisplayTitleForTransaction,
+  resolveTransactionVisualMeta,
   type UserEditableTxType,
 } from '@features/transactions/domain/TransactionPolicy';
 import type { MainTabKey, RootStackParamList } from '@navigation/types';
@@ -581,15 +582,10 @@ export function HomeScreen({ navigation, onSwitchTab }: HomeScreenProps) {
             {(snapshot?.recentTransactions ?? []).map((row, index, list) => {
               const title = getDisplayTitleForTransaction(row);
               const dateStr = LocalDateFormatter.formatDate(row.txDate, regional.dateFormat);
-              const txKind: 'INCOME' | 'EXPENSE' | 'TRANSFER' =
-                row.txType === 'INCOME' || row.txType === 'REFUND'
-                  ? 'INCOME'
-                  : row.txType === 'TRANSFER'
-                    ? 'TRANSFER'
-                    : 'EXPENSE';
+              const meta = resolveTransactionVisualMeta(row);
               const formatted = isMasked
                 ? '••••••'
-                : `${txKind === 'INCOME' ? '+' : txKind === 'EXPENSE' ? '-' : ''}${fmtAmount(row.amountMinor, row.currencyCode)}`;
+                : `${meta.signPrefix}${fmtAmount(row.amountMinor, row.currencyCode)}`;
 
               return (
                 <View
@@ -606,7 +602,8 @@ export function HomeScreen({ navigation, onSwitchTab }: HomeScreenProps) {
                     title={title}
                     subtitle={`${row.accountName} · ${dateStr}`}
                     formattedAmount={formatted}
-                    txKind={txKind}
+                    txKind={meta.rowKind}
+                    adjustmentTone={meta.semanticTone}
                     icon={(row.categoryIconName as AppIconName | undefined) ?? undefined}
                     onPress={() =>
                       navigation.navigate('TransactionDetails', { transactionId: row.id })

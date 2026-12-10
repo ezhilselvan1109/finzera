@@ -7,7 +7,8 @@ export interface TransactionRowProps {
   subtitle: string;
   formattedAmount: string;
   convertedSubtitle?: string;
-  txKind: 'INCOME' | 'EXPENSE' | 'TRANSFER';
+  txKind: 'INCOME' | 'EXPENSE' | 'TRANSFER' | 'ADJUSTMENT';
+  adjustmentTone?: 'INCOME' | 'EXPENSE' | 'NEUTRAL';
   icon?: AppIconName;
   onPress?: () => void;
   testID?: string;
@@ -19,6 +20,7 @@ export function TransactionRow({
   formattedAmount,
   convertedSubtitle,
   txKind,
+  adjustmentTone = 'NEUTRAL',
   icon,
   onPress,
   testID,
@@ -30,7 +32,18 @@ export function TransactionRow({
       ? { color: tokens.colors.income, bg: tokens.colors.incomeBg, icon: icon ?? ('wallet' as AppIconName) }
       : txKind === 'TRANSFER'
         ? { color: tokens.colors.transfer, bg: tokens.colors.transferBg, icon: icon ?? ('transactions' as AppIconName) }
-        : { color: tokens.colors.expense, bg: tokens.colors.expenseBg, icon: icon ?? ('tag' as AppIconName) };
+        : txKind === 'ADJUSTMENT'
+          ? {
+              color:
+                adjustmentTone === 'INCOME'
+                  ? tokens.colors.income
+                  : adjustmentTone === 'EXPENSE'
+                    ? tokens.colors.expense
+                    : tokens.colors.primary,
+              bg: tokens.colors.surfaceAlt,
+              icon: icon ?? ('sliders' as AppIconName),
+            }
+          : { color: tokens.colors.expense, bg: tokens.colors.expenseBg, icon: icon ?? ('tag' as AppIconName) };
 
   const body = (
     <View style={styles.row}>

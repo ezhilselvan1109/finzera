@@ -149,6 +149,7 @@ jest.mock('@shared/components/LoadingScreen', () => ({
 
 import { useSessionStore } from '@core/session/SessionStore';
 import { AccountSelectorField } from '@features/accounts/components/AccountSelectorField';
+import { BalanceAdjustmentSheet } from '@features/accounts/components/BalanceAdjustmentSheet';
 import { CategorySelectorSheet } from '@features/categories/components/CategorySelectorSheet';
 import { FxRatesManagerModal } from '@features/fx/components/FxRatesManagerModal';
 import { ManualFxRateSheet } from '@features/fx/components/ManualFxRateSheet';
@@ -163,6 +164,9 @@ import { SettingsScreen } from '@features/settings/screens/SettingsScreen';
 import { TagSelectorSheet } from '@features/tags/components/TagSelectorSheet';
 import { HomeScreen } from '@features/home/screens/HomeScreen';
 import { FilterTransactionsSheet } from '@features/transactions/components/FilterTransactionsSheet';
+import { RecordRefundSheet } from '@features/transactions/components/RecordRefundSheet';
+import { SplitExpenseEditor } from '@features/transactions/components/SplitExpenseEditor';
+import { createEmptySplitDraftRow } from '@features/transactions/domain/TransactionPolicy';
 import { AddEditTransactionScreen } from '@features/transactions/screens/AddEditTransactionScreen';
 import { CustomDateViewScreen } from '@features/transactions/screens/CustomDateViewScreen';
 import { TransactionDetailsScreen } from '@features/transactions/screens/TransactionDetailsScreen';
@@ -182,6 +186,7 @@ import {
   SearchField,
   StateBanner,
   TimePickerField,
+  TransactionRow,
   UndoSnackbar,
 } from '@shared/components';
 
@@ -697,5 +702,169 @@ describe('Navigation Shell, 5 Tabs, Local-First Shared Primitives & Screens (TC-
       })
     );
     expect(ccySheetText).toContain('Select Reporting Currency');
+  });
+
+  it('renders PHASE-05 SplitExpenseEditor, RecordRefundSheet, BalanceAdjustmentSheet, and ADJUSTMENT TransactionRow', () => {
+    const sampleAccount = {
+      id: 'acc_1',
+      name: 'SBI Bank',
+      accountType: 'BANK' as const,
+      currencyCode: 'INR',
+      currencyMinorUnits: 2,
+      openingBalanceMinor: 100_000 as never,
+      currentBalanceMinor: 100_000 as never,
+      outstandingMinor: 0 as never,
+      creditLimitMinor: null,
+      statementDay: null,
+      dueDay: null,
+      institutionName: null,
+      last4Digits: null,
+      iconName: 'bank',
+      colorHex: '#2563EB',
+      isArchived: false,
+      archivedAtUtc: null,
+      createdAtUtc: '2026-12-10T00:00:00.000Z' as never,
+      updatedAtUtc: '2026-12-10T00:00:00.000Z' as never,
+    };
+    const sampleSplitParent = {
+      id: 'tx_split_1',
+      txType: 'EXPENSE' as const,
+      amountMinor: 100_000 as never,
+      signedDeltaMinor: null,
+      currencyCode: 'INR',
+      toAmountMinor: null,
+      toCurrencyCode: null,
+      feeMinor: null,
+      feeCurrencyCode: null,
+      fxSnapshot: {
+        appliedFxNumerator: '1',
+        appliedFxDenominator: '1',
+        fxRateScale: 0,
+        fxEffectiveDate: '2026-12-10' as never,
+        fxRetrievedUtc: '2026-12-10T00:00:00.000Z' as never,
+        fxSource: 'IDENTITY',
+        fxProviderName: null,
+        reportingCurrencyAtPost: 'INR',
+        convertedReportingMinor: 100_000 as never,
+      },
+      accountId: 'acc_1',
+      accountName: 'SBI Bank',
+      accountType: 'BANK' as const,
+      accountIsArchived: false,
+      toAccountId: null,
+      toAccountName: null,
+      toAccountType: null,
+      toAccountIsArchived: false,
+      categoryId: null,
+      categoryName: null,
+      categoryIconName: null,
+      categoryColorHex: null,
+      categoryIsArchived: false,
+      subcategoryId: null,
+      subcategoryName: null,
+      subcategoryIsArchived: false,
+      parentTransactionId: null,
+      scheduledTransactionId: null,
+      occurrenceDate: null,
+      contactId: null,
+      debtId: null,
+      isSplit: true,
+      splits: [
+        {
+          id: 'spl_1',
+          transactionId: 'tx_split_1',
+          categoryId: 'cat_food',
+          categoryName: 'Food',
+          categoryIconName: 'tag',
+          categoryColorHex: '#EF4444',
+          categoryIsArchived: false,
+          subcategoryId: null,
+          subcategoryName: null,
+          subcategoryIsArchived: false,
+          amountMinor: 60_000 as never,
+          note: null,
+          createdAtUtc: '2026-12-10T00:00:00.000Z' as never,
+        },
+        {
+          id: 'spl_2',
+          transactionId: 'tx_split_1',
+          categoryId: 'cat_shop',
+          categoryName: 'Shopping',
+          categoryIconName: 'shopping',
+          categoryColorHex: '#3B82F6',
+          categoryIsArchived: false,
+          subcategoryId: null,
+          subcategoryName: null,
+          subcategoryIsArchived: false,
+          amountMinor: 40_000 as never,
+          note: null,
+          createdAtUtc: '2026-12-10T00:00:00.000Z' as never,
+        },
+      ],
+      txDate: '2026-12-10' as never,
+      txTime: '12:00',
+      title: 'Mall Split',
+      notes: null,
+      deletedAtUtc: null,
+      createdAtUtc: '2026-12-10T00:00:00.000Z' as never,
+      updatedAtUtc: '2026-12-10T00:00:00.000Z' as never,
+      tags: [],
+    };
+
+    const splitText = collectText(
+      SplitExpenseEditor({
+        rows: [
+          { ...createEmptySplitDraftRow(1), categoryId: 'cat_food', amountText: '600.00' },
+          { ...createEmptySplitDraftRow(2), categoryId: 'cat_shop', amountText: '400.00' },
+        ],
+        onChangeRows: jest.fn(),
+        parentAmountMinor: 100_000 as never,
+        currencyCode: 'INR',
+        categories: [],
+        categoryTree: [],
+        numberGrouping: 'WESTERN',
+        decimalSeparator: '.',
+        currencySymbolPlacement: 'BEFORE',
+      })
+    );
+    expect(splitText).toContain('Split Total');
+    expect(splitText).toContain('Matched');
+
+    const refundSheetText = collectText(
+      RecordRefundSheet({
+        visible: true,
+        parentTx: sampleSplitParent,
+        remainingRefundableMinor: 100_000 as never,
+        accounts: [sampleAccount],
+        onSaved: jest.fn(),
+        onClose: jest.fn(),
+      })
+    );
+    expect(refundSheetText).toContain('Record Expense Refund');
+    expect(refundSheetText).toContain('Full Receipt Refund');
+    expect(refundSheetText).toContain('Target Split Category *');
+
+    const adjustSheetText = collectText(
+      BalanceAdjustmentSheet({
+        visible: true,
+        account: sampleAccount,
+        onSaved: jest.fn(),
+        onClose: jest.fn(),
+      })
+    );
+    expect(adjustSheetText).toContain('Adjust Account Balance');
+    expect(adjustSheetText).toContain('Calculated Adjustment');
+
+    const adjRowText = collectText(
+      TransactionRow({
+        title: 'Balance Adjustment',
+        subtitle: 'SBI Bank · 13:00',
+        formattedAmount: '+₹250.00',
+        txKind: 'ADJUSTMENT',
+        adjustmentTone: 'INCOME',
+      })
+    );
+    expect(adjRowText).toContain('Balance Adjustment');
+    expect(adjRowText).toContain('+₹250.00');
   });
 });

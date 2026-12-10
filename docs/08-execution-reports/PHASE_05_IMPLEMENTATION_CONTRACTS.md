@@ -3,7 +3,7 @@
 > **Document ID:** `DOC-EXE-011`  
 > **Phase:** `PHASE-05` — Extended Ledger Operations (`FEAT-03-04`, `FEAT-03-06`, `FEAT-05-03`)  
 > **Baseline:** `dev` @ `6d732cd` · `MIG-001` (`v1`) + `MIG-002` (`v2`) · Owner Decisions `OD-001`–`OD-016` Approved  
-> **Status:** **`AWAITING PRODUCT OWNER APPROVAL`** *(Do not start `PHASE-05` coding until contracts and open decisions below are approved.)*  
+> **Status:** **`CLOSED — OWNER APPROVED (2026-12-10)`** *(All four `OD-P5-01..04` decisions Option A and `PHASE-05` execution approved; implemented in `PHASE-05`.)*  
 > **Date:** 2026-12-10
 
 ---
@@ -154,9 +154,9 @@ Currently `TransactionsListScreen` (`SCR-008`) has 4 tabs (`All | Expense | Inco
 
 To unblock `PHASE-05` (`TSK-0304-01`, `TSK-0306-01`, `TSK-0503-01`), Product Owner approval is requested on:
 
-- [ ] **`OD-P5-01`:** Parent `transactions.category_id = NULL` when `is_split = 1` *(Recommended: Option A)*
-- [ ] **`OD-P5-02`:** Refund on Split Expense picks split category or `"Full Receipt"` (`category_id = NULL`) *(Recommended: Option A)*
-- [ ] **`OD-P5-03`:** Refund destination allows any active same-currency account; Refund allows Soft-Delete + Undo while locking parent Expense until refunds are deleted *(Recommended: Option A)*
-- [ ] **`OD-P5-04`:** Ledger `Expense` tab includes `REFUND` offset rows alongside `EXPENSE` (`All` includes `REFUND` & `ADJUSTMENT`) *(Recommended: Option A)*
-- [ ] **Schema Confirmation:** Proceed on existing `MIG-001`/`MIG-002` (`v2`) with **no `MIG-003`** needed.
-- [ ] **Execution Authorization:** Explicitly authorize starting `PHASE-05` (`TSK-0304-01` -> `TSK-0306-01` -> `TSK-0503-01`).
+- [x] **`OD-P5-01`:** Parent `transactions.category_id = NULL` when `is_split = 1` *(**OWNER APPROVED Option A — 2026-12-10**)*
+- [x] **`OD-P5-02`:** Refund on Split Expense picks split category or `"Full Receipt Refund"` (`category_id = NULL`) *(**OWNER APPROVED Option A — 2026-12-10**)*
+- [x] **`OD-P5-03`:** Refund destination allows any active same-currency account; Refund allows Soft-Delete + Undo while locking parent Expense until refunds are deleted *(**OWNER APPROVED Option A — 2026-12-10**)*
+- [x] **`OD-P5-04`:** Ledger `Expense` tab includes `REFUND` offset rows alongside `EXPENSE` (`All` includes `REFUND` & `ADJUSTMENT`) *(**OWNER APPROVED Option A — 2026-12-10**)*
+- [x] **Schema Confirmation:** Proceed on existing `MIG-001`/`MIG-002` (`v2`) with **no `MIG-003`** needed.
+- [x] **Execution Authorization:** Explicitly authorized and implemented (`TSK-0304-01`, `TSK-0306-01`, `TSK-0503-01` COMPLETE).

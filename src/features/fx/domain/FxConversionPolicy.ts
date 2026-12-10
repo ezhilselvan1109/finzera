@@ -1064,3 +1064,69 @@ export function evaluateHomeMultiCurrencyValuation(params: {
     buckets,
   };
 }
+
+/**
+ * OD-016 / BR-FIN-019 §6: Child expense refund preserves parent's immutable FX rate snapshot
+ * without recalculating against current spot rates. Full refunds match convertedReportingMinor
+ * identically so net converted expense becomes 0.
+ */
+export function buildInheritedRefundFxSnapshot(params: {
+  readonly parentCurrencyCode: string;
+  readonly parentAmountMinor: MoneyMinorUnits;
+  readonly parentSnapshot: TransactionFxSnapshotFields;
+  readonly refundAmountMinor: MoneyMinorUnits;
+  readonly refundDate: LocalDate;
+}): TransactionFxSnapshotFields {
+  const txCurrency = normalizeCurrencyCode(params.parentCurrencyCode);
+  const safeRefund = toPositiveMinorUnits(params.refundAmountMinor);
+  const safeParent = toPositiveMinorUnits(params.parentAmountMinor);
+  const snap = params.parentSnapshot;
+
+  if (
+    snap.reportingCurrencyAtPost &&
+    snap.appliedFxNumerator &&
+    snap.appliedFxDenominator
+  ) {
+    const repCurrency = normalizeCurrencyCode(snap.reportingCurrencyAtPost);
+    const num = BigInt(snap.appliedFxNumerator);
+    const den = BigInt(snap.appliedFxDenominator);
+
+    let convertedReportingMinor: MoneyMinorUnits | null = null;
+    if (safeRefund === safeParent && snap.convertedReportingMinor !== null) {
+      convertedReportingMinor = snap.convertedReportingMinor;
+    } else if (txCurrency === repCurrency) {
+      convertedReportingMinor = safeRefund;
+    } else {
+      const srcDec = getCurrencyMinorUnitsDecimals(txCurrency);
+      const dstDec = getCurrencyMinorUnitsDecimals(repCurrency);
+      convertedReportingMinor = convertMinorUnitsByRate(safeRefund, srcDec, dstDec, {
+        numerator: num,
+        denominator: den,
+      });
+    }
+
+    return {
+      appliedFxNumerator: snap.appliedFxNumerator,
+      appliedFxDenominator: snap.appliedFxDenominator,
+      fxRateScale: snap.fxRateScale,
+      fxEffectiveDate: snap.fxEffectiveDate ?? params.refundDate,
+      fxRetrievedUtc: snap.fxRetrievedUtc,
+      fxSource: snap.fxSource,
+      fxProviderName: snap.fxProviderName,
+      reportingCurrencyAtPost: repCurrency,
+      convertedReportingMinor,
+    };
+  }
+
+  return {
+    appliedFxNumerator: snap.appliedFxNumerator,
+    appliedFxDenominator: snap.appliedFxDenominator,
+    fxRateScale: snap.fxRateScale,
+    fxEffectiveDate: snap.fxEffectiveDate,
+    fxRetrievedUtc: snap.fxRetrievedUtc,
+    fxSource: snap.fxSource,
+    fxProviderName: snap.fxProviderName,
+    reportingCurrencyAtPost: snap.reportingCurrencyAtPost,
+    convertedReportingMinor: null,
+  };
+}

@@ -2,7 +2,7 @@
 
 > **Document ID:** `DOC-IMP-004`  
 > **Step:** Step 03 — Feature-by-Feature Implementation Blueprint (`51` Features Across `21` Modules)  
-> **Attribute Schema:** Every feature specifies all `23` mandatory blueprint attributes plus required architecture layers & tracking status (**`24`** features across `PHASE-01`–`PHASE-04` are **`COMPLETED`**; **`27`** downstream features across `PHASE-05`–`PHASE-08` remain **`BLOCKED`** pending explicit phase authorization and sequential upstream prerequisites; `0` features remain `OWNER_APPROVAL_REQUIRED` after **2026-12-09** / **2026-12-10** owner ratifications).  
+> **Attribute Schema:** Every feature specifies all `23` mandatory blueprint attributes plus required architecture layers & tracking status (**`27`** features across `PHASE-01`–`PHASE-05` are **`COMPLETED`**; **`24`** downstream features across `PHASE-06`–`PHASE-08` remain **`BLOCKED`** pending explicit phase authorization and sequential upstream prerequisites; `0` features remain `OWNER_APPROVAL_REQUIRED` after **2026-12-09** / **2026-12-10** owner ratifications).  
 > **Last Updated:** 2026-12-10  
 
 ---
@@ -228,7 +228,7 @@
 - **Completion Definition:** Both accounts update atomically; Income/Expense/Budgets remain unchanged; rollback vector `TC-FIN-011` passes.
 
 ### `FEAT-03-04` — Split Expense
-- **Feature ID & Name:** `FEAT-03-04` — Split Expense *(Phase: `PHASE-05` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Awaiting `PHASE-05` auth; Upstream `PHASE-03` & `PHASE-04` COMPLETE; `OD-007`, `OD-016` Approved]**)*
+- **Feature ID & Name:** `FEAT-03-04` — Split Expense *(Phase: `PHASE-05` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-05` Verified (`OD-P5-01` Opt A)]**)*
 - **Business Objective:** Divide one purchase receipt across 2+ expense categories accurately for budgets and analytics while debiting the payment account once.
 - **User Workflow:** Toggle `Split across categories` in `SCR-010` -> add `>=2` category rows in `SplitExpenseEditor` until `Remaining = 0` -> Save.
 - **PRD / Functional Req:** `PR-006` / `FR-TRN-004`
@@ -270,7 +270,7 @@
 - **Completion Definition:** Edit changing amount + category + account + Soft-Delete + Undo all reconcile to 0 paise/cents discrepancy.
 
 ### `FEAT-03-06` — Partial & Full Expense Refunds
-- **Feature ID & Name:** `FEAT-03-06` — Partial & Full Expense Refunds *(Phase: `PHASE-05` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Awaiting `PHASE-05` auth; Upstream `PHASE-03` & `PHASE-04` COMPLETE; `OD-007`, `OD-016` Approved]**)*
+- **Feature ID & Name:** `FEAT-03-06` — Partial & Full Expense Refunds *(Phase: `PHASE-05` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-05` Verified (`OD-P5-02`/`03`/`04` Opt A, `OD-016`)]**)*
 - **Business Objective:** Link merchant refunds directly to the original expense so net category spend, budgets, and card balances stay accurate without inflating income.
 - **User Workflow:** On Expense `SCR-011` -> tap `... -> Record Refund` -> enter `<= refundable_remaining`, account, date -> confirm -> returns & updates detail view.
 - **PRD / Functional Req:** `PR-006`, `PR-008` / `FR-TRN-006`
@@ -404,7 +404,7 @@
 - **Completion Definition:** Card outstanding increments on spend, decreases on Transfer repayment without duplicate expense, available credit matches exact formula.
 
 ### `FEAT-05-03` — Account Balance Adjustment
-- **Feature ID & Name:** `FEAT-05-03` — Account Balance Adjustment *(Phase: `PHASE-05` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Awaiting `PHASE-05` auth; Upstream `PHASE-02`–`04` COMPLETE; `OD-007` Approved]**)*
+- **Feature ID & Name:** `FEAT-05-03` — Account Balance Adjustment *(Phase: `PHASE-05` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-05` Verified (`BR-FIN-012`)]**)*
 - **Business Objective:** Reconcile real-world bank/cash/card statement balances cleanly with an auditable `ADJUSTMENT` record that never distorts Income/Expense reports.
 - **User Workflow:** Open `SCR-016` -> tap `Adjust Balance` -> enter actual `Target Balance` + optional note -> preview live signed delta -> Confirm.
 - **PRD / Functional Req:** `PR-007` / `FR-ACC-003`
@@ -450,7 +450,7 @@
 ## Module 06 — Budgets
 
 ### `FEAT-06-01` — Overall & Category Budgets CRUD
-- **Feature ID & Name:** `FEAT-06-01` — Overall & Category Budgets CRUD *(Phase: `PHASE-06` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`FEAT-03-04`, `03-06`, `07-01`, `05-05`, `OD-007`, `OD-013`, `OD-016`]**)*
+- **Feature ID & Name:** `FEAT-06-01` — Overall & Category Budgets CRUD *(Phase: `PHASE-06` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream `PHASE-05` COMPLETE; Awaiting `PHASE-06` auth; `OD-007`, `OD-013`, `OD-016` Approved]**)*
 - **Business Objective:** Create and track Overall or category-scoped spending budgets across Weekly/Monthly/Yearly/Custom windows.
 - **User Workflow:** Open `More -> Budgets` (`SCR-018`) -> tap `+` (`SCR-020`) -> enter Name, Limit, Period, Scope (Overall or Category multi-select), Alert Thresholds -> Save -> inspect matching expenses in `SCR-019`.
 - **PRD / Functional Req:** `PR-010` / `FR-BUD-001`
@@ -680,7 +680,7 @@
 ## Module 11 — Analysis & Reports
 
 ### `FEAT-11-01` — Visual Analytics Charts
-- **Feature ID & Name:** `FEAT-11-01` — Visual Analytics Charts *(Phase: `PHASE-07` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream: `FEAT-03-04, 03-06, 05-05`; `OD-014/016` Approved]**)*
+- **Feature ID & Name:** `FEAT-11-01` — Visual Analytics Charts *(Phase: `PHASE-07` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream `PHASE-05` COMPLETE; Awaiting `PHASE-07` auth; `OD-014/016` Approved]**)*
 - **Business Objective:** Render interactive category Donut, Income vs Expense Grouped Bar, and Monthly Trend Line SVG charts across flexible periods.
 - **User Workflow:** Open Tab 4 `Analysis` (`SCR-030`) -> switch `Day | Week | Month | Year | Custom`, tap filters (`SCR-012`), inspect Donut/Bar/Trend legends & tooltips, tap category slice -> drills to `SCR-008` filtered by category.
 - **PRD / Functional Req:** `PR-014`, `PR-026` / `FR-ANA-001`, `FR-CUR-001`

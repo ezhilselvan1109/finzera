@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { getAppContainer } from '@app/container';
 import { nowUtcIso } from '@core/domain/LocalDate';
+import { toMoneyMinorUnits, type MoneyMinorUnits } from '@core/domain/MoneyMinorUnits';
 import { useSessionStore } from '@core/session/SessionStore';
 import type { AccountRecord } from '@features/accounts/domain/AccountPolicy';
 import { ManualFxRateSheet } from '@features/fx/components/ManualFxRateSheet';
@@ -29,12 +30,15 @@ import {
 } from '@shared/components';
 import { LocalDateFormatter, MoneyFormatter } from '@shared/utils/uiFormatters';
 import { useAppTheme } from '@theme/theme';
+import { RecordRefundSheet } from '../components/RecordRefundSheet';
 import {
   getDisplayTitleForTransaction,
+  resolveTransactionVisualMeta,
   type TransactionRecord,
 } from '../domain/TransactionPolicy';
 import {
-  assertTransactionMutable,
+  assertTransactionDeletable,
+  assertTransactionEditable,
   formatDeleteConfirmationDescription,
   isDebtLinkedTxType,
 } from '../domain/TransactionReversalPolicy';
@@ -54,7 +58,15 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
   const [tx, setTx] = useState<TransactionRecord | null>(null);
   const [fromAccount, setFromAccount] = useState<AccountRecord | null>(null);
   const [toAccount, setToAccount] = useState<AccountRecord | null>(null);
+  const [allAccounts, setAllAccounts] = useState<AccountRecord[]>([]);
   const [activeRefundCount, setActiveRefundCount] = useState(0);
+  const [totalRefundedMinor, setTotalRefundedMinor] = useState<MoneyMinorUnits>(toMoneyMinorUnits(0));
+  const [refundableRemainingMinor, setRefundableRemainingMinor] = useState<MoneyMinorUnits>(
+    toMoneyMinorUnits(0)
+  );
+  const [refunds, setRefunds] = useState<readonly TransactionRecord[]>([]);
+  const [parentTx, setParentTx] = useState<TransactionRecord | null>(null);
+  const [recordRefundOpen, setRecordRefundOpen] = useState(false);
   const [fxRates, setFxRates] = useState<FxRateEntry[]>([]);
   const [fxDetailOpen, setFxDetailOpen] = useState(false);
   const [manualFxOpen, setManualFxOpen] = useState(false);
@@ -66,20 +78,24 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
   const loadDetails = useCallback(async () => {
     try {
       const { txUseCases, accountRepo, fxUseCases } = getAppContainer().ledger;
-      const [details, ratesList] = await Promise.all([
+      const [details, ratesList, accountsList] = await Promise.all([
         txUseCases.getTransactionDetails(transactionId),
         fxUseCases.listRates(),
+        accountRepo.listAll({ includeArchived: true }),
       ]);
       setTx(details.transaction);
       setActiveRefundCount(details.activeRefundCount);
+      setTotalRefundedMinor(details.totalRefundedMinor);
+      setRefundableRemainingMinor(details.refundableRemainingMinor);
+      setRefunds(details.refunds);
+      setParentTx(details.parentTransaction);
       setFxRates(ratesList);
+      setAllAccounts(accountsList);
       if (details.transaction) {
-        const [from, to] = await Promise.all([
-          accountRepo.getById(details.transaction.accountId),
-          details.transaction.toAccountId
-            ? accountRepo.getById(details.transaction.toAccountId)
-            : Promise.resolve(null),
-        ]);
+        const from = accountsList.find((a) => a.id === details.transaction?.accountId) ?? null;
+        const to = details.transaction.toAccountId
+          ? accountsList.find((a) => a.id === details.transaction?.toAccountId) ?? null
+          : null;
         setFromAccount(from);
         setToAccount(to);
       }
@@ -112,12 +128,18 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
     ]
   );
 
-  let mutationErrorReason: string | null = null;
+  let editErrorReason: string | null = null;
+  let deleteErrorReason: string | null = null;
   if (tx) {
     try {
-      assertTransactionMutable(tx, activeRefundCount);
+      assertTransactionEditable(tx, activeRefundCount);
     } catch (err) {
-      mutationErrorReason = err instanceof Error ? err.message : 'Transaction is locked.';
+      editErrorReason = err instanceof Error ? err.message : 'Transaction cannot be edited.';
+    }
+    try {
+      assertTransactionDeletable(tx, activeRefundCount);
+    } catch (err) {
+      deleteErrorReason = err instanceof Error ? err.message : 'Transaction is locked.';
     }
   }
 
@@ -162,12 +184,7 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
   }
 
   const displayTitle = tx ? getDisplayTitleForTransaction(tx) : 'Transaction Details';
-  const signPrefix =
-    tx?.txType === 'INCOME' || tx?.txType === 'REFUND'
-      ? '+'
-      : tx?.txType === 'EXPENSE'
-        ? '-'
-        : '';
+  const signPrefix = tx ? resolveTransactionVisualMeta(tx).signPrefix : '';
 
   const amountDisplay = tx
     ? isMasked
@@ -264,6 +281,29 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
             <GradientSurface preset="header" style={[styles.heroCard, { borderRadius: tokens.radius.xl }]}>
               <View style={styles.heroTopRow}>
                 <StatusPill label={tx.txType} tone="info" />
+                {tx.txType === 'ADJUSTMENT' ? (
+                  <KeyValueRow
+                    label={tx.accountType === 'CREDIT_CARD' ? 'Outstanding Delta' : 'Balance Delta'}
+                    value={
+                      isMasked
+                        ? '••••••'
+                        : `${signPrefix}${fmtAmount(tx.amountMinor, tx.currencyCode)}`
+                    }
+                  />
+                ) : null}
+                {tx.isSplit ? (
+                  <StatusPill label={`Split (${tx.splits.length})`} tone="info" />
+                ) : null}
+                {tx.txType === 'EXPENSE' && totalRefundedMinor > 0 ? (
+                  <StatusPill
+                    label={
+                      refundableRemainingMinor === 0
+                        ? 'Fully Refunded'
+                        : `Refunded ${isMasked ? '••••' : fmtAmount(totalRefundedMinor, tx.currencyCode)}`
+                    }
+                    tone="success"
+                  />
+                ) : null}
                 {tx.categoryIsArchived || tx.subcategoryIsArchived ? (
                   <StatusPill label="(Archived Category)" tone="neutral" />
                 ) : null}
@@ -333,7 +373,22 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
                     value={fmtAmount(tx.feeMinor, tx.feeCurrencyCode ?? tx.currencyCode)}
                   />
                 ) : null}
-                {tx.categoryName ? (
+                {tx.txType === 'ADJUSTMENT' ? (
+                  <KeyValueRow
+                    label={tx.accountType === 'CREDIT_CARD' ? 'Outstanding Delta' : 'Balance Delta'}
+                    value={
+                      isMasked
+                        ? '••••••'
+                        : `${signPrefix}${fmtAmount(tx.amountMinor, tx.currencyCode)}`
+                    }
+                  />
+                ) : null}
+                {tx.isSplit ? (
+                  <KeyValueRow
+                    label="Category"
+                    value={`Split across ${tx.splits.length} categories`}
+                  />
+                ) : tx.categoryName ? (
                   <KeyValueRow
                     label="Category"
                     value={
@@ -353,6 +408,117 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
                 {tx.notes ? <KeyValueRow label="Notes" value={tx.notes} /> : null}
               </View>
             </ListCard>
+
+            {tx.isSplit && tx.splits.length > 0 ? (
+              <ListCard testID="tx-detail-split-breakdown">
+                <View style={{ gap: 4 }}>
+                  <Text
+                    style={{
+                      color: tokens.colors.textPrimary,
+                      fontWeight: '700',
+                      fontSize: 15,
+                      marginBottom: 4,
+                    }}
+                  >
+                    Split Breakdown ({tx.splits.length} categories)
+                  </Text>
+                  {tx.splits.map((split) => {
+                    const catLabel =
+                      `${split.categoryName ?? 'Category'}${split.categoryIsArchived ? ' (Archived)' : ''}` +
+                      (split.subcategoryName
+                        ? ` / ${split.subcategoryName}${split.subcategoryIsArchived ? ' (Archived)' : ''}`
+                        : '');
+                    const labelWithNote = split.note ? `${catLabel} · ${split.note}` : catLabel;
+                    return (
+                      <KeyValueRow
+                        key={split.id}
+                        label={labelWithNote}
+                        value={isMasked ? '••••••' : fmtAmount(split.amountMinor, tx.currencyCode)}
+                      />
+                    );
+                  })}
+                  <KeyValueRow
+                    label="Total Split Amount"
+                    value={isMasked ? '••••••' : fmtAmount(tx.amountMinor, tx.currencyCode)}
+                  />
+                </View>
+              </ListCard>
+            ) : null}
+
+            {tx.txType === 'REFUND' && parentTx ? (
+              <ListCard testID="tx-detail-refund-parent-card">
+                <View style={{ gap: 6 }}>
+                  <Text style={{ color: tokens.colors.textPrimary, fontWeight: '700', fontSize: 15 }}>
+                    Linked Original Expense
+                  </Text>
+                  <KeyValueRow
+                    label="Original Expense"
+                    value={getDisplayTitleForTransaction(parentTx)}
+                  />
+                  <KeyValueRow
+                    label="Original Amount"
+                    value={isMasked ? '••••••' : fmtAmount(parentTx.amountMinor, parentTx.currencyCode)}
+                  />
+                  <AppButton
+                    testID="tx-detail-view-parent-btn"
+                    title="View Original Expense"
+                    variant="secondary"
+                    onPress={() =>
+                      navigation.push('TransactionDetails', { transactionId: parentTx.id })
+                    }
+                  />
+                </View>
+              </ListCard>
+            ) : null}
+
+            {tx.txType === 'EXPENSE' && (refundableRemainingMinor > 0 || refunds.length > 0) ? (
+              <ListCard testID="tx-detail-refunds-card">
+                <View style={{ gap: 8 }}>
+                  <Text style={{ color: tokens.colors.textPrimary, fontWeight: '700', fontSize: 15 }}>
+                    Expense Refunds ({refunds.length})
+                  </Text>
+                  <KeyValueRow
+                    label="Total Refunded"
+                    value={isMasked ? '••••••' : fmtAmount(totalRefundedMinor, tx.currencyCode)}
+                  />
+                  <KeyValueRow
+                    label="Remaining Refundable"
+                    value={isMasked ? '••••••' : fmtAmount(refundableRemainingMinor, tx.currencyCode)}
+                  />
+                  {refunds.map((rf) => (
+                    <Pressable
+                      key={rf.id}
+                      testID={`tx-detail-refund-item-${rf.id}`}
+                      onPress={() =>
+                        navigation.push('TransactionDetails', { transactionId: rf.id })
+                      }
+                      style={{ paddingVertical: 4 }}
+                    >
+                      <KeyValueRow
+                        label={`${LocalDateFormatter.formatDate(rf.txDate, regional.dateFormat)} · ${rf.accountName}${rf.categoryName ? ` (${rf.categoryName})` : ''}`}
+                        value={isMasked ? '••••••' : `+${fmtAmount(rf.amountMinor, rf.currencyCode)}`}
+                      />
+                    </Pressable>
+                  ))}
+                  {refundableRemainingMinor > 0 ? (
+                    <AppButton
+                      testID="tx-detail-record-refund-btn"
+                      title="Record Refund"
+                      variant="secondary"
+                      onPress={() => setRecordRefundOpen(true)}
+                    />
+                  ) : null}
+                </View>
+              </ListCard>
+            ) : null}
+
+            {tx.txType === 'EXPENSE' && activeRefundCount > 0 ? (
+              <StateBanner
+                kind="info"
+                title="Parent Locked While Refunds Exist (OD-P5-03)"
+                description="Delete linked refunds below before editing or deleting this expense."
+              />
+            ) : null}
 
             {snapshotDetailItem ? (
               <FxConversionBanner
@@ -380,7 +546,7 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
                   testID="tx-detail-edit-btn"
                   title="Edit"
                   variant="secondary"
-                  disabled={Boolean(mutationErrorReason)}
+                  disabled={Boolean(editErrorReason)}
                   onPress={() =>
                     navigation.navigate('AddEditTransaction', {
                       mode: 'EDIT',
@@ -394,6 +560,7 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
                   testID="tx-detail-duplicate-btn"
                   title="Duplicate"
                   variant="secondary"
+                  disabled={tx.txType === 'REFUND' || tx.txType === 'ADJUSTMENT'}
                   onPress={() =>
                     navigation.navigate('AddEditTransaction', {
                       mode: 'DUPLICATE',
@@ -408,7 +575,7 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
                   title="Delete"
                   variant="destructive"
                   loading={deleting}
-                  disabled={Boolean(mutationErrorReason) || deleting}
+                  disabled={Boolean(deleteErrorReason) || deleting}
                   onPress={() => setDeleteConfirmOpen(true)}
                 />
               </View>
@@ -440,18 +607,31 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
       />
 
       {tx ? (
-        <ManualFxRateSheet
-          testID="tx-detail-manual-fx-sheet"
-          visible={manualFxOpen}
-          initialBaseCurrency={tx.currencyCode}
-          initialQuoteCurrency={regional.reportingCurrencyCode}
-          initialEffectiveDate={tx.txDate}
-          onSaved={() => {
-            setManualFxOpen(false);
-            loadDetails().catch(() => undefined);
-          }}
-          onClose={() => setManualFxOpen(false)}
-        />
+        <>
+          <ManualFxRateSheet
+            testID="tx-detail-manual-fx-sheet"
+            visible={manualFxOpen}
+            initialBaseCurrency={tx.currencyCode}
+            initialQuoteCurrency={regional.reportingCurrencyCode}
+            initialEffectiveDate={tx.txDate}
+            onSaved={() => {
+              setManualFxOpen(false);
+              loadDetails().catch(() => undefined);
+            }}
+            onClose={() => setManualFxOpen(false)}
+          />
+          <RecordRefundSheet
+            testID="tx-detail-refund-sheet"
+            visible={recordRefundOpen}
+            parentTx={tx}
+            remainingRefundableMinor={refundableRemainingMinor}
+            accounts={allAccounts}
+            onSaved={() => {
+              loadDetails().catch(() => undefined);
+            }}
+            onClose={() => setRecordRefundOpen(false)}
+          />
+        </>
       ) : null}
     </View>
   );

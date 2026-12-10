@@ -1,8 +1,8 @@
 # Finzera — Project Documentation Index
 
 > **Project:** Finzera — Personal Finance & Expense Management Application  
-> **Current Phase:** **Step 04 Execution — `PHASE-00` through `PHASE-04` COMPLETE (`6d732cd`, Reconciled) · `PHASE-05` Readiness Audit COMPLETE — Awaiting Owner Sign-Off**  
-> **Documentation Status:** **Step 01, Step 02 & Step 03 COMPLETE (`18/18` Gates); `PHASE-00` through `PHASE-04` (`TSK-0000-01`–`TSK-0505-03`) COMPLETE; `PHASE-05` Audited**  
+> **Current Phase:** **Step 04 Execution — `PHASE-00` through `PHASE-05` `COMPLETED` (`TSK-0000-01`–`TSK-0503-01`) · Awaiting `PHASE-06` Authorization**  
+> **Documentation Status:** **Step 01, Step 02 & Step 03 COMPLETE (`18/18` Gates); `PHASE-00` through `PHASE-05` (`37` Tasks) Executed**  
 > **Repository Branch:** `dev` (`D:\learning\finzera`)  
 > **Reference Foundation:** `D:\learning\RUVILO` (**ANALYZED** — read-only)  
 > **Last Updated:** 2026-12-10  
@@ -11,7 +11,7 @@
 
 ## 1. Documentation Scope & Source Status
 
-This `docs/` directory contains the complete Step 01, Step 02, Step 03, and execution verification documentation (`72` Markdown files + `4` visual design plates under `docs/`).
+This `docs/` directory contains the complete Step 01, Step 02, Step 03, and execution verification documentation (`73` Markdown files + `4` visual design plates under `docs/`).
 
 - **Source Materials Analyzed:**
   - Master Prompt & Audit Instructions (`SRC-MP`)
@@ -21,11 +21,11 @@ This `docs/` directory contains the complete Step 01, Step 02, Step 03, and exec
   - `Expense App Specification.txt`, `Personal Finance UI UX List.txt`, and `Personal Finance Features List.txt` were supplied and reconciled. The additional `Personal Finance UI UX Design Specification.txt` and Revised Application Structure documents were waived by the owner. See [SOURCE_RECONCILIATION_REPORT.md](./06-project-governance/SOURCE_RECONCILIATION_REPORT.md).
 - **Stage Readiness:**
   - All `16` decisions (`OD-001`–`OD-016`) are **CLOSED — OWNER APPROVED (2026-12-09)** in [OPEN_DECISIONS.md](./06-project-governance/OPEN_DECISIONS.md) and [TECHNICAL_DECISION_REGISTER.md](./06-project-governance/TECHNICAL_DECISION_REGISTER.md).
-  - Step 01, Step 02, and Step 03 (`18/18` quality gates) are **COMPLETE** ([STEP_02_EXIT_CRITERIA.md](./06-project-governance/STEP_02_EXIT_CRITERIA.md), [STEP_03_EXIT_CRITERIA.md](./06-project-governance/STEP_03_EXIT_CRITERIA.md)). Step 04 **`PHASE-00`** (`TSK-0000-01`–`TSK-0000-03`), **`PHASE-01`** (`TSK-0101-01`–`TSK-1503-01`), **`PHASE-02`** (`TSK-0701-01`–`TSK-0102-01`), **`PHASE-03`** (`TSK-0301-01`–`TSK-0204-01`), and **`PHASE-04`** (`TSK-0505-01`–`TSK-0505-03`, `MIG-002`) are **COMPLETE**; **`PHASE-05`** requires explicit owner authorization.
+  - Step 01, Step 02, and Step 03 (`18/18` quality gates) are **COMPLETE** ([STEP_02_EXIT_CRITERIA.md](./06-project-governance/STEP_02_EXIT_CRITERIA.md), [STEP_03_EXIT_CRITERIA.md](./06-project-governance/STEP_03_EXIT_CRITERIA.md)). Step 04 **`PHASE-00`** (`TSK-0000-01`–`TSK-0000-03`), **`PHASE-01`** (`TSK-0101-01`–`TSK-1503-01`), **`PHASE-02`** (`TSK-0701-01`–`TSK-0102-01`), **`PHASE-03`** (`TSK-0301-01`–`TSK-0204-01`), **`PHASE-04`** (`TSK-0505-01`–`TSK-0505-03`, `MIG-002`), and **`PHASE-05`** (`TSK-0304-01`, `TSK-0306-01`, `TSK-0503-01`) are **COMPLETE**; **`PHASE-06`** requires explicit owner authorization.
 
 ---
 
-## 2. Documentation Map (`72` Markdown Files + `4` Visual Plates)
+## 2. Documentation Map (`73` Markdown Files + `4` Visual Plates)
 
 ### 00 — Project Overview (`5`)
 | Document | Purpose | Link |
@@ -120,7 +120,7 @@ This `docs/` directory contains the complete Step 01, Step 02, Step 03, and exec
 | Quality Gates | Step 01 exit, PR merge, and release quality gates | [QUALITY_GATES.md](./07-testing-and-quality/QUALITY_GATES.md) |
 
 
-### 08 — Execution Reports (`11`)
+### 08 — Execution Reports (`12`)
 | Document | Purpose | Link |
 |---|---|---|
 | `PHASE-00` Android Smoke Test Report | Physical device Android 12 smoke test (`OPPO CPH2269`) for scaffold & native plugins | [PHASE_00_ANDROID_SMOKE_TEST_REPORT.md](./08-execution-reports/PHASE_00_ANDROID_SMOKE_TEST_REPORT.md) |
@@ -133,10 +133,11 @@ This `docs/` directory contains the complete Step 01, Step 02, Step 03, and exec
 | `PHASE-04` Execution & Device Verification Report | Multi-currency `MIG-002` v2, `FxConversionPolicy`, FX UI & hardware verification | [PHASE_04_EXECUTION_REPORT.md](./08-execution-reports/PHASE_04_EXECUTION_REPORT.md) |
 | Post `PHASE-04` Reconciliation Report | Git (`dev` == `origin/dev` @ `6d732cd`) & Step 03 planning/governance reconciliation | [POST_PHASE_04_RECONCILIATION_REPORT.md](./08-execution-reports/POST_PHASE_04_RECONCILIATION_REPORT.md) |
 | `PHASE-05` Pre-Implementation Audit | Readiness audit of `FEAT-03-04`, `03-06`, `05-03`, `MIG-001/002` schema & code gaps | [PHASE_05_PRE_IMPLEMENTATION_AUDIT.md](./08-execution-reports/PHASE_05_PRE_IMPLEMENTATION_AUDIT.md) |
-| `PHASE-05` Implementation Contracts (`OD-P5-*` Gate) | Implementation contracts & open owner decisions (`OD-P5-01..04`) for `PHASE-05` | [PHASE_05_IMPLEMENTATION_CONTRACTS.md](./08-execution-reports/PHASE_05_IMPLEMENTATION_CONTRACTS.md) |
+| `PHASE-05` Implementation Contracts (`OD-P5-*` Gate) | Approved contracts & open owner decisions (`OD-P5-01..04`) for `PHASE-05` | [PHASE_05_IMPLEMENTATION_CONTRACTS.md](./08-execution-reports/PHASE_05_IMPLEMENTATION_CONTRACTS.md) |
+| `PHASE-05` Execution & Device Verification Report | Split Expenses, Refunds, Balance Adjustments, `typecheck`/`lint`/Jest, Gradle APK & `OPPO CPH2269` verification | [PHASE_05_EXECUTION_REPORT.md](./08-execution-reports/PHASE_05_EXECUTION_REPORT.md) |
 
 ## 3. Owner Decisions and Step 03 Gate
 
-Owner-approved on 2026-12-09 (`OD-001`–`OD-016`) and 2026-12-10 (`PHASE-04` FX Contracts `1A+1B`, `2A`, `3A + Rule 3H-ExactDate`, `4A`).
+Owner-approved on 2026-12-09 (`OD-001`–`OD-016`) and 2026-12-10 (`PHASE-04` FX Contracts `1A+1B`, `2A`, `3A + Rule 3H-ExactDate`, `4A`, and `PHASE-05` `OD-P5-01`–`04` Option A).
 
-**Step 03 status: `COMPLETE` (`18/18` Quality Gates PASS) · Step 04 `PHASE-00`–`PHASE-04` status: `COMPLETED` (`TSK-0000-01`–`TSK-0505-03` verified) — awaiting explicit owner authorization for `PHASE-05`.**
+**Step 03 status: `COMPLETE` (`18/18` Quality Gates PASS) · Step 04 `PHASE-00`–`PHASE-05` `COMPLETED` (all automated suites, Gradle APK & physical `OPPO CPH2269` hardware verified) — awaiting owner authorization for `PHASE-06`.**

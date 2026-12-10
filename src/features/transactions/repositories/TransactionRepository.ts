@@ -1,12 +1,17 @@
 import type { LocalDate } from '@core/domain/LocalDate';
-import type { MoneyMinorUnits } from '@core/domain/MoneyMinorUnits';
+import { toMoneyMinorUnits, type MoneyMinorUnits } from '@core/domain/MoneyMinorUnits';
 import { DomainRuleError } from '@core/errors/AppError';
 import { BaseRepository } from '@database/repositories/BaseRepository';
 import type { SQLiteConnection } from '@database/types';
 import { generateUuidV4 } from '@shared/utils/uuid';
 import type { TransactionFxSnapshotFields } from '@features/fx/domain/FxConversionPolicy';
-import type { TransactionRecord, UserEditableTxType } from '../domain/TransactionPolicy';
+import type {
+  LedgerTxType,
+  NormalizedSplitItem,
+  TransactionRecord,
+} from '../domain/TransactionPolicy';
 import {
+  loadSplitsForTransactionIds,
   loadTagsForTransactionIds,
   mapJoinedTransactionRow,
   TRANSACTION_JOIN_SELECT,
@@ -14,8 +19,9 @@ import {
 } from './transactionRowMapper';
 
 export interface PersistTransactionRowInput {
-  readonly txType: UserEditableTxType;
+  readonly txType: LedgerTxType;
   readonly amountMinor: MoneyMinorUnits;
+  readonly signedDeltaMinor?: MoneyMinorUnits | null;
   readonly currencyCode: string;
   readonly toAmountMinor: MoneyMinorUnits | null;
   readonly toCurrencyCode: string | null;
@@ -26,6 +32,9 @@ export interface PersistTransactionRowInput {
   readonly toAccountId: string | null;
   readonly categoryId: string | null;
   readonly subcategoryId: string | null;
+  readonly parentTransactionId?: string | null;
+  readonly isSplit?: boolean;
+  readonly splits?: readonly NormalizedSplitItem[];
   readonly txDate: LocalDate;
   readonly txTime: string;
   readonly title: string | null;
@@ -47,8 +56,11 @@ export class TransactionRepository extends BaseRepository {
       [id]
     );
     if (!row) return null;
-    const tagsMap = await loadTagsForTransactionIds(conn, [row.id]);
-    return mapJoinedTransactionRow(row, tagsMap);
+    const [tagsMap, splitsMap] = await Promise.all([
+      loadTagsForTransactionIds(conn, [row.id]),
+      row.is_split === 1 ? loadSplitsForTransactionIds(conn, [row.id]) : Promise.resolve(new Map()),
+    ]);
+    return mapJoinedTransactionRow(row, tagsMap, splitsMap);
   }
 
   async countActiveRefundsForParent(
@@ -64,12 +76,48 @@ export class TransactionRepository extends BaseRepository {
     return row?.cnt ?? 0;
   }
 
+  async getActiveRefundTotalForParent(
+    parentTxId: string,
+    conn: SQLiteConnection = this.db
+  ): Promise<MoneyMinorUnits> {
+    const row = await conn.getFirstAsync<{ total_minor: number }>(
+      `SELECT COALESCE(SUM(amount_minor), 0) AS total_minor
+       FROM transactions
+       WHERE parent_transaction_id = ? AND tx_type = 'REFUND' AND deleted_at_utc IS NULL;`,
+      [parentTxId]
+    );
+    return toMoneyMinorUnits(row?.total_minor ?? 0);
+  }
+
+  async listActiveRefundsForParent(
+    parentTxId: string,
+    conn: SQLiteConnection = this.db
+  ): Promise<TransactionRecord[]> {
+    const rows = await conn.getAllAsync<JoinedTransactionSqlRow>(
+      `${TRANSACTION_JOIN_SELECT}
+       WHERE t.parent_transaction_id = ?
+         AND t.tx_type = 'REFUND'
+         AND t.deleted_at_utc IS NULL
+       ORDER BY t.tx_date DESC, t.tx_time DESC, t.created_at_utc DESC;`,
+      [parentTxId]
+    );
+    if (rows.length === 0) {
+      return [];
+    }
+    const tagsMap = await loadTagsForTransactionIds(
+      conn,
+      rows.map((r) => r.id)
+    );
+    return rows.map((r) => mapJoinedTransactionRow(r, tagsMap));
+  }
+
   async insertTransactionInConnection(
     conn: SQLiteConnection,
     input: PersistTransactionRowInput,
     nowUtc: string
   ): Promise<TransactionRecord> {
     const id = `tx_${generateUuidV4()}`;
+    const isSplitFlag = input.isSplit ? 1 : 0;
     await conn.runAsync(
       `INSERT INTO transactions (
          id, tx_type, amount_minor, signed_delta_minor, currency_code,
@@ -81,11 +129,12 @@ export class TransactionRepository extends BaseRepository {
          parent_transaction_id, scheduled_transaction_id, occurrence_date,
          contact_id, debt_id, is_split, tx_date, tx_time, title, notes,
          deleted_at_utc, created_at_utc, updated_at_utc
-       ) VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, NULL, NULL, 0, ?, ?, ?, ?, NULL, ?, ?);`,
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, NULL, ?, ?, ?, ?, ?, NULL, ?, ?);`,
       [
         id,
         input.txType,
         input.amountMinor,
+        input.signedDeltaMinor ?? null,
         input.currencyCode,
         input.toAmountMinor,
         input.toCurrencyCode,
@@ -104,6 +153,8 @@ export class TransactionRepository extends BaseRepository {
         input.toAccountId,
         input.categoryId,
         input.subcategoryId,
+        input.parentTransactionId ?? null,
+        isSplitFlag,
         input.txDate,
         input.txTime,
         input.title,
@@ -113,6 +164,12 @@ export class TransactionRepository extends BaseRepository {
       ]
     );
 
+    await this.replaceSplitsInConnection(
+      conn,
+      id,
+      input.isSplit ? (input.splits ?? []) : [],
+      nowUtc
+    );
     await this.replaceTagsInConnection(conn, id, input.tagIds);
 
     const created = await this.getById(id, conn);
@@ -128,10 +185,12 @@ export class TransactionRepository extends BaseRepository {
     input: PersistTransactionRowInput,
     nowUtc: string
   ): Promise<TransactionRecord> {
+    const isSplitFlag = input.isSplit ? 1 : 0;
     await conn.runAsync(
       `UPDATE transactions
        SET tx_type = ?,
            amount_minor = ?,
+           signed_delta_minor = ?,
            currency_code = ?,
            to_amount_minor = ?,
            to_currency_code = ?,
@@ -150,6 +209,8 @@ export class TransactionRepository extends BaseRepository {
            to_account_id = ?,
            category_id = ?,
            subcategory_id = ?,
+           parent_transaction_id = ?,
+           is_split = ?,
            tx_date = ?,
            tx_time = ?,
            title = ?,
@@ -159,6 +220,7 @@ export class TransactionRepository extends BaseRepository {
       [
         input.txType,
         input.amountMinor,
+        input.signedDeltaMinor ?? null,
         input.currencyCode,
         input.toAmountMinor,
         input.toCurrencyCode,
@@ -177,6 +239,8 @@ export class TransactionRepository extends BaseRepository {
         input.toAccountId,
         input.categoryId,
         input.subcategoryId,
+        input.parentTransactionId ?? null,
+        isSplitFlag,
         input.txDate,
         input.txTime,
         input.title,
@@ -186,6 +250,12 @@ export class TransactionRepository extends BaseRepository {
       ]
     );
 
+    await this.replaceSplitsInConnection(
+      conn,
+      id,
+      input.isSplit ? (input.splits ?? []) : [],
+      nowUtc
+    );
     await this.replaceTagsInConnection(conn, id, input.tagIds);
 
     const updated = await this.getById(id, conn);
@@ -193,6 +263,34 @@ export class TransactionRepository extends BaseRepository {
       throw new DomainRuleError(`Transaction "${id}" disappeared after update.`);
     }
     return updated;
+  }
+
+  async replaceSplitsInConnection(
+    conn: SQLiteConnection,
+    transactionId: string,
+    splits: readonly NormalizedSplitItem[],
+    nowUtc: string
+  ): Promise<void> {
+    await conn.runAsync(`DELETE FROM transaction_splits WHERE transaction_id = ?;`, [
+      transactionId,
+    ]);
+    for (const split of splits) {
+      const splitId = `spl_${generateUuidV4()}`;
+      await conn.runAsync(
+        `INSERT INTO transaction_splits (
+           id, transaction_id, category_id, subcategory_id, amount_minor, note, created_at_utc
+         ) VALUES (?, ?, ?, ?, ?, ?, ?);`,
+        [
+          splitId,
+          transactionId,
+          split.categoryId,
+          split.subcategoryId,
+          split.amountMinor,
+          split.note,
+          nowUtc,
+        ]
+      );
+    }
   }
 
   async replaceTagsInConnection(

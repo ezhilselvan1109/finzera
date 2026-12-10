@@ -37,6 +37,7 @@ import {
   AppIcon,
   type AppIconName,
   AppInput,
+  AppSwitch,
   ConfirmationModal,
   DatePickerField,
   EmptyState,
@@ -51,6 +52,12 @@ import {
 import { useControlledForm } from '@shared/hooks/useControlledForm';
 import { MoneyFormatter } from '@shared/utils/uiFormatters';
 import { useAppTheme } from '@theme/theme';
+import {
+  createEmptySplitDraftRow,
+  evaluateSplitDraftRows,
+  SplitExpenseEditor,
+  type SplitDraftRow,
+} from '../components/SplitExpenseEditor';
 import {
   buildTransactionFormSchema,
   detectTransferConfirmations,
@@ -97,6 +104,12 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
   const [toAmountText, setToAmountText] = useState('');
   const [feeText, setFeeText] = useState('');
   const [feeExpanded, setFeeExpanded] = useState(false);
+  const [isSplitMode, setIsSplitMode] = useState(false);
+  const [splitRows, setSplitRows] = useState<SplitDraftRow[]>(() => [
+    createEmptySplitDraftRow(1),
+    createEmptySplitDraftRow(2),
+  ]);
+  const [splitSubmitAttempted, setSplitSubmitAttempted] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [discardPromptOpen, setDiscardPromptOpen] = useState(false);
   const [pendingConfirmations, setPendingConfirmations] = useState<
@@ -127,8 +140,8 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
 
   const [currencyForSchema, setCurrencyForSchema] = useState(regional.reportingCurrencyCode);
   const schema = useMemo(
-    () => buildTransactionFormSchema(currencyForSchema),
-    [currencyForSchema]
+    () => buildTransactionFormSchema(currencyForSchema, { isSplit: isSplitMode }),
+    [currencyForSchema, isSplitMode]
   );
   const form = useControlledForm<TransactionFormValues>(initialDefaults, schema);
   const resetFormRef = useRef(form.resetForm);
@@ -191,6 +204,20 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
             );
             setFxInputMode('RATE');
           }
+          if (tx.txType === 'EXPENSE' && tx.isSplit && tx.splits.length > 0) {
+            setIsSplitMode(true);
+            setSplitRows(
+              tx.splits.map((s) => ({
+                key: s.id,
+                categoryId: s.categoryId,
+                subcategoryId: s.subcategoryId ?? '',
+                amountText: formatMinorUnitsForInput(s.amountMinor, tx.currencyCode),
+                note: s.note ?? '',
+              }))
+            );
+          } else {
+            setIsSplitMode(false);
+          }
           resetFormRef.current({
             txType: mappedType,
             amountText: formatMinorUnitsForInput(tx.amountMinor, tx.currencyCode),
@@ -221,6 +248,7 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
             defaultAccount?.currencyCode ??
             regional.reportingCurrencyCode;
           setCurrencyForSchema(effectiveCurrency);
+          setIsSplitMode(false);
           resetFormRef.current({
             ...initialDefaults,
             accountId: defaultSourceId,
@@ -317,6 +345,25 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
       return null;
     }
   }, [currencyForSchema, form.values.amountText]);
+
+  const splitEvaluation = useMemo(() => {
+    if (!(form.values.txType === 'EXPENSE' && isSplitMode)) {
+      return null;
+    }
+    return evaluateSplitDraftRows({
+      rows: splitRows,
+      parentAmountMinor: parsedSourceAmountMinor,
+      currencyCode: currencyForSchema,
+      formatAmount: fmtAmount,
+    });
+  }, [
+    currencyForSchema,
+    fmtAmount,
+    form.values.txType,
+    isSplitMode,
+    parsedSourceAmountMinor,
+    splitRows,
+  ]);
 
   const feeEvaluation = useMemo(() => {
     const trimmed = feeText.trim();
@@ -567,6 +614,18 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
         form.setSubmitting(false);
         return;
       }
+      const isSplitExpense = parsed.txType === 'EXPENSE' && isSplitMode;
+      if (isSplitExpense) {
+        setSplitSubmitAttempted(true);
+        if (!splitEvaluation || splitEvaluation.summaryError || splitEvaluation.parsedItems.length < 2) {
+          form.setSubmitError(
+            splitEvaluation?.summaryError ?? 'Complete all split rows so they equal total expense.'
+          );
+          form.setSubmitting(false);
+          return;
+        }
+      }
+
       const { txUseCases } = getAppContainer().ledger;
       const payload = {
         txType: parsed.txType,
@@ -583,9 +642,13 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
             : null,
         accountId: parsed.accountId,
         toAccountId: parsed.txType === 'TRANSFER' ? parsed.toAccountId : null,
-        categoryId: parsed.txType === 'TRANSFER' ? null : parsed.categoryId,
+        categoryId: parsed.txType === 'TRANSFER' || isSplitExpense ? null : parsed.categoryId,
         subcategoryId:
-          parsed.txType === 'TRANSFER' || !parsed.subcategoryId ? null : parsed.subcategoryId,
+          parsed.txType === 'TRANSFER' || isSplitExpense || !parsed.subcategoryId
+            ? null
+            : parsed.subcategoryId,
+        isSplit: isSplitExpense,
+        splits: isSplitExpense && splitEvaluation ? splitEvaluation.parsedItems : undefined,
         txDate: parsed.txDate as LocalDate,
         txTime: parsed.txTime.trim(),
         title: parsed.title,
@@ -614,8 +677,21 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
 
   const handleSavePress = async () => {
     Keyboard.dismiss();
+    if (form.values.txType === 'EXPENSE' && isSplitMode) {
+      setSplitSubmitAttempted(true);
+    }
     const parsed = form.validateAll();
     if (!parsed || form.submitting) return;
+    if (
+      parsed.txType === 'EXPENSE' &&
+      isSplitMode &&
+      (!splitEvaluation || splitEvaluation.summaryError || splitEvaluation.parsedItems.length < 2)
+    ) {
+      form.setSubmitError(
+        splitEvaluation?.summaryError ?? 'Split amounts must equal the total expense amount.'
+      );
+      return;
+    }
 
     if (parsed.txType === 'TRANSFER') {
       if (!activeAccount || !destinationAccount) {
@@ -755,6 +831,10 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
                       updateField('txType', card.type);
                       updateField('categoryId', '');
                       updateField('subcategoryId', '');
+                      if (card.type !== 'EXPENSE') {
+                        setIsSplitMode(false);
+                        setSplitSubmitAttempted(false);
+                      }
                     }}
                     style={[
                       styles.typeCard,
@@ -946,78 +1026,140 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
                   </>
                 ) : (
                   <>
-                    <View>
-                      <Text
-                        style={{
-                          color: form.errors.categoryId
-                            ? tokens.colors.error
-                            : tokens.colors.textSecondary,
-                          fontSize: tokens.typography.labelMd.fontSize,
-                          fontWeight: '600',
-                          marginBottom: tokens.spacing.xs,
-                        }}
-                      >
-                        Category *
-                      </Text>
-                      <Pressable
-                        testID="tx-category-selector-btn"
-                        accessibilityRole="button"
-                        accessibilityLabel="Category *"
-                        onPress={() => setCategorySheetOpen(true)}
-                        style={[
-                          styles.pickerBox,
-                          {
-                            minHeight: tokens.minTouchTargetDp,
-                            borderColor: form.errors.categoryId
-                              ? tokens.colors.error
-                              : tokens.colors.border,
-                            borderRadius: tokens.radius.md,
-                            backgroundColor: tokens.colors.inputBackground,
-                          },
-                        ]}
-                      >
-                        <AppIcon
-                          name={
-                            (selectedCategoryRecord?.iconName as AppIconName | undefined) ?? 'category'
+                    {form.values.txType === 'EXPENSE' ? (
+                      <AppSwitch
+                        testID="tx-split-toggle"
+                        label="Split across categories"
+                        description="Divide this expense across 2 or more categories matching the exact total"
+                        value={isSplitMode}
+                        onValueChange={(next) => {
+                          setDirty(true);
+                          setIsSplitMode(next);
+                          setSplitSubmitAttempted(false);
+                          form.setSubmitError(null);
+                          if (next) {
+                            setSplitRows((prev) => {
+                              if (prev.length >= 2) {
+                                if (!prev[0].categoryId && form.values.categoryId) {
+                                  return [
+                                    {
+                                      ...prev[0],
+                                      categoryId: form.values.categoryId,
+                                      subcategoryId: form.values.subcategoryId,
+                                    },
+                                    ...prev.slice(1),
+                                  ];
+                                }
+                                return prev;
+                              }
+                              const first = createEmptySplitDraftRow(1);
+                              return [
+                                form.values.categoryId
+                                  ? {
+                                      ...first,
+                                      categoryId: form.values.categoryId,
+                                      subcategoryId: form.values.subcategoryId,
+                                    }
+                                  : first,
+                                createEmptySplitDraftRow(2),
+                              ];
+                            });
                           }
-                          size={18}
-                          color={selectedCategoryRecord?.colorHex ?? tokens.colors.textMuted}
-                        />
+                        }}
+                      />
+                    ) : null}
+
+                    {form.values.txType === 'EXPENSE' && isSplitMode ? (
+                      <SplitExpenseEditor
+                        testID="tx-split-editor"
+                        rows={splitRows}
+                        onChangeRows={(nextRows) => {
+                          setDirty(true);
+                          setSplitRows(nextRows);
+                        }}
+                        parentAmountMinor={parsedSourceAmountMinor}
+                        currencyCode={currencyForSchema}
+                        categories={categories}
+                        categoryTree={categoryTree}
+                        numberGrouping={regional.numberGrouping}
+                        decimalSeparator={regional.decimalSeparator}
+                        currencySymbolPlacement={regional.currencySymbolPlacement}
+                        submitAttempted={splitSubmitAttempted}
+                      />
+                    ) : (
+                      <View>
                         <Text
-                          numberOfLines={1}
                           style={{
-                            flex: 1,
-                            color: selectedCategoryRecord
-                              ? tokens.colors.textPrimary
-                              : tokens.colors.textMuted,
-                            fontSize: tokens.typography.bodyLg.fontSize,
-                            fontWeight: selectedCategoryRecord ? '600' : '400',
+                            color: form.errors.categoryId
+                              ? tokens.colors.error
+                              : tokens.colors.textSecondary,
+                            fontSize: tokens.typography.labelMd.fontSize,
+                            fontWeight: '600',
+                            marginBottom: tokens.spacing.xs,
                           }}
                         >
-                          {selectedCategoryRecord
-                            ? selectedSubcategoryRecord
-                              ? `${selectedCategoryRecord.name} / ${selectedSubcategoryRecord.name}`
-                              : selectedCategoryRecord.name
-                            : `Select ${form.values.txType.toLowerCase()} category`}
+                          Category *
                         </Text>
-                        {selectedCategoryRecord?.isArchived || selectedSubcategoryRecord?.isArchived ? (
-                          <StatusPill label="(Archived)" tone="neutral" />
+                        <Pressable
+                          testID="tx-category-selector-btn"
+                          accessibilityRole="button"
+                          accessibilityLabel="Category *"
+                          onPress={() => setCategorySheetOpen(true)}
+                          style={[
+                            styles.pickerBox,
+                            {
+                              minHeight: tokens.minTouchTargetDp,
+                              borderColor: form.errors.categoryId
+                                ? tokens.colors.error
+                                : tokens.colors.border,
+                              borderRadius: tokens.radius.md,
+                              backgroundColor: tokens.colors.inputBackground,
+                            },
+                          ]}
+                        >
+                          <AppIcon
+                            name={
+                              (selectedCategoryRecord?.iconName as AppIconName | undefined) ?? 'category'
+                            }
+                            size={18}
+                            color={selectedCategoryRecord?.colorHex ?? tokens.colors.textMuted}
+                          />
+                          <Text
+                            numberOfLines={1}
+                            style={{
+                              flex: 1,
+                              color: selectedCategoryRecord
+                                ? tokens.colors.textPrimary
+                                : tokens.colors.textMuted,
+                              fontSize: tokens.typography.bodyLg.fontSize,
+                              fontWeight: selectedCategoryRecord ? '600' : '400',
+                            }}
+                          >
+                            {selectedCategoryRecord
+                              ? selectedSubcategoryRecord
+                                ? `${selectedCategoryRecord.name} / ${selectedSubcategoryRecord.name}`
+                                : selectedCategoryRecord.name
+                              : `Select ${form.values.txType.toLowerCase()} category`}
+                          </Text>
+                          {selectedCategoryRecord?.isArchived || selectedSubcategoryRecord?.isArchived ? (
+                            <StatusPill label="(Archived)" tone="neutral" />
+                          ) : null}
+                          <AppIcon name="chevronRight" size={18} color={tokens.colors.textMuted} />
+                        </Pressable>
+                        {form.errors.categoryId ? (
+                          <Text
+                            accessibilityLiveRegion="polite"
+                            style={{
+                              color: tokens.colors.error,
+                              fontSize: tokens.typography.captionSm.fontSize,
+                              marginTop: 4,
+                            }}
+                          >
+                            {form.errors.categoryId}
+                          </Text>
                         ) : null}
-                        <AppIcon name="chevronRight" size={18} color={tokens.colors.textMuted} />
-                      </Pressable>
-                      {form.errors.categoryId ? (
-                        <Text
-                          accessibilityLiveRegion="polite"
-                          style={{
-                            color: tokens.colors.error,
-                            fontSize: tokens.typography.captionSm.fontSize,
-                            marginTop: 4,
-                          }}
-                        >
-                          {form.errors.categoryId}
-                        </Text>
-                      ) : null}
-                    </View>
+                      </View>
+                    )}
 
                     <AccountSelectorField
                       testID="tx-account-selector"

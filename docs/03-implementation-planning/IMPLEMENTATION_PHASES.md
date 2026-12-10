@@ -3,7 +3,7 @@
 > **Document ID:** `DOC-IMP-002`  
 > **Step:** Step 03 — Dependency-Aware Implementation Sequencing  
 > **Coverage:** `PHASE-00` through `PHASE-08` covering all `51` features (`FEAT-01-01`–`FEAT-21-02`)  
-> **Governance Rule:** All `OD-006`–`OD-009` and `OD-013`–`OD-016` technical decisions are **CLOSED — OWNER APPROVED (2026-12-09)** and all four `OD-016` FX implementation contracts (`1A+1B`, `2A`, `3A + Rule 3H-ExactDate`, `4A`) are **CLOSED — OWNER APPROVED (2026-12-10)**. `PHASE-00`, `PHASE-01`, `PHASE-02`, `PHASE-03`, and `PHASE-04` are **`COMPLETED`**; `PHASE-05` through `PHASE-08` remain **`BLOCKED`** pending explicit owner `PHASE-05` authorization and sequential upstream execution prerequisites (`PHASE-05`..`PHASE-07`). No downstream feature is marked `READY` prematurely.  
+> **Governance Rule:** All `OD-006`–`OD-009` and `OD-013`–`OD-016` technical decisions are **CLOSED — OWNER APPROVED (2026-12-09)**, all four `OD-016` FX implementation contracts (`1A+1B`, `2A`, `3A + Rule 3H-ExactDate`, `4A`) are **CLOSED — OWNER APPROVED (2026-12-10)**, and all four `PHASE-05` contracts (`OD-P5-01`–`OD-P5-04` Option A) are **CLOSED — OWNER APPROVED (2026-12-10)**. `PHASE-00` through `PHASE-05` are **`COMPLETED`**; `PHASE-06` through `PHASE-08` remain **`BLOCKED`** pending explicit owner `PHASE-06` authorization and sequential upstream execution prerequisites. No downstream feature is marked `READY` prematurely.  
 > **Last Updated:** 2026-12-10  
 
 ---
@@ -100,7 +100,7 @@ flowchart TD
 ---
 
 ### `PHASE-05` — Extended Ledger Integrity (`3` Features)
-- **Status:** **`BLOCKED`** *(Upstream execution prerequisites `PHASE-03` & `PHASE-04` `COMPLETED`; awaiting explicit owner authorization for `PHASE-05`)*
+- **Status:** **`COMPLETED`** *(2026-12-10 — All `3` tasks `TSK-0304-01`, `TSK-0306-01`, `TSK-0503-01` under ratified `OD-P5-01`–`04` Option A verified via TypeScript, ESLint, `26/26` Jest suites [`92/92` tests], Gradle Android debug build `app-debug.apk`, and physical Android 12 verification on `OPPO CPH2269`; see [PHASE_05_EXECUTION_REPORT.md](../08-execution-reports/PHASE_05_EXECUTION_REPORT.md))*
 - **Entry Criteria:** `PHASE-03` and `PHASE-04` `COMPLETED`.
 - **Features Included:** `FEAT-03-04` (Split Expense), `FEAT-03-06` (Partial & Full Refunds), `FEAT-05-03` (Account Balance Adjustments).
 - **Dependencies:** `FEAT-03-01`, `FEAT-03-05`, `FEAT-05-01`, `FEAT-05-05`.
@@ -111,7 +111,7 @@ flowchart TD
 ---
 
 ### `PHASE-06` — Planning, Debts, Calendar, Subscriptions & Local Notifications (`12` Features)
-- **Status:** **`BLOCKED`** *(Upstream execution prerequisite: `PHASE-05` completion; `OD-008`, `OD-013`, `OD-015` **APPROVED 2026-12-09**)*
+- **Status:** **`BLOCKED`** *(Upstream execution prerequisite `PHASE-05` `COMPLETED`; awaiting explicit owner `PHASE-06` authorization; `OD-008`, `OD-013`, `OD-015` **APPROVED 2026-12-09**)*
 - **Entry Criteria:** `PHASE-05` `COMPLETED`.
 - **Features Included:** `FEAT-06-01`, `FEAT-06-02`, `FEAT-04-01`, `FEAT-04-02`, `FEAT-09-01`, `FEAT-09-02`, `FEAT-09-03`, `FEAT-10-01`, `FEAT-10-02`, `FEAT-19-01`, `FEAT-13-01`, `FEAT-13-02`.
 - **Dependencies:** `PHASE-05` (splits & refunds needed for accurate Budgets), `OD-008` (Approved Option A: `expo-notifications` SDK 55 local-only), `OD-013` (Approved Option A: non-rollover), `OD-015` (Approved Option A: auto-post <=12, confirm >12).

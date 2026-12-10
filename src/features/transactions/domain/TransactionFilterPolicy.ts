@@ -4,9 +4,20 @@ import {
   getMonthBounds,
   parsePeriodMonth,
   type LocalDate,
+  type UtcIsoTimestamp,
 } from '@core/domain/LocalDate';
-import type { MoneyMinorUnits } from '@core/domain/MoneyMinorUnits';
+import {
+  addMinorUnits,
+  subtractMinorUnits,
+  toMoneyMinorUnits,
+  type MoneyMinorUnits,
+} from '@core/domain/MoneyMinorUnits';
 import { ValidationError } from '@core/errors/AppError';
+import {
+  resolveTransactionReportingAmount,
+  type FxRateEntry,
+} from '@features/fx/domain/FxConversionPolicy';
+import type { TransactionRecord } from './TransactionPolicy';
 
 export type LedgerTypeTab = 'ALL' | 'EXPENSE' | 'INCOME' | 'TRANSFER';
 export type LedgerPeriodMode = 'DAY' | 'CALENDAR' | 'CUSTOM';
@@ -104,4 +115,83 @@ export function shiftLedgerAnchorDate(
     return addDaysToLocalDate(anchorDate, delta);
   }
   return addMonthsToLocalDate(anchorDate, delta, 1);
+}
+
+export interface HistoricalLedgerCashflowSummary {
+  readonly rowResolution: ReadonlyMap<
+    string,
+    ReturnType<typeof resolveTransactionReportingAmount>
+  >;
+  readonly consolidatedAvailable: boolean;
+  readonly consolidatedIncomeMinor: MoneyMinorUnits;
+  readonly consolidatedExpenseMinor: MoneyMinorUnits;
+  readonly consolidatedNetMinor: MoneyMinorUnits;
+  readonly missingHistoricalSample: { baseCurrency: string; txDate: LocalDate } | null;
+}
+
+/**
+ * Computes consolidated historical ledger cashflow in reportingCurrencyCode using
+ * immutable snapshots + Rule 3H-ExactDate.
+ * BR-FIN-001/012/013: INCOME adds income, EXPENSE adds expense, REFUND subtracts expense,
+ * TRANSFER and ADJUSTMENT are excluded from cashflow KPIs.
+ */
+export function computeHistoricalLedgerCashflow(params: {
+  readonly items: readonly TransactionRecord[];
+  readonly reportingCurrencyCode: string;
+  readonly rates: readonly FxRateEntry[];
+  readonly referenceNowUtc: UtcIsoTimestamp;
+}): HistoricalLedgerCashflowSummary {
+  const rowResolution = new Map<
+    string,
+    ReturnType<typeof resolveTransactionReportingAmount>
+  >();
+
+  let consolidatedIncomeMinor = toMoneyMinorUnits(0);
+  let consolidatedExpenseMinor = toMoneyMinorUnits(0);
+  let missingHistoricalSample: { baseCurrency: string; txDate: LocalDate } | null = null;
+
+  for (const row of params.items) {
+    if (row.txType === 'TRANSFER') {
+      continue;
+    }
+    const res = resolveTransactionReportingAmount({
+      transaction: row,
+      targetReportingCurrencyCode: params.reportingCurrencyCode,
+      rates: params.rates,
+      referenceNowUtc: params.referenceNowUtc,
+    });
+    rowResolution.set(row.id, res);
+
+    if (row.txType === 'ADJUSTMENT') {
+      continue;
+    }
+    if (row.txType === 'INCOME') {
+      if (res.available) {
+        consolidatedIncomeMinor = addMinorUnits(consolidatedIncomeMinor, res.amountMinor);
+      } else if (!missingHistoricalSample) {
+        missingHistoricalSample = { baseCurrency: row.currencyCode, txDate: row.txDate };
+      }
+    } else if (row.txType === 'EXPENSE') {
+      if (res.available) {
+        consolidatedExpenseMinor = addMinorUnits(consolidatedExpenseMinor, res.amountMinor);
+      } else if (!missingHistoricalSample) {
+        missingHistoricalSample = { baseCurrency: row.currencyCode, txDate: row.txDate };
+      }
+    } else if (row.txType === 'REFUND') {
+      if (res.available) {
+        consolidatedExpenseMinor = subtractMinorUnits(consolidatedExpenseMinor, res.amountMinor);
+      } else if (!missingHistoricalSample) {
+        missingHistoricalSample = { baseCurrency: row.currencyCode, txDate: row.txDate };
+      }
+    }
+  }
+
+  return {
+    rowResolution,
+    consolidatedAvailable: missingHistoricalSample === null,
+    consolidatedIncomeMinor,
+    consolidatedExpenseMinor,
+    consolidatedNetMinor: subtractMinorUnits(consolidatedIncomeMinor, consolidatedExpenseMinor),
+    missingHistoricalSample,
+  };
 }

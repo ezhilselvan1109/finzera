@@ -204,3 +204,14 @@ All sixteen decisions (`OD-001`–`OD-016`) are now **CLOSED — OWNER APPROVED*
 7. **`OD-014` (Charts & XLSX):** **APPROVED — Option A** (`Custom react-native-svg Donut/Bar/Line + fflate OOXML .xlsx adapter` + mandatory malformed/ZIP-bomb/oversized/formula/compat tests).
 8. **`OD-013` (Budget Rollover):** **APPROVED — Option A** (`Strict non-rollover per-period reset in v1`).
 9. **`OD-015` (Schedule Catch-Up Cap):** **APPROVED — Option A** (`Auto-post <=12 overdue; explicit confirmation if >12`).
+
+---
+
+## 5. `PHASE-05` Extended Ledger Ratifications (`OD-P5-01` – `OD-P5-04`, `2026-12-10`)
+
+- **`OD-P5-01` (Split Parent Header Category):** **APPROVED — Option A** (`category_id = NULL`, `subcategory_id = NULL` on split parent `transactions`; analytics/filters read `transaction_splits`).
+- **`OD-P5-02` (Split-Parent Refund Category Selection):** **APPROVED — Option A** (Pick target category from parent split rows, or `"Full Receipt Refund"` on 100% remaining refund).
+- **`OD-P5-03` (Refund Account & Lifecycle):** **APPROVED — Option A** (Any active same-currency account defaulting to parent; soft-delete + undo supported on `REFUND`; parent Expense locked while active child refunds exist).
+- **`OD-P5-04` (`Transactions` `TypeTab` Reconciliation):** **APPROVED — Option A** (`All` shows `REFUND` and `ADJUSTMENT`; `Expense` tab shows `EXPENSE` and `REFUND` offset rows matching Expense KPI).
+
+*(See full contract specification in [PHASE_05_IMPLEMENTATION_CONTRACTS.md](../08-execution-reports/PHASE_05_IMPLEMENTATION_CONTRACTS.md).)*

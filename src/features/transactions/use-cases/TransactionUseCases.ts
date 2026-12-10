@@ -13,6 +13,7 @@ import type { AccountRepository } from '@features/accounts/repositories/AccountR
 import type { CategoryRepository } from '@features/categories/repositories/CategoryRepository';
 import {
   buildImmutableTransactionFxSnapshot,
+  buildInheritedRefundFxSnapshot,
   calculateCrossCurrencyTransfer,
   resolveCurrentValuationRate,
   resolveHistoricalExactDateRate,
@@ -26,12 +27,20 @@ import {
   normalizeOptionalText,
   parseLocalTimeHHmm,
   validateAccountForTransaction,
+  validateBalanceAdjustment,
   validateCategoriesForTransaction,
+  validateRefundCreation,
+  validateSplitExpenseItems,
+  type NormalizedSplitItem,
+  type RecordBalanceAdjustmentInput,
+  type RecordRefundInput,
+  type SaveSplitItemInput,
   type TransactionRecord,
   type UserEditableTxType,
 } from '../domain/TransactionPolicy';
 import {
-  assertTransactionMutable,
+  assertTransactionDeletable,
+  assertTransactionEditable,
   computeForwardAccountDeltas,
   computeReverseAccountDeltas,
 } from '../domain/TransactionReversalPolicy';
@@ -55,6 +64,8 @@ export interface SaveTransactionInput {
   readonly toAccountId?: string | null;
   readonly categoryId?: string | null;
   readonly subcategoryId?: string | null;
+  readonly isSplit?: boolean;
+  readonly splits?: readonly SaveSplitItemInput[];
   readonly txDate: LocalDate;
   readonly txTime: string;
   readonly title?: string | null;
@@ -132,7 +143,7 @@ export class TransactionUseCases {
         throw new DomainRuleError(`Transaction "${transactionId}" was not found.`);
       }
       const refundCount = await this.txRepo.countActiveRefundsForParent(transactionId, conn);
-      assertTransactionMutable(existing, refundCount);
+      assertTransactionEditable(existing, refundCount);
 
       const nowUtc = nowUtcIso();
       const reverseDeltas = computeReverseAccountDeltas(existing);
@@ -169,6 +180,163 @@ export class TransactionUseCases {
     return updated;
   }
 
+  async createExpenseRefund(input: RecordRefundInput): Promise<TransactionRecord> {
+    const created = await this.txManager.runInTransaction(async (conn) => {
+      const parent = await this.txRepo.getById(input.parentTransactionId, conn);
+      const priorRefundTotal = parent
+        ? await this.txRepo.getActiveRefundTotalForParent(parent.id, conn)
+        : toMoneyMinorUnits(0);
+      const refundAccount = await this.accountRepo.getById(input.accountId, conn);
+
+      const validated = validateRefundCreation({
+        parent,
+        activePriorRefundTotalMinor: priorRefundTotal,
+        refundAccount,
+        input,
+      });
+
+      if (!parent || !refundAccount) {
+        throw new DomainRuleError('Refund preconditions failed.');
+      }
+
+      const nowUtc = nowUtcIso();
+      const fxSnapshot = buildInheritedRefundFxSnapshot({
+        parentCurrencyCode: parent.currencyCode,
+        parentAmountMinor: parent.amountMinor,
+        parentSnapshot: parent.fxSnapshot,
+        refundAmountMinor: validated.amountMinor,
+        refundDate: validated.txDate,
+      });
+
+      const refundTitle = parent.title
+        ? `Refund — ${parent.title}`
+        : parent.isSplit
+          ? 'Refund — Split Expense'
+          : parent.categoryName
+            ? `Refund — ${parent.categoryName}`
+            : 'Expense Refund';
+
+      const record = await this.txRepo.insertTransactionInConnection(
+        conn,
+        {
+          txType: 'REFUND',
+          amountMinor: validated.amountMinor,
+          currencyCode: parent.currencyCode,
+          toAmountMinor: null,
+          toCurrencyCode: null,
+          feeMinor: null,
+          feeCurrencyCode: null,
+          fxSnapshot,
+          accountId: refundAccount.id,
+          toAccountId: null,
+          categoryId: validated.categoryId,
+          subcategoryId: validated.subcategoryId,
+          parentTransactionId: parent.id,
+          isSplit: false,
+          txDate: validated.txDate,
+          txTime: validated.txTime,
+          title: refundTitle.slice(0, 200),
+          notes: validated.notes,
+          tagIds: [],
+        },
+        nowUtc
+      );
+
+      const forwardDeltas = computeForwardAccountDeltas({
+        txType: 'REFUND',
+        amountMinor: validated.amountMinor,
+        accountId: refundAccount.id,
+        accountType: refundAccount.accountType,
+      });
+      for (const delta of forwardDeltas) {
+        await this.accountRepo.applyBalanceDeltasInConnection(
+          conn,
+          delta.accountId,
+          delta.currentBalanceDeltaMinor,
+          delta.outstandingDeltaMinor,
+          nowUtc
+        );
+      }
+
+      return record;
+    });
+
+    useSessionStore.getState().bumpFocusTick();
+    return created;
+  }
+
+  async recordAccountBalanceAdjustment(
+    input: RecordBalanceAdjustmentInput
+  ): Promise<TransactionRecord> {
+    const created = await this.txManager.runInTransaction(async (conn) => {
+      const account = await this.accountRepo.getById(input.accountId, conn);
+      const validated = validateBalanceAdjustment({ account, input });
+      if (!account) {
+        throw new DomainRuleError('Account preconditions failed.');
+      }
+
+      const nowUtc = nowUtcIso();
+      const { reportingCurrencyCode, rates } = await this.resolveFxContextInConnection(conn);
+      const fxSnapshot = buildImmutableTransactionFxSnapshot({
+        transactionCurrencyCode: account.currencyCode,
+        amountMinor: validated.absAmountMinor,
+        reportingCurrencyCode,
+        txDate: validated.txDate,
+        rates,
+        referenceNowUtc: nowUtc,
+      });
+
+      const record = await this.txRepo.insertTransactionInConnection(
+        conn,
+        {
+          txType: 'ADJUSTMENT',
+          amountMinor: validated.absAmountMinor,
+          signedDeltaMinor: validated.signedDeltaMinor,
+          currencyCode: account.currencyCode,
+          toAmountMinor: null,
+          toCurrencyCode: null,
+          feeMinor: null,
+          feeCurrencyCode: null,
+          fxSnapshot,
+          accountId: account.id,
+          toAccountId: null,
+          categoryId: null,
+          subcategoryId: null,
+          parentTransactionId: null,
+          isSplit: false,
+          txDate: validated.txDate,
+          txTime: validated.txTime,
+          title: 'Balance Adjustment',
+          notes: validated.notes,
+          tagIds: [],
+        },
+        nowUtc
+      );
+
+      const forwardDeltas = computeForwardAccountDeltas({
+        txType: 'ADJUSTMENT',
+        amountMinor: validated.absAmountMinor,
+        signedDeltaMinor: validated.signedDeltaMinor,
+        accountId: account.id,
+        accountType: account.accountType,
+      });
+      for (const delta of forwardDeltas) {
+        await this.accountRepo.applyBalanceDeltasInConnection(
+          conn,
+          delta.accountId,
+          delta.currentBalanceDeltaMinor,
+          delta.outstandingDeltaMinor,
+          nowUtc
+        );
+      }
+
+      return record;
+    });
+
+    useSessionStore.getState().bumpFocusTick();
+    return created;
+  }
+
   async softDeleteTransaction(transactionId: string): Promise<TransactionRecord> {
     const deletedRecord = await this.txManager.runInTransaction(async (conn) => {
       const existing = await this.txRepo.getById(transactionId, conn);
@@ -176,7 +344,7 @@ export class TransactionUseCases {
         throw new DomainRuleError(`Transaction "${transactionId}" was not found.`);
       }
       const refundCount = await this.txRepo.countActiveRefundsForParent(transactionId, conn);
-      assertTransactionMutable(existing, refundCount);
+      assertTransactionDeletable(existing, refundCount);
 
       const nowUtc = nowUtcIso();
       const reverseDeltas = computeReverseAccountDeltas(existing);
@@ -203,18 +371,41 @@ export class TransactionUseCases {
       if (!existing || existing.deletedAtUtc === null) {
         throw new DomainRuleError(`Deleted transaction "${transactionId}" is not available to restore.`);
       }
+      if (existing.txType === 'REFUND') {
+        if (!existing.parentTransactionId) {
+          throw new DomainRuleError('Refund has no linked parent expense.');
+        }
+        const parent = await this.txRepo.getById(existing.parentTransactionId, conn);
+        if (!parent || parent.deletedAtUtc !== null) {
+          throw new DomainRuleError(
+            'Parent expense was deleted; refund cannot be restored.'
+          );
+        }
+        const currentActiveRefundTotal = await this.txRepo.getActiveRefundTotalForParent(
+          parent.id,
+          conn
+        );
+        if (BigInt(currentActiveRefundTotal) + BigInt(existing.amountMinor) > BigInt(parent.amountMinor)) {
+          throw new DomainRuleError(
+            'Restoring this refund would exceed the parent expense amount.'
+          );
+        }
+      }
       const nowUtc = nowUtcIso();
       const revived = await this.txRepo.restoreSoftDeletedInConnection(conn, transactionId, nowUtc);
       if (
         revived.txType !== 'EXPENSE' &&
         revived.txType !== 'INCOME' &&
-        revived.txType !== 'TRANSFER'
+        revived.txType !== 'TRANSFER' &&
+        revived.txType !== 'REFUND' &&
+        revived.txType !== 'ADJUSTMENT'
       ) {
         throw new DomainRuleError(`Restoring transaction type ${revived.txType} is unsupported here.`);
       }
       const forwardDeltas = computeForwardAccountDeltas({
         txType: revived.txType,
         amountMinor: revived.amountMinor,
+        signedDeltaMinor: revived.signedDeltaMinor,
         toAmountMinor: revived.toAmountMinor,
         feeMinor: revived.feeMinor,
         accountId: revived.accountId,
@@ -241,12 +432,34 @@ export class TransactionUseCases {
   async getTransactionDetails(id: string): Promise<{
     readonly transaction: TransactionRecord | null;
     readonly activeRefundCount: number;
+    readonly totalRefundedMinor: MoneyMinorUnits;
+    readonly refundableRemainingMinor: MoneyMinorUnits;
+    readonly refunds: readonly TransactionRecord[];
+    readonly parentTransaction: TransactionRecord | null;
   }> {
-    const [transaction, activeRefundCount] = await Promise.all([
+    const [transaction, refunds] = await Promise.all([
       this.txRepo.getById(id),
-      this.txRepo.countActiveRefundsForParent(id),
+      this.txRepo.listActiveRefundsForParent(id),
     ]);
-    return { transaction, activeRefundCount };
+    const totalRefundedMinor = toMoneyMinorUnits(
+      refunds.reduce((acc, r) => acc + r.amountMinor, 0)
+    );
+    const refundableRemainingMinor =
+      transaction && transaction.txType === 'EXPENSE'
+        ? toMoneyMinorUnits(Math.max(0, transaction.amountMinor - totalRefundedMinor))
+        : toMoneyMinorUnits(0);
+    const parentTransaction =
+      transaction?.parentTransactionId
+        ? await this.txRepo.getById(transaction.parentTransactionId)
+        : null;
+    return {
+      transaction,
+      activeRefundCount: refunds.length,
+      totalRefundedMinor,
+      refundableRemainingMinor,
+      refunds,
+      parentTransaction,
+    };
   }
 
   async queryLedger(options: LedgerQueryOptions = {}): Promise<LedgerQueryResult> {
@@ -500,20 +713,49 @@ export class TransactionUseCases {
       return { persistInput, forwardDeltas };
     }
 
-    const categoryId = input.categoryId?.trim() ?? '';
-    if (!categoryId) {
-      throw new ValidationError(`Select a ${input.txType.toLowerCase()} category.`);
-    }
-    const subcategoryId = input.subcategoryId?.trim() || null;
-    const [category, subcategory] = await Promise.all([
-      this.categoryRepo.getById(categoryId, conn),
-      subcategoryId ? this.categoryRepo.getById(subcategoryId, conn) : Promise.resolve(null),
-    ]);
+    const isSplitRequested = input.txType === 'EXPENSE' && Boolean(input.isSplit);
+    let resolvedCategoryId: string | null = null;
+    let resolvedSubcategoryId: string | null = null;
+    let normalizedSplits: NormalizedSplitItem[] = [];
 
-    validateCategoriesForTransaction(input.txType, category, subcategory, {
-      categoryId: existing?.categoryId ?? null,
-      subcategoryId: existing?.subcategoryId ?? null,
-    });
+    if (isSplitRequested) {
+      const allCategories = await this.categoryRepo.listAll({ includeArchived: true }, conn);
+      const categoriesById = new Map(allCategories.map((c) => [c.id, c]));
+      const allowedArchived = new Set<string>();
+      for (const oldSplit of existing?.splits ?? []) {
+        allowedArchived.add(oldSplit.categoryId);
+        if (oldSplit.subcategoryId) {
+          allowedArchived.add(oldSplit.subcategoryId);
+        }
+      }
+      normalizedSplits = validateSplitExpenseItems({
+        txType: input.txType,
+        parentAmountMinor: amountMinor,
+        items: input.splits ?? [],
+        categoriesById,
+        allowedArchivedCategoryIds: allowedArchived,
+      });
+      // OD-P5-01 Option A: split parent stores category_id = NULL, subcategory_id = NULL.
+      resolvedCategoryId = null;
+      resolvedSubcategoryId = null;
+    } else {
+      const categoryId = input.categoryId?.trim() ?? '';
+      if (!categoryId) {
+        throw new ValidationError(`Select a ${input.txType.toLowerCase()} category.`);
+      }
+      const subcategoryId = input.subcategoryId?.trim() || null;
+      const [category, subcategory] = await Promise.all([
+        this.categoryRepo.getById(categoryId, conn),
+        subcategoryId ? this.categoryRepo.getById(subcategoryId, conn) : Promise.resolve(null),
+      ]);
+
+      validateCategoriesForTransaction(input.txType, category, subcategory, {
+        categoryId: existing?.categoryId ?? null,
+        subcategoryId: existing?.subcategoryId ?? null,
+      });
+      resolvedCategoryId = categoryId;
+      resolvedSubcategoryId = subcategoryId;
+    }
 
     // Preserve existing immutable FX snapshot on ordinary edits that do not change currency/amount/date/override
     const canKeepExistingSnapshot =
@@ -550,8 +792,10 @@ export class TransactionUseCases {
       fxSnapshot,
       accountId: fromAccount.id,
       toAccountId: null,
-      categoryId,
-      subcategoryId,
+      categoryId: resolvedCategoryId,
+      subcategoryId: resolvedSubcategoryId,
+      isSplit: isSplitRequested,
+      splits: normalizedSplits,
       txDate,
       txTime,
       title,

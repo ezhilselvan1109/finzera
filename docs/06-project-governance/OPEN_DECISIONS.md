@@ -122,6 +122,7 @@
 - **2026-12-09 (Final Audit Correction):** Removed premature `CONFIRMED` label on `OD-002` (reclassified to `PROVISIONAL BASELINE — PENDING OWNER`), added full impact/alternative fields and Step 02/03 blocking classifications to all 15 decisions.
 - **2026-12-09 (Step 02 Owner Approval):** Owner approved `OD-001`–`OD-005`, `OD-010`–`OD-012`; added `OD-016`.
 - **2026-12-09 (Step 03 Owner Ratification):** Owner explicitly approved all 6 Step 03 blockers (`OD-016`, `OD-006`, `OD-007`, `OD-008`, `OD-009`, `OD-014`) and both implementation-time decisions (`OD-013`, `OD-015`). All 16 decisions `OD-001`–`OD-016` are now `CLOSED — OWNER APPROVED`.
+- **2026-12-10 (`PHASE-05` Contract Approval):** Owner explicitly approved `OD-P5-01`–`OD-P5-04` (Option A across all four extended ledger decisions) and authorized `PHASE-05`.
 
 
 ## 5. Owner Approval Register
@@ -155,3 +156,14 @@ Approval source: explicit owner responses in the Finzera project conversation, 2
   3. **Precision, Transfers & Missing Rates:** Preserve original transaction currency, amount, and cross-currency transfer source/destination minor-unit amounts (`from_amount_minor`, `to_amount_minor`). Arithmetic uses fixed-point `BigInt` + deterministic half-up rounding. Missing rates yield per-currency subtotals + an explicit unavailable state—never `1:1` or invented rates. Changing reporting currency never mutates historical transaction amounts.
 - **Step 04 FX Implementation Contracts (`CLOSED — OWNER APPROVED 2026-12-10`):** Owner ratified Contract 1 (`1A + 1B`: Frankfurter v2 primary + `@fawazahmed0/currency-api` fallback), Contract 2 (`2A`: 0–24h Fresh, 24h–7d Stale, >7d Expired, Manual non-expiring, 30s debounce), Contract 3 (`3A + Rule 3H-ExactDate`: Manual > Provider > Inverse + exact-date historical rule), and Contract 4 (`4A`: native primary, Unavailable fallback, cross-currency Transfer block). Implemented and verified across `MIG-002`, `FxConversionPolicy.ts`, and `PHASE-04`.
 - **Owner Approval:** **APPROVED 2026-12-09 (Option B)** + **2026-12-10 (4 FX Contracts)**. **Blocks Step 03 / `PHASE-04`:** No (`PHASE-04 COMPLETED`). *(See [PHASE_04_FX_IMPLEMENTATION_CONTRACTS.md](../08-execution-reports/PHASE_04_FX_IMPLEMENTATION_CONTRACTS.md) and [TECHNICAL_DECISION_REGISTER.md](./TECHNICAL_DECISION_REGISTER.md#od-016--fx-rate--cross-currency-transaction-policy-closed--owner-approved).)*
+
+---
+
+## 7. Ratified `PHASE-05` Implementation Decisions (`OD-P5-01` – `OD-P5-04`, `APPROVED 2026-12-10`)
+
+| Decision | Approved Value | Status |
+|---|---|---|
+| `OD-P5-01` | **Option A:** Split parent stores `category_id = NULL` and `subcategory_id = NULL`; reporting/filtering aggregate strictly from `transaction_splits`. | **CLOSED — OWNER APPROVED (`2026-12-10`)** |
+| `OD-P5-02` | **Option A:** Refund against a split expense selects a target category from parent split rows, or `"Full Receipt Refund"` when refunding 100% remaining. | **CLOSED — OWNER APPROVED (`2026-12-10`)** |
+| `OD-P5-03` | **Option A:** Refund destination allows any active same-currency account (defaulting to parent account); refund supports soft-delete + undo while parent expense stays locked until active child refunds are deleted. | **CLOSED — OWNER APPROVED (`2026-12-10`)** |
+| `OD-P5-04` | **Option A:** `All` tab includes `REFUND` and `ADJUSTMENT`; `Expense` tab includes `EXPENSE` and `REFUND` offset rows so visible rows reconcile with Expense KPI totals. | **CLOSED — OWNER APPROVED (`2026-12-10`)** |

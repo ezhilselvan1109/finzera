@@ -15,6 +15,7 @@ import {
 } from '../domain/TransactionFilterPolicy';
 import type { TransactionRecord } from '../domain/TransactionPolicy';
 import {
+  loadSplitsForTransactionIds,
   loadTagsForTransactionIds,
   mapJoinedTransactionRow,
   TRANSACTION_JOIN_SELECT,
@@ -118,7 +119,10 @@ function buildWhereClause(options: LedgerQueryOptions): {
     params.push(effectiveEnd);
   }
 
-  if (options.typeTab && options.typeTab !== 'ALL') {
+  // OD-P5-04 Option A: Expense tab includes both EXPENSE and REFUND offset rows so rows match Expense KPI.
+  if (options.typeTab === 'EXPENSE') {
+    clauses.push(`t.tx_type IN ('EXPENSE', 'REFUND')`);
+  } else if (options.typeTab && options.typeTab !== 'ALL') {
     clauses.push('t.tx_type = ?');
     params.push(options.typeTab);
   }
@@ -194,6 +198,9 @@ function buildWhereClause(options: LedgerQueryOptions): {
       likePattern,
       likePattern,
       likePattern,
+      likePattern,
+      likePattern,
+      likePattern,
     ];
     params.push(...likeParams, ...amountParams);
 
@@ -213,6 +220,17 @@ function buildWhereClause(options: LedgerQueryOptions): {
            SELECT 1 FROM transaction_tags tt
            INNER JOIN tags tg ON tg.id = tt.tag_id
            WHERE tt.transaction_id = t.id AND tg.name LIKE ? ESCAPE '\\'
+         )
+         OR EXISTS (
+           SELECT 1 FROM transaction_splits ts
+           INNER JOIN categories sc2 ON sc2.id = ts.category_id
+           LEFT JOIN categories ssc2 ON ssc2.id = ts.subcategory_id
+           WHERE ts.transaction_id = t.id
+             AND (
+               sc2.name LIKE ? ESCAPE '\\'
+               OR COALESCE(ssc2.name, '') LIKE ? ESCAPE '\\'
+               OR COALESCE(ts.note, '') LIKE ? ESCAPE '\\'
+             )
          )
          ${amountClause}
        )`
@@ -242,15 +260,20 @@ export class TransactionQueryRepository extends BaseRepository {
       [...params, limit, offset]
     );
 
-    const tagsMap =
+    const splitTxIds = rows.filter((r) => r.is_split === 1).map((r) => r.id);
+    const [tagsMap, splitsMap] = await Promise.all([
       options.skipTagLoad || rows.length === 0
-        ? new Map()
-        : await loadTagsForTransactionIds(
+        ? Promise.resolve(new Map())
+        : loadTagsForTransactionIds(
             conn,
             rows.map((r) => r.id)
-          );
+          ),
+      splitTxIds.length > 0
+        ? loadSplitsForTransactionIds(conn, splitTxIds)
+        : Promise.resolve(new Map()),
+    ]);
 
-    const items = rows.map((r) => mapJoinedTransactionRow(r, tagsMap));
+    const items = rows.map((r) => mapJoinedTransactionRow(r, tagsMap, splitsMap));
 
     // When the entire matching result set fits inside a single page from offset 0,
     // aggregate currency-partitioned KPIs in memory to avoid repeating an expensive 10k-row LIKE scan.
@@ -358,11 +381,17 @@ export class TransactionQueryRepository extends BaseRepository {
        LIMIT ?;`,
       [limit]
     );
-    const tagsMap = await loadTagsForTransactionIds(
-      conn,
-      rows.map((r) => r.id)
-    );
-    return rows.map((r) => mapJoinedTransactionRow(r, tagsMap));
+    const splitTxIds = rows.filter((r) => r.is_split === 1).map((r) => r.id);
+    const [tagsMap, splitsMap] = await Promise.all([
+      loadTagsForTransactionIds(
+        conn,
+        rows.map((r) => r.id)
+      ),
+      splitTxIds.length > 0
+        ? loadSplitsForTransactionIds(conn, splitTxIds)
+        : Promise.resolve(new Map()),
+    ]);
+    return rows.map((r) => mapJoinedTransactionRow(r, tagsMap, splitsMap));
   }
 
   async listTransactionsForAccount(
@@ -378,10 +407,16 @@ export class TransactionQueryRepository extends BaseRepository {
        LIMIT ?;`,
       [accountId, accountId, limit]
     );
-    const tagsMap = await loadTagsForTransactionIds(
-      conn,
-      rows.map((r) => r.id)
-    );
-    return rows.map((r) => mapJoinedTransactionRow(r, tagsMap));
+    const splitTxIds = rows.filter((r) => r.is_split === 1).map((r) => r.id);
+    const [tagsMap, splitsMap] = await Promise.all([
+      loadTagsForTransactionIds(
+        conn,
+        rows.map((r) => r.id)
+      ),
+      splitTxIds.length > 0
+        ? loadSplitsForTransactionIds(conn, splitTxIds)
+        : Promise.resolve(new Map()),
+    ]);
+    return rows.map((r) => mapJoinedTransactionRow(r, tagsMap, splitsMap));
   }
 }

@@ -22,15 +22,15 @@
 | `TC-TRN-001` | 03 Transactions | Create Expense on Bank (`-balance`) and Credit Card (`+outstanding`); reject zero/negative amounts. | `FR-TRN-001`, `BR-FIN-002` | P0 |
 | `TC-TRN-002` | 03 Transactions | Create Income into Bank/Wallet; verify balance increment & calendar green dot. | `FR-TRN-002` | P0 |
 | `TC-TRN-003` | 03 Transactions | Create Transfer Bank->Wallet and Bank->Credit Card; reject same-account transfer; enforce CC cash-advance guard. | `FR-TRN-003`, `BR-FIN-001`, `BR-FIN-003`, `BR-FIN-016` | P0 |
-| `TC-TRN-004` | 03 Transactions | Create Split Expense across 2+ categories; reject sum mismatch; verify budget split aggregation. | `FR-TRN-004`, `BR-FIN-014` | P1 |
+| `TC-TRN-004` | 03 Transactions | Create Split Expense across 2+ categories; reject sum mismatch; verify split aggregation (`PHASE-05` Verified: `splitExpenseLifecycle.test.ts`). | `FR-TRN-004`, `BR-FIN-014` | P1 |
 | `TC-TRN-005` | 03 Transactions | Edit tx (changing amount, category, account) & Soft-Delete tx -> verify zero-residual reversal; block direct mutation of debt-linked tx. | `FR-TRN-005`, `BR-FIN-009`, `BR-FIN-015` | P0 |
-| `TC-TRN-006` | 03 Transactions | Record Partial Refund on Expense; reject refund exceeding remaining refundable amount. | `FR-TRN-006`, `BR-FIN-013` | P1 |
+| `TC-TRN-006` | 03 Transactions | Record Partial/Full Refund on Expense (incl. split-parent refunds, soft-delete + undo, parent lock); reject over-refund (`PHASE-05` Verified: `expenseRefundLifecycle.test.ts`). | `FR-TRN-006`, `BR-FIN-013` | P1 |
 | `TC-TRN-007` | 03 Transactions | Switch `All/Expense/Income/Transfer` + `Day/Calendar/Custom` + Filter Sheet + Reset. | `FR-TRN-007`, `FR-SRC-001` | P0 |
 | `TC-SCH-001` | 04 Scheduled | Create Monthly rule, Pause, Resume, Skip occurrence; validate `end_date >= start_date`. | `FR-SCH-001` | P1 |
 | `TC-SCH-002` | 04 Scheduled | Execute due `AUTO_POST` twice -> unique index prevents double-posting; advances `next_due_date`; enforces catch-up guard (`OD-015`). | `FR-SCH-002` | P1 |
 | `TC-ACC-001` | 05 Accounts | Create/Edit/Archive Bank & Wallet; block duplicate active name; keep historical tx after archive. | `FR-ACC-001`, `BR-FIN-010` | P0 |
 | `TC-ACC-002` | 05 Accounts | Create Credit Card with limit/days; Pay Now pre-fills Bank->Card Transfer; compute available credit. | `FR-ACC-002`, `BR-FIN-003` | P0 |
-| `TC-ACC-003` | 05 Accounts | Record Balance Adjustment; verify `opening_balance_minor` unchanged & Expense reports unaffected. | `FR-ACC-003`, `BR-FIN-012` | P1 |
+| `TC-ACC-003` | 05 Accounts | Record Balance Adjustment; verify `opening_balance_minor` unchanged & Expense reports unaffected (`PHASE-05` Verified: `balanceAdjustmentLifecycle.test.ts`). | `FR-ACC-003`, `BR-FIN-012` | P1 |
 | `TC-BUD-001` | 06 Budgets | Create Overall & Category budgets; verify spent/remaining/% bars update on Expense/Split/Refund across date ranges. | `FR-BUD-001` | P0 |
 | `TC-BUD-002` | 06 Budgets | Cross 50%, 75%, 90%, 100% thresholds -> trigger deduplicated alerts once per period. | `FR-BUD-001`, `FR-NOT-001` | P0 |
 | `TC-CAT-001` | 07 Categories | Create Expense/Income Category & Subcategory; reject mismatched parent type. | `FR-CAT-001` | P0 |

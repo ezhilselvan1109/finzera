@@ -13,8 +13,10 @@ import {
 } from '@features/fx/domain/FxConversionPolicy';
 import {
   getDisplayTitleForTransaction,
+  resolveTransactionVisualMeta,
   type TransactionRecord,
 } from '@features/transactions/domain/TransactionPolicy';
+import { BalanceAdjustmentSheet } from '../components/BalanceAdjustmentSheet';
 import type { RootStackParamList } from '@navigation/types';
 import {
   type AppIconName,
@@ -66,6 +68,7 @@ export function AccountDetailsScreen({ navigation, route }: Props) {
   const [fxRefreshing, setFxRefreshing] = useState(false);
   const [fxDetailItem, setFxDetailItem] = useState<FxRateDetailItem | null>(null);
   const [manualFxOpen, setManualFxOpen] = useState(false);
+  const [adjustBalanceOpen, setAdjustBalanceOpen] = useState(false);
 
   const loadDetails = useCallback(async () => {
     try {
@@ -354,6 +357,14 @@ export function AccountDetailsScreen({ navigation, route }: Props) {
         </ListCard>
 
         <View style={styles.actions}>
+          {!account.isArchived ? (
+            <AppButton
+              testID="account-adjust-balance-btn"
+              title={isCard ? 'Adjust Outstanding' : 'Adjust Balance'}
+              variant="secondary"
+              onPress={() => setAdjustBalanceOpen(true)}
+            />
+          ) : null}
           <AppButton
             testID="account-edit-btn"
             title="Edit Account"
@@ -397,15 +408,10 @@ export function AccountDetailsScreen({ navigation, route }: Props) {
         ) : (
           <ListCard padded={false}>
             {accountTransactions.map((row, index) => {
-              const txKind: 'INCOME' | 'EXPENSE' | 'TRANSFER' =
-                row.txType === 'INCOME' || row.txType === 'REFUND'
-                  ? 'INCOME'
-                  : row.txType === 'TRANSFER'
-                    ? 'TRANSFER'
-                    : 'EXPENSE';
+              const meta = resolveTransactionVisualMeta(row);
               const formatted = isMasked
                 ? '••••••'
-                : `${txKind === 'INCOME' ? '+' : txKind === 'EXPENSE' ? '-' : ''}${fmt(row.amountMinor, row.currencyCode)}`;
+                : `${meta.signPrefix}${fmt(row.amountMinor, row.currencyCode)}`;
 
               return (
                 <View
@@ -422,7 +428,8 @@ export function AccountDetailsScreen({ navigation, route }: Props) {
                     title={getDisplayTitleForTransaction(row)}
                     subtitle={`${LocalDateFormatter.formatDate(row.txDate, regional.dateFormat)} · ${LocalDateFormatter.formatTime(row.txTime, regional.timeFormat)}`}
                     formattedAmount={formatted}
-                    txKind={txKind}
+                    txKind={meta.rowKind}
+                    adjustmentTone={meta.semanticTone}
                     icon={(row.categoryIconName as AppIconName | undefined) ?? undefined}
                     onPress={() =>
                       navigation.navigate('TransactionDetails', { transactionId: row.id })
@@ -491,6 +498,16 @@ export function AccountDetailsScreen({ navigation, route }: Props) {
           handleRefreshAccountFx().catch(() => undefined);
         }}
         refreshing={fxRefreshing}
+      />
+
+      <BalanceAdjustmentSheet
+        testID="account-balance-adjustment-sheet"
+        visible={adjustBalanceOpen}
+        account={account}
+        onSaved={() => {
+          loadDetails().catch(() => undefined);
+        }}
+        onClose={() => setAdjustBalanceOpen(false)}
       />
     </View>
   );

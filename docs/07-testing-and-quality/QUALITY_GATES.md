@@ -1,7 +1,7 @@
 # Quality Gates — Finzera
 
 > **Document ID:** `DOC-TST-004`  
-> **Status:** Active Execution Gates (`Step 01`–`Step 03` Exit PASS; `PHASE-00`–`PHASE-04` Verified)  
+> **Status:** Active Execution Gates (`Step 01`–`Step 03` Exit PASS; `PHASE-00`–`PHASE-05` Verified)  
 > **Last Updated:** 2026-12-10  
 
 ---
@@ -36,3 +36,9 @@
 - [x] `npm run typecheck` (`0` errors, `strict: true`) & `npm run lint` (`0` errors, `0` warnings).
 - [x] `npm test -- --maxWorkers=2 --verbose`: **`23/23` suites, `81/81` tests PASS** (`0` skipped, including `MIG-002`, `FxConversionPolicy` `0/2/3`-decimal `BigInt`, FX provider/use-case contracts, end-to-end multi-currency ledger, and `10,000`-row `TC-PERF-001`).
 - [x] Physical Android 12 (`OPPO CPH2269`, `LRDYR8SKTW6HFE4D`) verification PASS: live `v1 -> v2` SQLCipher `4.7.0` upgrade, Contract `1A+1B` Frankfurter v2 refresh, `2A` `30s` debounce, `3A` Manual rate precedence over refresh, `4A` Unavailable Hero + subtotals, `USD -> INR` cross-currency transfer + fee, immutable tx FX snapshot isolation, and `FLAG_SECURE` ON (`0`-byte screencap).
+
+### Gate 5 — Step 04 Wave Verification Snapshot (`PHASE-05`, 2026-12-10)
+- [x] `npm run typecheck` (`0` errors, `strict: true`) & `npm run lint` (`0` errors, `0` warnings).
+- [x] `npm test -- --maxWorkers=2 --verbose`: **`26/26` suites, `92/92` tests PASS** (`0` skipped, including `splitExpenseLifecycle.test.ts`, `expenseRefundLifecycle.test.ts`, `balanceAdjustmentLifecycle.test.ts`, `PHASE-05` component render checks in `workspaceShellAndComponents.test.tsx`, and `10,000`-row `TC-PERF-001` in `978 ms`).
+- [x] Gradle Android debug build PASS: `./gradlew.bat assembleDebug --max-workers=2` (`BUILD SUCCESSFUL in 1m 9s`, `452` actionable tasks, `app-debug.apk` `228,853,523` bytes).
+- [x] Physical Android 12 (`OPPO CPH2269`, `LRDYR8SKTW6HFE4D`) runtime verification PASS: APK install (`Success`), split expense (`₹1,000.00` across 2 categories) balance/breakdown check, partial refund (`₹300.00`) + parent lock (`OD-P5-03`) + `Expense` filter offset reconciliation (`OD-P5-04`) + refund soft-delete/unlock, `BalanceAdjustmentSheet` (`+₹200.00`) preserving unchanged Income/Expense KPIs, background/foreground resume, and `0` Logcat errors.

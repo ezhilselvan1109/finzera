@@ -28,6 +28,7 @@ import {
 } from '../domain/TransactionFilterPolicy';
 import {
   getDisplayTitleForTransaction,
+  resolveTransactionVisualMeta,
   type TransactionRecord,
 } from '../domain/TransactionPolicy';
 
@@ -223,15 +224,10 @@ export function CustomDateViewScreen({ navigation, route }: Props) {
               const title = getDisplayTitleForTransaction(row);
               const dateLabel = LocalDateFormatter.formatDate(row.txDate, regional.dateFormat);
               const timeLabel = LocalDateFormatter.formatTime(row.txTime, regional.timeFormat);
-              const txKind: 'INCOME' | 'EXPENSE' | 'TRANSFER' =
-                row.txType === 'INCOME' || row.txType === 'REFUND'
-                  ? 'INCOME'
-                  : row.txType === 'TRANSFER'
-                    ? 'TRANSFER'
-                    : 'EXPENSE';
+              const meta = resolveTransactionVisualMeta(row);
               const formatted = isMasked
                 ? '••••••'
-                : `${txKind === 'INCOME' ? '+' : txKind === 'EXPENSE' ? '-' : ''}${fmtAmount(row.amountMinor, row.currencyCode)}`;
+                : `${meta.signPrefix}${fmtAmount(row.amountMinor, row.currencyCode)}`;
 
               return (
                 <View
@@ -248,7 +244,8 @@ export function CustomDateViewScreen({ navigation, route }: Props) {
                     title={title}
                     subtitle={`${row.accountName} · ${dateLabel} ${timeLabel}`}
                     formattedAmount={formatted}
-                    txKind={txKind}
+                    txKind={meta.rowKind}
+                    adjustmentTone={meta.semanticTone}
                     icon={(row.categoryIconName as AppIconName | undefined) ?? undefined}
                     onPress={() =>
                       navigation.navigate('TransactionDetails', { transactionId: row.id })

@@ -3,19 +3,11 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { getAppContainer } from '@app/container';
 import { nowUtcIso, todayLocalDate, type LocalDate } from '@core/domain/LocalDate';
-import {
-  addMinorUnits,
-  subtractMinorUnits,
-  toMoneyMinorUnits,
-} from '@core/domain/MoneyMinorUnits';
 import { useSessionStore } from '@core/session/SessionStore';
 import type { AccountRecord } from '@features/accounts/domain/AccountPolicy';
 import type { CategoryRecord } from '@features/categories/domain/CategoryPolicy';
 import { ManualFxRateSheet } from '@features/fx/components/ManualFxRateSheet';
-import {
-  resolveTransactionReportingAmount,
-  type FxRateEntry,
-} from '@features/fx/domain/FxConversionPolicy';
+import { type FxRateEntry } from '@features/fx/domain/FxConversionPolicy';
 import type { TagRecord } from '@features/tags/domain/TagPolicy';
 import type { RootStackParamList } from '@navigation/types';
 import {
@@ -39,6 +31,7 @@ import { LocalDateFormatter, MoneyFormatter } from '@shared/utils/uiFormatters';
 import { useAppTheme } from '@theme/theme';
 import { FilterTransactionsSheet } from '../components/FilterTransactionsSheet';
 import {
+  computeHistoricalLedgerCashflow,
   countActiveFilterFacets,
   EMPTY_TRANSACTION_FILTER_SPEC,
   resolveLedgerPeriodRange,
@@ -50,6 +43,7 @@ import {
 } from '../domain/TransactionFilterPolicy';
 import {
   getDisplayTitleForTransaction,
+  resolveTransactionVisualMeta,
   type TransactionRecord,
 } from '../domain/TransactionPolicy';
 
@@ -195,58 +189,18 @@ export function TransactionsListScreen({ navigation }: TransactionsListScreenPro
   );
 
   const historicalCashflowSummary = useMemo(() => {
-    const referenceNowUtc = nowUtcIso();
-    const rowResolution = new Map<
-      string,
-      ReturnType<typeof resolveTransactionReportingAmount>
-    >();
-
-    let consolidatedIncomeMinor = toMoneyMinorUnits(0);
-    let consolidatedExpenseMinor = toMoneyMinorUnits(0);
-    let missingHistoricalSample: { baseCurrency: string; txDate: LocalDate } | null = null;
-
-    for (const row of items) {
-      if (row.txType === 'TRANSFER') {
-        continue;
-      }
-      const res = resolveTransactionReportingAmount({
-        transaction: row,
-        targetReportingCurrencyCode: regional.reportingCurrencyCode,
-        rates: fxRates,
-        referenceNowUtc,
-      });
-      rowResolution.set(row.id, res);
-
-      if (row.txType === 'INCOME' || row.txType === 'REFUND') {
-        if (res.available) {
-          consolidatedIncomeMinor = addMinorUnits(consolidatedIncomeMinor, res.amountMinor);
-        } else if (!missingHistoricalSample) {
-          missingHistoricalSample = { baseCurrency: row.currencyCode, txDate: row.txDate };
-        }
-      } else if (row.txType === 'EXPENSE' || row.txType === 'ADJUSTMENT') {
-        if (res.available) {
-          consolidatedExpenseMinor = addMinorUnits(consolidatedExpenseMinor, res.amountMinor);
-        } else if (!missingHistoricalSample) {
-          missingHistoricalSample = { baseCurrency: row.currencyCode, txDate: row.txDate };
-        }
-      }
-    }
-
-    const consolidatedNetMinor = subtractMinorUnits(
-      consolidatedIncomeMinor,
-      consolidatedExpenseMinor
-    );
+    const computed = computeHistoricalLedgerCashflow({
+      items,
+      reportingCurrencyCode: regional.reportingCurrencyCode,
+      rates: fxRates,
+      referenceNowUtc: nowUtcIso(),
+    });
     const foreignCount = cashflowByCurrency.filter(
       (c) => c.currencyCode !== regional.reportingCurrencyCode
     ).length;
 
     return {
-      rowResolution,
-      consolidatedAvailable: missingHistoricalSample === null,
-      consolidatedIncomeMinor,
-      consolidatedExpenseMinor,
-      consolidatedNetMinor,
-      missingHistoricalSample,
+      ...computed,
       hasForeignActivity: hasMixedCurrencies || foreignCount > 0,
     };
   }, [cashflowByCurrency, fxRates, hasMixedCurrencies, items, regional.reportingCurrencyCode]);
@@ -523,23 +477,20 @@ export function TransactionsListScreen({ navigation }: TransactionsListScreenPro
             <ListCard padded={false}>
               {groupRows.map((row, index) => {
                 const title = getDisplayTitleForTransaction(row);
-                const categoryLabel = row.categoryName
-                  ? `${row.categoryName}${row.categoryIsArchived ? ' (Archived)' : ''}` +
-                    (row.subcategoryName ? ` / ${row.subcategoryName}` : '')
-                  : row.toAccountName
-                    ? `${row.accountName} -> ${row.toAccountName}`
-                    : row.accountName;
+                const categoryLabel = row.isSplit
+                  ? `Split (${row.splits.length} categories)`
+                  : row.categoryName
+                    ? `${row.categoryName}${row.categoryIsArchived ? ' (Archived)' : ''}` +
+                      (row.subcategoryName ? ` / ${row.subcategoryName}` : '')
+                    : row.toAccountName
+                      ? `${row.accountName} -> ${row.toAccountName}`
+                      : row.accountName;
                 const timeStr = LocalDateFormatter.formatTime(row.txTime, regional.timeFormat);
                 const subtitle = `${categoryLabel} · ${timeStr}`;
-                const txKind: 'INCOME' | 'EXPENSE' | 'TRANSFER' =
-                  row.txType === 'INCOME' || row.txType === 'REFUND'
-                    ? 'INCOME'
-                    : row.txType === 'TRANSFER'
-                      ? 'TRANSFER'
-                      : 'EXPENSE';
+                const meta = resolveTransactionVisualMeta(row);
                 const formatted = isMasked
                   ? '••••••'
-                  : `${txKind === 'INCOME' ? '+' : txKind === 'EXPENSE' ? '-' : ''}${fmtAmount(row.amountMinor, row.currencyCode)}`;
+                  : `${meta.signPrefix}${fmtAmount(row.amountMinor, row.currencyCode)}`;
 
                 let convertedSubtitle: string | undefined;
                 if (!isMasked) {
@@ -574,7 +525,8 @@ export function TransactionsListScreen({ navigation }: TransactionsListScreenPro
                       subtitle={subtitle}
                       formattedAmount={formatted}
                       convertedSubtitle={convertedSubtitle}
-                      txKind={txKind}
+                      txKind={meta.rowKind}
+                      adjustmentTone={meta.semanticTone}
                       icon={(row.categoryIconName as AppIconName | undefined) ?? undefined}
                       onPress={() =>
                         navigation.navigate('TransactionDetails', { transactionId: row.id })

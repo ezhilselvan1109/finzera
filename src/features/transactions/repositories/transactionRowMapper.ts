@@ -5,6 +5,7 @@ import type { AccountType } from '@features/accounts/domain/AccountPolicy';
 import type {
   LedgerTxType,
   TransactionRecord,
+  TransactionSplitRecord,
   TransactionTagSummary,
 } from '../domain/TransactionPolicy';
 
@@ -156,9 +157,84 @@ export async function loadTagsForTransactionIds(
   return result;
 }
 
+interface SplitJoinSqlRow {
+  id: string;
+  transaction_id: string;
+  category_id: string;
+  category_name: string | null;
+  category_icon_name: string | null;
+  category_color_hex: string | null;
+  category_is_archived: number | null;
+  subcategory_id: string | null;
+  subcategory_name: string | null;
+  subcategory_is_archived: number | null;
+  amount_minor: number;
+  note: string | null;
+  created_at_utc: string;
+}
+
+export async function loadSplitsForTransactionIds(
+  conn: SQLiteConnection,
+  txIds: readonly string[]
+): Promise<Map<string, TransactionSplitRecord[]>> {
+  const result = new Map<string, TransactionSplitRecord[]>();
+  if (txIds.length === 0) {
+    return result;
+  }
+
+  const chunkSize = 400;
+  for (let i = 0; i < txIds.length; i += chunkSize) {
+    const slice = txIds.slice(i, i + chunkSize);
+    const placeholders = slice.map(() => '?').join(', ');
+    const rows = await conn.getAllAsync<SplitJoinSqlRow>(
+      `SELECT
+         ts.id,
+         ts.transaction_id,
+         ts.category_id,
+         c.name AS category_name,
+         c.icon_name AS category_icon_name,
+         c.color_hex AS category_color_hex,
+         c.is_archived AS category_is_archived,
+         ts.subcategory_id,
+         sc.name AS subcategory_name,
+         sc.is_archived AS subcategory_is_archived,
+         ts.amount_minor,
+         ts.note,
+         ts.created_at_utc
+       FROM transaction_splits ts
+       INNER JOIN categories c ON c.id = ts.category_id
+       LEFT JOIN categories sc ON sc.id = ts.subcategory_id
+       WHERE ts.transaction_id IN (${placeholders})
+       ORDER BY ts.created_at_utc ASC, ts.rowid ASC;`,
+      [...slice]
+    );
+    for (const row of rows) {
+      const existing = result.get(row.transaction_id) ?? [];
+      existing.push({
+        id: row.id,
+        transactionId: row.transaction_id,
+        categoryId: row.category_id,
+        categoryName: row.category_name,
+        categoryIconName: row.category_icon_name,
+        categoryColorHex: row.category_color_hex,
+        categoryIsArchived: row.category_is_archived === 1,
+        subcategoryId: row.subcategory_id,
+        subcategoryName: row.subcategory_name,
+        subcategoryIsArchived: row.subcategory_is_archived === 1,
+        amountMinor: toPositiveMinorUnits(row.amount_minor),
+        note: row.note,
+        createdAtUtc: parseUtcIsoTimestamp(row.created_at_utc),
+      });
+      result.set(row.transaction_id, existing);
+    }
+  }
+  return result;
+}
+
 export function mapJoinedTransactionRow(
   row: JoinedTransactionSqlRow,
-  tagsMap: ReadonlyMap<string, readonly TransactionTagSummary[]>
+  tagsMap: ReadonlyMap<string, readonly TransactionTagSummary[]>,
+  splitsMap?: ReadonlyMap<string, readonly TransactionSplitRecord[]>
 ): TransactionRecord {
   return {
     id: row.id,
@@ -207,6 +283,7 @@ export function mapJoinedTransactionRow(
     contactId: row.contact_id,
     debtId: row.debt_id,
     isSplit: row.is_split === 1,
+    splits: splitsMap?.get(row.id) ?? [],
     txDate: parseLocalDate(row.tx_date),
     txTime: row.tx_time,
     title: row.title,
