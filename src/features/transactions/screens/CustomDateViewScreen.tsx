@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { getAppContainer } from '@app/container';
 import { todayLocalDate, type LocalDate } from '@core/domain/LocalDate';
@@ -23,6 +23,7 @@ import {
 import { LocalDateFormatter, MoneyFormatter } from '@shared/utils/uiFormatters';
 import { useAppTheme } from '@theme/theme';
 import {
+  EMPTY_TRANSACTION_FILTER_SPEC,
   type CurrencyCashflowSubtotal,
   type LedgerTypeTab,
 } from '../domain/TransactionFilterPolicy';
@@ -56,15 +57,29 @@ export function CustomDateViewScreen({ navigation, route }: Props) {
     route.params?.initialToDate ?? todayLocalDate()
   );
   const [typeTab, setTypeTab] = useState<LedgerTypeTab>(route.params?.initialTypeTab ?? 'ALL');
+  const initialCategoryId =
+    route.params?.initialCategoryId && route.params.initialCategoryId !== 'UNCATEGORIZED'
+      ? route.params.initialCategoryId
+      : null;
+  const [categoryFilter, setCategoryFilter] = useState<{ id: string; label: string } | null>(
+    initialCategoryId
+      ? {
+          id: initialCategoryId,
+          label: route.params?.initialCategoryLabel ?? initialCategoryId,
+        }
+      : null
+  );
 
   const [appliedRange, setAppliedRange] = useState<{
     fromDate: LocalDate;
     toDate: LocalDate;
     typeTab: LedgerTypeTab;
+    categoryIds: readonly string[];
   }>({
     fromDate: route.params?.initialFromDate ?? todayLocalDate(),
     toDate: route.params?.initialToDate ?? todayLocalDate(),
     typeTab: route.params?.initialTypeTab ?? 'ALL',
+    categoryIds: initialCategoryId ? [initialCategoryId] : [],
   });
 
   const [items, setItems] = useState<readonly TransactionRecord[]>([]);
@@ -80,6 +95,13 @@ export function CustomDateViewScreen({ navigation, route }: Props) {
         typeTab: appliedRange.typeTab,
         startDate: appliedRange.fromDate,
         endDate: appliedRange.toDate,
+        filterSpec:
+          appliedRange.categoryIds.length > 0
+            ? {
+                ...EMPTY_TRANSACTION_FILTER_SPEC,
+                categoryIds: appliedRange.categoryIds,
+              }
+            : undefined,
       });
       setItems(res.items);
       setCashflowByCurrency(res.cashflowByCurrency);
@@ -101,7 +123,12 @@ export function CustomDateViewScreen({ navigation, route }: Props) {
       return;
     }
     setRangeError(null);
-    setAppliedRange({ fromDate, toDate, typeTab });
+    setAppliedRange({
+      fromDate,
+      toDate,
+      typeTab,
+      categoryIds: categoryFilter ? [categoryFilter.id] : [],
+    });
   };
 
   const fmtAmount = (minor: number, currencyCode: string) =>
@@ -154,6 +181,26 @@ export function CustomDateViewScreen({ navigation, route }: Props) {
               value={typeTab}
               onChange={setTypeTab}
             />
+            {categoryFilter ? (
+              <View style={styles.catFilterRow}>
+                <Text
+                  testID="custom-category-filter-label"
+                  style={{ color: tokens.colors.textPrimary, fontSize: 13, fontWeight: '600', flex: 1 }}
+                >
+                  Category: {categoryFilter.label}
+                </Text>
+                <AppButton
+                  testID="custom-clear-category-filter"
+                  title="Clear Category"
+                  variant="secondary"
+                  size="md"
+                  onPress={() => {
+                    setCategoryFilter(null);
+                    setAppliedRange((prev) => ({ ...prev, categoryIds: [] }));
+                  }}
+                />
+              </View>
+            ) : null}
             {rangeError ? (
               <StateBanner kind="error" title="Invalid Range" description={rangeError} />
             ) : null}
@@ -168,8 +215,14 @@ export function CustomDateViewScreen({ navigation, route }: Props) {
                     setFromDate(today);
                     setToDate(today);
                     setTypeTab('ALL');
+                    setCategoryFilter(null);
                     setRangeError(null);
-                    setAppliedRange({ fromDate: today, toDate: today, typeTab: 'ALL' });
+                    setAppliedRange({
+                      fromDate: today,
+                      toDate: today,
+                      typeTab: 'ALL',
+                      categoryIds: [],
+                    });
                   }}
                 />
               </View>
@@ -278,6 +331,14 @@ const styles = StyleSheet.create({
   formGap: { gap: 12 },
   btnRow: { flexDirection: 'row', gap: 10 },
   half: { flex: 1 },
+  catFilterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+  },
   kpiRow: { flexDirection: 'row', gap: 8 },
   kpiItem: { flex: 1 },
   rowPad: { paddingHorizontal: 14, paddingVertical: 10 },

@@ -211,7 +211,7 @@ export function AnalysisScreen({ navigation }: AnalysisScreenProps) {
           <StateBanner kind="error" title="Analytics error" description={errorMessage} />
         ) : null}
 
-        {snapshot && !snapshot.consolidatedAvailable ? (
+        {snapshot && (!snapshot.consolidatedAvailable || snapshot.seriesConsolidatedAvailable === false) ? (
           <FxConversionBanner
             testID="analysis-fx-banner"
             mode="UNAVAILABLE"
@@ -292,11 +292,14 @@ export function AnalysisScreen({ navigation }: AnalysisScreenProps) {
               totalMinor={snapshot.totalExpenseMinor}
               fxUnavailable={!snapshot.consolidatedAvailable}
               formatAmount={(m) => fmt(m, snapshot.reportingCurrencyCode)}
-              onPressSlice={() =>
+              onPressSlice={(slice) =>
                 navigation.navigate('CustomDateView', {
                   initialFromDate: snapshot.window.startDate,
                   initialToDate: snapshot.window.endDate,
                   initialTypeTab: 'EXPENSE',
+                  initialCategoryId:
+                    slice.categoryId !== 'UNCATEGORIZED' ? slice.categoryId : undefined,
+                  initialCategoryLabel: slice.categoryName,
                 })
               }
             />
@@ -305,7 +308,7 @@ export function AnalysisScreen({ navigation }: AnalysisScreenProps) {
               title="Income vs Expense"
               subtitle="Period cashflow comparison"
               series={snapshot.series}
-              fxUnavailable={!snapshot.consolidatedAvailable}
+              fxUnavailable={!snapshot.consolidatedAvailable || snapshot.seriesConsolidatedAvailable === false}
               formatAmount={(m) => fmt(m, snapshot.reportingCurrencyCode)}
             />
 
@@ -313,7 +316,7 @@ export function AnalysisScreen({ navigation }: AnalysisScreenProps) {
               title="Net Savings Trend"
               subtitle="Income minus net expense over time"
               series={snapshot.series}
-              fxUnavailable={!snapshot.consolidatedAvailable}
+              fxUnavailable={!snapshot.consolidatedAvailable || snapshot.seriesConsolidatedAvailable === false}
               formatAmount={(m) => fmt(m, snapshot.reportingCurrencyCode)}
             />
 

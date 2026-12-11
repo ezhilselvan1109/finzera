@@ -70,6 +70,7 @@ export interface AnalyticsPeriodSnapshot {
   readonly window: AnalyticsPeriodWindow;
   readonly reportingCurrencyCode: string;
   readonly consolidatedAvailable: boolean;
+  readonly seriesConsolidatedAvailable?: boolean;
   readonly missingFxPairs: readonly string[];
   readonly totalIncomeMinor: MoneyMinorUnits | null;
   readonly totalExpenseMinor: MoneyMinorUnits | null;

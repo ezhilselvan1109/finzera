@@ -152,6 +152,7 @@ class InMemoryNotificationPort implements LocalNotificationPort {
   scheduledDateCalls: ScheduleLocalDateNotificationInput[] = [];
   scheduledDailyCalls: ScheduleLocalDailyNotificationInput[] = [];
   cancelAllCount = 0;
+  asyncYieldMs = 0;
 
   async ensureChannelAsync(): Promise<void> {}
   async getPermissionStatusAsync(): Promise<NotificationPermissionState> {
@@ -161,6 +162,9 @@ class InMemoryNotificationPort implements LocalNotificationPort {
     return this.permission;
   }
   async cancelAllScheduledAsync(): Promise<void> {
+    if (this.asyncYieldMs > 0) {
+      await new Promise((r) => setTimeout(r, this.asyncYieldMs));
+    }
     this.cancelAllCount += 1;
     this.scheduledDateCalls = [];
     this.scheduledDailyCalls = [];
@@ -168,6 +172,9 @@ class InMemoryNotificationPort implements LocalNotificationPort {
   async scheduleDateNotificationAsync(
     input: ScheduleLocalDateNotificationInput
   ): Promise<string | null> {
+    if (this.asyncYieldMs > 0) {
+      await new Promise((r) => setTimeout(r, this.asyncYieldMs));
+    }
     this.scheduledDateCalls.push(input);
     return `date_${this.scheduledDateCalls.length}`;
   }
@@ -433,5 +440,84 @@ describe('TSK-1301-01 & TSK-1302-01: Local Notification Inbox, Preferences, OS S
     expect(text).toContain('Notifications & Reminders');
     expect(text).toContain('Inbox');
     expect(text).toContain('Preferences');
+  });
+
+  it('serializes concurrent OS trigger resyncs and immediately resyncs Credit Card expense & Pay Now bill transfers (DEF-009)', async () => {
+    const mockPort = new InMemoryNotificationPort();
+    mockPort.asyncYieldMs = 15;
+    const container = await initializeAppContainer({
+      connectionOverride: conn,
+      sqlCipherVersionOverride: '4.7.0 community',
+      keyStore: new InMemorySecureStore(),
+      crypto: createNodeTestCryptoProvider(),
+      localNotificationPort: mockPort,
+      documentDirectoryUri: 'file:///finzera-test-doc',
+      cacheDirectoryUri: 'file:///finzera-test-cache',
+    });
+    await container.ledger.categoryUseCases.seedDefaultCategories();
+    const expCat = (await container.ledger.categoryUseCases.listCategories()).find(
+      (c) => c.txType === 'EXPENSE' && c.parentId === null
+    )!;
+    const bank = await container.ledger.accountUseCases.createAccount({
+      accountType: 'BANK',
+      name: 'SBI Checking',
+      currencyCode: 'INR',
+      openingMinor: toMoneyMinorUnits(500_000),
+      iconName: 'bank',
+      colorHex: '#2563EB',
+    });
+    const cc = await container.ledger.accountUseCases.createAccount({
+      accountType: 'CREDIT_CARD',
+      name: 'HDFC Millennia',
+      currencyCode: 'INR',
+      openingMinor: toMoneyMinorUnits(0),
+      creditLimitMinor: toMoneyMinorUnits(500_000),
+      statementDay: 5,
+      dueDay: 25,
+      iconName: 'card',
+      colorHex: '#7C3AED',
+    });
+
+    // Zero card outstanding initially -> no card due OS alarm
+    expect(mockPort.scheduledDateCalls.some((c) => c.title.includes('HDFC Millennia'))).toBe(false);
+
+    // Spend on Credit Card -> txUseCases post-mutation hook immediately resyncs OS triggers!
+    await container.ledger.txUseCases.createExpense({
+      amountMinor: toMoneyMinorUnits(12_500),
+      accountId: cc.id,
+      categoryId: expCat.id,
+      txDate: '2026-04-05' as LocalDate,
+      txTime: '12:00',
+      title: 'Card groceries',
+    });
+    expect(mockPort.scheduledDateCalls.some((c) => c.title.includes('HDFC Millennia'))).toBe(true);
+
+    // Concurrent reschedule calls MUST serialize (no interleaved duplicates)
+    await Promise.all([
+      container.ledger.notificationUseCases.rescheduleOsTriggersOnly({
+        referenceDate: '2026-04-10' as LocalDate,
+        nowMs: new Date(2026, 3, 10, 7, 0, 0).getTime(),
+      }),
+      container.ledger.notificationUseCases.rescheduleOsTriggersOnly({
+        referenceDate: '2026-04-10' as LocalDate,
+        nowMs: new Date(2026, 3, 10, 7, 0, 0).getTime(),
+      }),
+    ]);
+    const ccAlarms = mockPort.scheduledDateCalls.filter((c) =>
+      c.title.includes('HDFC Millennia')
+    );
+    expect(ccAlarms).toHaveLength(1);
+
+    // Pay Now transfer from Bank -> Credit Card clears card outstandingMinor -> immediately cancels card alarm
+    await container.ledger.txUseCases.createTransfer({
+      amountMinor: toMoneyMinorUnits(12_500),
+      accountId: bank.id,
+      toAccountId: cc.id,
+      txDate: '2026-04-10' as LocalDate,
+      txTime: '14:00',
+      title: 'Pay Now CC Bill',
+    });
+    expect(mockPort.scheduledDateCalls.some((c) => c.title.includes('HDFC Millennia'))).toBe(false);
+    expect((await container.ledger.notificationUseCases.listNotifications()).length).toBe(0);
   });
 });

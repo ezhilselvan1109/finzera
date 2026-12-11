@@ -127,7 +127,7 @@ export function AddEditBudgetScreen({ navigation, route }: Props) {
         let selectedExistingIds = new Set<string>();
 
         if (budgetId) {
-          const existing = await container.budgetRepo.getById(budgetId);
+          const existing = await container.budgetUseCases.getBudgetById(budgetId);
           if (existing && active) {
             selectedExistingIds = new Set(existing.categoryIds);
             resetForm({

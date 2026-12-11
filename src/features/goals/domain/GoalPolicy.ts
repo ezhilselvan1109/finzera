@@ -7,6 +7,8 @@ import {
 } from '@core/domain/LocalDate';
 import {
   addMinorUnits,
+  convertMinorUnitsByRate,
+  getCurrencyMinorUnitsDecimals,
   roundHalfUpBigInt,
   subtractMinorUnits,
   toMoneyMinorUnits,
@@ -301,27 +303,19 @@ export function summarizeGoalsOverview(params: {
       continue;
     }
 
+    const srcDec = getCurrencyMinorUnitsDecimals(goal.currencyCode);
+    const dstDec = getCurrencyMinorUnitsDecimals(params.reportingCurrencyCode);
+    const rational = {
+      numerator: rateRes.rateNumerator,
+      denominator: rateRes.rateDenominator,
+    };
     totalTargetMinor = addMinorUnits(
       totalTargetMinor,
-      toMoneyMinorUnits(
-        Number(
-          roundHalfUpBigInt(
-            BigInt(goal.targetMinor) * rateRes.rateNumerator,
-            rateRes.rateDenominator
-          )
-        )
-      )
+      convertMinorUnitsByRate(goal.targetMinor, srcDec, dstDec, rational)
     );
     totalSavedMinor = addMinorUnits(
       totalSavedMinor,
-      toMoneyMinorUnits(
-        Number(
-          roundHalfUpBigInt(
-            BigInt(goal.savedMinor) * rateRes.rateNumerator,
-            rateRes.rateDenominator
-          )
-        )
-      )
+      convertMinorUnitsByRate(goal.savedMinor, srcDec, dstDec, rational)
     );
   }
 

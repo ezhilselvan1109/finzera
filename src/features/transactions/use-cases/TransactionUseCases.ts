@@ -80,6 +80,7 @@ export interface TransactionPostMutationEvent {
   readonly txType: TransactionRecord['txType'];
   readonly txDate: LocalDate;
   readonly previousTxDate?: LocalDate;
+  readonly touchesCreditCard: boolean;
 }
 
 export class TransactionUseCases {
@@ -149,6 +150,8 @@ export class TransactionUseCases {
       kind: 'CREATE',
       txType: created.txType,
       txDate: created.txDate,
+      touchesCreditCard:
+        created.accountType === 'CREDIT_CARD' || created.toAccountType === 'CREDIT_CARD',
     });
     useSessionStore.getState().bumpFocusTick();
     return created;
@@ -161,8 +164,8 @@ export class TransactionUseCases {
     transactionId: string,
     input: SaveTransactionInput
   ): Promise<TransactionRecord> {
-    const { saved: updated, previousTxDate } = await this.txManager.runInTransaction(
-      async (conn) => {
+    const { saved: updated, previousTxDate, existingTouchesCard } =
+      await this.txManager.runInTransaction(async (conn) => {
         const existing = await this.txRepo.getById(transactionId, conn);
         if (!existing) {
           throw new DomainRuleError(`Transaction "${transactionId}" was not found.`);
@@ -198,7 +201,12 @@ export class TransactionUseCases {
             nowUtc
           );
         }
-        return { saved, previousTxDate: existing.txDate };
+        return {
+          saved,
+          previousTxDate: existing.txDate,
+          existingTouchesCard:
+            existing.accountType === 'CREDIT_CARD' || existing.toAccountType === 'CREDIT_CARD',
+        };
       }
     );
 
@@ -207,6 +215,10 @@ export class TransactionUseCases {
       txType: updated.txType,
       txDate: updated.txDate,
       previousTxDate,
+      touchesCreditCard:
+        existingTouchesCard ||
+        updated.accountType === 'CREDIT_CARD' ||
+        updated.toAccountType === 'CREDIT_CARD',
     });
     useSessionStore.getState().bumpFocusTick();
     return updated;
@@ -297,6 +309,7 @@ export class TransactionUseCases {
       kind: 'REFUND',
       txType: created.txType,
       txDate: created.txDate,
+      touchesCreditCard: created.accountType === 'CREDIT_CARD',
     });
     useSessionStore.getState().bumpFocusTick();
     return created;
@@ -370,6 +383,12 @@ export class TransactionUseCases {
       return record;
     });
 
+    await this.runPostMutationHooks({
+      kind: 'ADJUSTMENT',
+      txType: created.txType,
+      txDate: created.txDate,
+      touchesCreditCard: created.accountType === 'CREDIT_CARD',
+    });
     useSessionStore.getState().bumpFocusTick();
     return created;
   }
@@ -402,6 +421,9 @@ export class TransactionUseCases {
       kind: 'SOFT_DELETE',
       txType: deletedRecord.txType,
       txDate: deletedRecord.txDate,
+      touchesCreditCard:
+        deletedRecord.accountType === 'CREDIT_CARD' ||
+        deletedRecord.toAccountType === 'CREDIT_CARD',
     });
     useSessionStore.getState().bumpFocusTick();
     return deletedRecord;
@@ -471,6 +493,8 @@ export class TransactionUseCases {
       kind: 'RESTORE',
       txType: restored.txType,
       txDate: restored.txDate,
+      touchesCreditCard:
+        restored.accountType === 'CREDIT_CARD' || restored.toAccountType === 'CREDIT_CARD',
     });
     useSessionStore.getState().bumpFocusTick();
     return restored;

@@ -96,10 +96,17 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 
 import { initializeAppContainer, resetAppContainerForTests } from '@app/container';
-import { type LocalDate } from '@core/domain/LocalDate';
-import { toMoneyMinorUnits } from '@core/domain/MoneyMinorUnits';
+import { type LocalDate, type UtcIsoTimestamp } from '@core/domain/LocalDate';
+import {
+  convertMinorUnitsByRate,
+  getCurrencyMinorUnitsDecimals,
+  toMoneyMinorUnits,
+} from '@core/domain/MoneyMinorUnits';
 import { useSessionStore } from '@core/session/SessionStore';
 import type { SQLiteConnection } from '@database/types';
+import type { AccountRecord } from '@features/accounts/domain/AccountPolicy';
+import type { FxRateEntry } from '@features/fx/domain/FxConversionPolicy';
+import { computeNetWorthBalanceSheet } from '@features/wealth/domain/NetWorthPolicy';
 import { NetWorthScreen } from '@features/wealth/screens/NetWorthScreen';
 import {
   InMemorySecureStore,
@@ -268,5 +275,129 @@ describe('TSK-1701-01 / FEAT-17-01: Net Worth Balance Sheet (TC-NW-001, TC-FIN-0
     );
     expect(text).toContain('Net Worth Balance Sheet');
     expect(text).toContain('Current Net Worth');
+  });
+
+  it('scales cross-decimal FX accurately via BigInt across JPY/INR/BHD, negatives, large values, and missing rates (DEF-001)', () => {
+    const nowUtc = '2026-04-10T10:00:00.000Z' as UtcIsoTimestamp;
+    const makeAccount = (
+      id: string,
+      currencyCode: string,
+      balanceMinor: number,
+      accountType: AccountRecord['accountType'] = 'BANK'
+    ): AccountRecord => ({
+      id,
+      name: id,
+      accountType,
+      currencyCode,
+      currencyMinorUnits: getCurrencyMinorUnitsDecimals(currencyCode),
+      openingBalanceMinor: toMoneyMinorUnits(balanceMinor),
+      currentBalanceMinor: toMoneyMinorUnits(balanceMinor),
+      outstandingMinor: accountType === 'CREDIT_CARD' ? toMoneyMinorUnits(balanceMinor) : toMoneyMinorUnits(0),
+      creditLimitMinor: null,
+      statementDay: null,
+      dueDay: null,
+      institutionName: null,
+      last4Digits: null,
+      iconName: 'bank',
+      colorHex: '#2563EB',
+      isArchived: false,
+      archivedAtUtc: null,
+      createdAtUtc: nowUtc,
+      updatedAtUtc: nowUtc,
+    });
+    const makeRate = (base: string, quote: string, num: string, den: string): FxRateEntry => ({
+      id: `${base}-${quote}`,
+      baseCurrencyCode: base,
+      quoteCurrencyCode: quote,
+      effectiveDate: '2026-04-10' as LocalDate,
+      rateNumerator: num,
+      rateDenominator: den,
+      rateScale: 4,
+      rateType: 'MANUAL',
+      source: 'MANUAL',
+      providerName: null,
+      retrievedAtUtc: nowUtc,
+      updatedAtUtc: nowUtc,
+    });
+
+    const rates: FxRateEntry[] = [
+      makeRate('JPY', 'INR', '55', '100'), // 1 JPY = 0.55 INR
+      makeRate('INR', 'JPY', '18182', '10000'), // 1 INR = 1.8182 JPY
+      makeRate('BHD', 'INR', '2215', '10'), // 1 BHD = 221.5 INR
+      makeRate('INR', 'BHD', '4515', '1000000'), // 1 INR = 0.004515 BHD
+    ];
+
+    // JPY (0 dec) -> INR (2 dec): ¥1,000 * 0.55 = ₹550.00 (55,000 paise, NOT 550 paise!)
+    const jpyToInr = computeNetWorthBalanceSheet({
+      accounts: [makeAccount('jpy-acc', 'JPY', 1000)],
+      debts: [],
+      reportingCurrencyCode: 'INR',
+      fxRates: rates,
+      referenceNowUtc: nowUtc,
+    });
+    expect(jpyToInr.consolidatedNetWorthMinor).toBe(55_000);
+
+    // INR (2 dec) -> JPY (0 dec): ₹100.00 (10,000 paise) * 1.8182 = ¥182 (exact 181.82 -> 182 half-up)
+    const inrToJpy = computeNetWorthBalanceSheet({
+      accounts: [makeAccount('inr-acc', 'INR', 10_000)],
+      debts: [],
+      reportingCurrencyCode: 'JPY',
+      fxRates: rates,
+      referenceNowUtc: nowUtc,
+    });
+    expect(inrToJpy.consolidatedNetWorthMinor).toBe(182);
+
+    // BHD (3 dec) -> INR (2 dec): 10.500 BHD (10,500 fils) * 221.5 = ₹2,325.75 (232,575 paise)
+    const bhdToInr = computeNetWorthBalanceSheet({
+      accounts: [makeAccount('bhd-acc', 'BHD', 10_500)],
+      debts: [],
+      reportingCurrencyCode: 'INR',
+      fxRates: rates,
+      referenceNowUtc: nowUtc,
+    });
+    expect(bhdToInr.consolidatedNetWorthMinor).toBe(232_575);
+
+    // INR (2 dec) -> BHD (3 dec): ₹1,000.00 (100,000 paise) * 0.004515 = 4.515 BHD (4,515 fils)
+    const inrToBhd = computeNetWorthBalanceSheet({
+      accounts: [makeAccount('inr-bhd', 'INR', 100_000)],
+      debts: [],
+      reportingCurrencyCode: 'BHD',
+      fxRates: rates,
+      referenceNowUtc: nowUtc,
+    });
+    expect(inrToBhd.consolidatedNetWorthMinor).toBe(4_515);
+
+    // Same-currency, negative bank balance (-¥1,000 JPY -> -₹550.00 = -55,000 paise), and large values
+    const negativeAndLarge = computeNetWorthBalanceSheet({
+      accounts: [
+        makeAccount('inr-same', 'INR', 123_456),
+        makeAccount('jpy-neg', 'JPY', -1000),
+        makeAccount('bhd-large', 'BHD', 10_000_000), // 10,000.000 BHD * 221.5 = ₹2,215,000.00
+      ],
+      debts: [],
+      reportingCurrencyCode: 'INR',
+      fxRates: rates,
+      referenceNowUtc: nowUtc,
+    });
+    const expectedLargeBhd = convertMinorUnitsByRate(
+      toMoneyMinorUnits(10_000_000),
+      3,
+      2,
+      { numerator: 2215n, denominator: 10n }
+    );
+    expect(expectedLargeBhd).toBe(221_500_000);
+    expect(negativeAndLarge.consolidatedNetWorthMinor).toBe(123_456 - 55_000 + expectedLargeBhd);
+
+    // Missing FX rate returns unavailable
+    const missingRate = computeNetWorthBalanceSheet({
+      accounts: [makeAccount('chf-acc', 'CHF', 10_000)],
+      debts: [],
+      reportingCurrencyCode: 'INR',
+      fxRates: rates,
+      referenceNowUtc: nowUtc,
+    });
+    expect(missingRate.consolidatedAvailable).toBe(false);
+    expect(missingRate.consolidatedNetWorthMinor).toBeNull();
+    expect(missingRate.missingFxPairs).toEqual([{ from: 'CHF', to: 'INR', reason: 'MISSING' }]);
   });
 });

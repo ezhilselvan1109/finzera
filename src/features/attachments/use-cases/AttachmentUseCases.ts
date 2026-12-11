@@ -55,6 +55,14 @@ export class AttachmentUseCases {
         if (!freshTx || freshTx.deletedAtUtc !== null) {
           throw new DomainRuleError('Transaction was deleted before receipt attachment saved.');
         }
+        const existingDup = await this.attachmentRepo.findActiveByTransactionAndSha256(
+          params.transactionId,
+          stored.sha256Hex,
+          conn
+        );
+        if (existingDup) {
+          throw new DomainRuleError('This receipt file is already attached to this transaction.');
+        }
         return this.attachmentRepo.insertInConnection(conn, {
           id: attachmentId,
           transactionId: params.transactionId,

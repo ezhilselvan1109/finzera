@@ -240,17 +240,22 @@ export function CreateGoalSheet({
               return (
                 <Pressable
                   key={hex}
+                  testID={`${testID}-swatch-${hex}`}
                   accessibilityRole="button"
                   accessibilityLabel={`Select goal color ${hex}`}
                   onPress={() => setField('colorHex', hex)}
-                  style={[
-                    styles.swatch,
-                    {
-                      backgroundColor: hex,
-                      borderColor: selected ? tokens.colors.textPrimary : 'transparent',
-                    },
-                  ]}
-                />
+                  style={styles.swatchTouch}
+                >
+                  <View
+                    style={[
+                      styles.swatch,
+                      {
+                        backgroundColor: hex,
+                        borderColor: selected ? tokens.colors.textPrimary : 'transparent',
+                      },
+                    ]}
+                  />
+                </Pressable>
               );
             })}
           </View>
@@ -277,6 +282,12 @@ const styles = StyleSheet.create({
   form: { gap: 12 },
   clearLinkBtn: { paddingVertical: 4 },
   swatchSection: { gap: 6 },
-  swatchRow: { flexDirection: 'row', gap: 10 },
+  swatchRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  swatchTouch: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   swatch: { width: 32, height: 32, borderRadius: 16, borderWidth: 2 },
 });

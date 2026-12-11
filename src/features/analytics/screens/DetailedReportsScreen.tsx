@@ -38,6 +38,7 @@ import {
   type DeterministicInsightCard,
 } from '../domain/DeterministicInsightsEngine';
 import {
+  cleanupStaleExportFiles,
   exportFinancialReport,
   type ReportExportFormat,
 } from '../infra/ReportExportAdapter';
@@ -160,10 +161,18 @@ export function DetailedReportsScreen({ navigation, route }: Props) {
     setStatusMessage(null);
     try {
       const container = getAppContainer();
+      const outputDirUri =
+        container.infra.cacheDirectory || container.infra.documentDirectory || 'file:///tmp';
+      if (container.infra.cacheDirectory && container.infra.documentDirectory) {
+        await cleanupStaleExportFiles(
+          container.infra.fs,
+          container.infra.documentDirectory
+        ).catch(() => undefined);
+      }
       const result = await exportFinancialReport(
         {
           fs: container.infra.fs,
-          outputDirUri: container.infra.documentDirectory || 'file:///tmp',
+          outputDirUri,
         },
         {
           format: opts.format,

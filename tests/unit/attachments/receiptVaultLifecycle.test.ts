@@ -400,4 +400,94 @@ describe('TSK-1801-01 / FEAT-18-01: Receipt Attachments & SHA-256 Vault (TC-RCP-
     expect(modalText).toContain('File Missing or Altered');
     expect(modalText).toContain('PDF Document');
   });
+
+  it('preserves soft-deleted transaction receipts during orphan cleanup and rejects duplicate active SHA-256 on same tx (DEF-005, DEF-006)', async () => {
+    const docRoot = 'file:///finzera-doc-2';
+    const crypto = createNodeTestCryptoProvider();
+    const storage = new ExpoAttachmentStorageAdapter(docRoot, memFs, crypto);
+    const receiptBytes = new Uint8Array(256).fill(0xcd);
+    memFs.files.set('file:///cache/warranty_a.png', receiptBytes);
+    memFs.files.set('file:///cache/warranty_dup.png', new Uint8Array(receiptBytes));
+
+    const pickerStub: ReceiptPickerPort = {
+      captureFromCamera: async () => null,
+      pickFromGallery: async () => ({
+        uri: 'file:///cache/warranty_a.png',
+        fileName: 'warranty.png',
+        mimeType: 'image/png',
+        fileSizeBytes: 256,
+      }),
+      pickDocument: async () => null,
+    };
+
+    const container = await initializeAppContainer({
+      connectionOverride: conn,
+      sqlCipherVersionOverride: '4.7.0 community',
+      keyStore: new InMemorySecureStore(),
+      crypto,
+      fs: memFs,
+      attachmentStoragePort: storage,
+      receiptPickerPort: pickerStub,
+      documentDirectoryUri: docRoot,
+      cacheDirectoryUri: 'file:///finzera-cache',
+    });
+    await container.ledger.categoryUseCases.seedDefaultCategories();
+    const expCat = (await container.ledger.categoryUseCases.listCategories()).find(
+      (c) => c.txType === 'EXPENSE'
+    )!;
+    const bank = await container.ledger.accountUseCases.createAccount({
+      accountType: 'BANK',
+      name: 'HDFC',
+      currencyCode: 'INR',
+      openingMinor: toMoneyMinorUnits(200_000),
+      iconName: 'bank',
+      colorHex: '#2563EB',
+    });
+    const tx = await container.ledger.txUseCases.createExpense({
+      amountMinor: toMoneyMinorUnits(15_000),
+      accountId: bank.id,
+      categoryId: expCat.id,
+      txDate: '2026-04-11' as LocalDate,
+      txTime: '11:00',
+      title: 'Warranty Item',
+    });
+
+    const att = await container.ledger.attachmentUseCases.pickGalleryAndAttach(tx.id);
+    expect(att).not.toBeNull();
+    const attDiskUri = `${docRoot}/${att!.relativePath}`;
+    expect(memFs.files.has(attDiskUri)).toBe(true);
+
+    // DEF-006: Duplicate active attachment (same SHA-256) on same tx is rejected & leaves no orphan copy
+    const filesCountBeforeDup = Array.from(memFs.files.keys()).filter((k) =>
+      k.startsWith(`${docRoot}/attachments/`)
+    ).length;
+    await expect(
+      container.ledger.attachmentUseCases.attachPickedAsset({
+        transactionId: tx.id,
+        asset: {
+          uri: 'file:///cache/warranty_dup.png',
+          fileName: 'warranty_dup.png',
+          mimeType: 'image/png',
+          fileSizeBytes: 256,
+        },
+      })
+    ).rejects.toThrow(/already attached/i);
+    const filesAfterDup = Array.from(memFs.files.keys()).filter((k) =>
+      k.startsWith(`${docRoot}/attachments/`)
+    );
+    expect(filesAfterDup).toHaveLength(filesCountBeforeDup);
+    expect(memFs.files.has(attDiskUri)).toBe(true);
+
+    // DEF-005: Soft-delete tx -> cleanupOrphanFiles -> restore -> integrity remains VERIFIED
+    await container.ledger.txUseCases.softDeleteTransaction(tx.id);
+    const removedCount = await container.ledger.attachmentUseCases.cleanupOrphanFiles();
+    expect(removedCount).toBe(0);
+    expect(memFs.files.has(attDiskUri)).toBe(true);
+
+    await container.ledger.txUseCases.restoreSoftDeletedTransaction(tx.id);
+    const restoredAtts = await container.ledger.attachmentUseCases.listForTransaction(tx.id);
+    expect(restoredAtts).toHaveLength(1);
+    expect(restoredAtts[0]?.id).toBe(att!.id);
+    expect(restoredAtts[0]?.integrityStatus).toBe('VERIFIED');
+  });
 });

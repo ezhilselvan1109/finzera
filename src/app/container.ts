@@ -78,6 +78,7 @@ export interface DatabaseInfrastructure {
   readonly databaseName: string;
   readonly databasePath: string;
   readonly documentDirectory: string;
+  readonly cacheDirectory: string;
   readonly rolledBackOnStartup: boolean;
 }
 
@@ -256,6 +257,7 @@ export async function createDatabaseInfrastructure(
     databaseName,
     databasePath,
     documentDirectory: documentDir,
+    cacheDirectory: cacheDir,
     rolledBackOnStartup,
   };
 }
@@ -397,6 +399,9 @@ export function createLedgerContainer(
   subscriptionUseCases.registerOnReminderSourceChangedHook(resyncOsReminders);
   accountUseCases.registerOnReminderSourceChangedHook(resyncOsReminders);
   txUseCases.registerPostMutationHook(async (event) => {
+    if (event.touchesCreditCard) {
+      await resyncOsReminders();
+    }
     if (
       event.kind === 'SOFT_DELETE' ||
       (event.txType !== 'EXPENSE' && event.txType !== 'REFUND')

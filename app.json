@@ -44,7 +44,8 @@
         "expo-image-picker",
         {
           "photosPermission": "Finzera uses your photo library only to attach receipts stored offline inside your encrypted app vault.",
-          "cameraPermission": "Finzera uses the camera only to photograph receipts stored offline inside your encrypted app vault."
+          "cameraPermission": "Finzera uses the camera only to photograph receipts stored offline inside your encrypted app vault.",
+          "microphonePermission": false
         }
       ],
       "expo-document-picker"

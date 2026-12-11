@@ -110,8 +110,10 @@ import {
   buildCsvReportString,
   buildPdfReportHtml,
   buildXlsxReportBytes,
+  cleanupStaleExportFiles,
   escapeSpreadsheetFormula,
   exportFinancialReport,
+  formatMinorToMajorDecimalString,
   validateAndParseMinimalXlsx,
 } from '@features/analytics/infra/ReportExportAdapter';
 import { DetailedReportsScreen } from '@features/analytics/screens/DetailedReportsScreen';
@@ -168,6 +170,12 @@ class InMemoryFsPort implements FileSystemPort {
   }
   async ensureDirectory(): Promise<void> {
     return undefined;
+  }
+  async listFilesRecursive(dirPath: string): Promise<string[]> {
+    const prefix = `${dirPath.replace(/\/+$/, '')}/`;
+    return Array.from(this.files.keys())
+      .filter((k) => k.startsWith(prefix))
+      .map((k) => k.slice(prefix.length));
   }
 }
 
@@ -452,6 +460,34 @@ describe('TSK-1102-01 & TSK-2001-01: Detailed Reports, Exports (CSV/XLSX/PDF), F
     expect(xlsxRes.shared).toBe(true);
     const savedXlsxBytes = await fs.readBytes(xlsxRes.fileUri);
     expect(validateAndParseMinimalXlsx(savedXlsxBytes).entryNames).toContain('xl/worksheets/sheet1.xml');
+
+    // DEF-007: Cache stale export cleanup removes older exports while keeping newly exported file available for shareAsync
+    const secondCsv = await exportFinancialReport(
+      { fs, outputDirUri: 'file:///app' },
+      {
+        format: 'CSV',
+        snapshot,
+        netWorth: null,
+        budgets: [],
+        insights: [],
+        hideBalances: false,
+        exportedAtUtc: '2026-04-30T10:05:00Z',
+      }
+    );
+    expect(await fs.exists(xlsxRes.fileUri)).toBe(false);
+    expect(await fs.exists(secondCsv.fileUri)).toBe(true);
+    await expect(cleanupStaleExportFiles(fs, 'file:///app')).resolves.toBe(1);
+    expect(await fs.exists(secondCsv.fileUri)).toBe(false);
+
+    // DEF-008: BigInt quotient/remainder decimal serialization preserves exact minor-unit digits cleanly
+    expect(formatMinorToMajorDecimalString(toMoneyMinorUnits(500_000), 'INR')).toBe('5000');
+    expect(formatMinorToMajorDecimalString(toMoneyMinorUnits(500_050), 'INR')).toBe('5000.5');
+    expect(formatMinorToMajorDecimalString(toMoneyMinorUnits(-123_456), 'INR')).toBe('-1234.56');
+    expect(formatMinorToMajorDecimalString(toMoneyMinorUnits(10_505), 'BHD')).toBe('10.505');
+    expect(formatMinorToMajorDecimalString(toMoneyMinorUnits(1_250), 'JPY')).toBe('1250');
+    expect(
+      formatMinorToMajorDecimalString(toMoneyMinorUnits(9_007_199_254_740_991), 'INR')
+    ).toBe('90071992547409.91');
   });
 
   it('renders DetailedReportsScreen & ExportOptionsSheet cleanly with OD-P7-04 privacy warning', () => {

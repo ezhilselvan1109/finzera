@@ -1,7 +1,8 @@
 import type { UtcIsoTimestamp } from '@core/domain/LocalDate';
 import {
   addMinorUnits,
-  roundHalfUpBigInt,
+  convertMinorUnitsByRate,
+  getCurrencyMinorUnitsDecimals,
   subtractMinorUnits,
   toMoneyMinorUnits,
   type MoneyMinorUnits,
@@ -100,13 +101,18 @@ function convertNativeToReporting(params: {
   if (!rateRes.available) {
     return { available: false, reason: rateRes.reason };
   }
-  const signedBig = roundHalfUpBigInt(
-    BigInt(params.amountMinor) * rateRes.rateNumerator,
-    rateRes.rateDenominator
+  const convertedMinor = convertMinorUnitsByRate(
+    params.amountMinor,
+    getCurrencyMinorUnitsDecimals(params.currencyCode),
+    getCurrencyMinorUnitsDecimals(params.reportingCurrencyCode),
+    {
+      numerator: rateRes.rateNumerator,
+      denominator: rateRes.rateDenominator,
+    }
   );
   return {
     available: true,
-    convertedMinor: toMoneyMinorUnits(Number(signedBig)),
+    convertedMinor,
     freshness: rateRes.freshness,
   };
 }

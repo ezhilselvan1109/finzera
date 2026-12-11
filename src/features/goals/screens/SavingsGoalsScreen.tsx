@@ -59,10 +59,10 @@ export function SavingsGoalsScreen({ navigation }: Props) {
   const loadData = useCallback(async () => {
     try {
       setErrorMessage(null);
-      const { goalUseCases, accountRepo } = getAppContainer().ledger;
+      const { goalUseCases, accountUseCases } = getAppContainer().ledger;
       const [overview, accList] = await Promise.all([
         goalUseCases.listGoalsOverview({ includeArchived: true }),
-        accountRepo.listAll({ includeArchived: false }),
+        accountUseCases.listAccounts({ includeArchived: false }),
       ]);
       setGoals(overview.goals);
       setSummary(overview.summary);

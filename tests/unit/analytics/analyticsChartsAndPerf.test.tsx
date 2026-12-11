@@ -79,6 +79,7 @@ jest.mock('react-native-svg', () => {
     __esModule: true,
     default: mk('Svg'),
     Svg: mk('Svg'),
+    G: mk('G'),
     Circle: mk('Circle'),
     Line: mk('Line'),
     Path: mk('Path'),
@@ -104,6 +105,8 @@ import { DonutChartCard } from '@features/analytics/components/DonutChartCard';
 import { GroupedBarChartCard } from '@features/analytics/components/GroupedBarChartCard';
 import { TrendLineChartCard } from '@features/analytics/components/TrendLineChartCard';
 import { AnalysisScreen } from '@features/analytics/screens/AnalysisScreen';
+import { EMPTY_TRANSACTION_FILTER_SPEC } from '@features/transactions/domain/TransactionFilterPolicy';
+import { CustomDateViewScreen } from '@features/transactions/screens/CustomDateViewScreen';
 import {
   InMemorySecureStore,
   createNodeSqliteConnection,
@@ -379,5 +382,327 @@ describe('TSK-1101-01 / FEAT-11-01: Visual Analytics Aggregation & SVG Charts (T
       })
     );
     expect(screenText).toContain('Analysis');
+  });
+
+  it('uses <G> instead of <View> inside <Svg> in GroupedBarChartCard while keeping coords and accessibility (DEF-002)', () => {
+    type RenderedEl = { type: string; props: Record<string, unknown>; children: RenderedEl[] };
+    const expandTree = (node: React.ReactNode): RenderedEl[] => {
+      if (node === null || node === undefined || typeof node === 'boolean') return [];
+      if (Array.isArray(node)) return node.flatMap(expandTree);
+      if (React.isValidElement(node)) {
+        const el = node as React.ReactElement<any>;
+        if (typeof el.type === 'function') {
+          const disp = (el.type as any).displayName;
+          if (typeof disp === 'string' && ['Svg', 'G', 'Line', 'Rect', 'View', 'Text', 'Pressable', 'Circle', 'Path', 'Polyline'].includes(disp)) {
+            return [{ type: disp, props: el.props ?? {}, children: expandTree(el.props?.children) }];
+          }
+          return expandTree((el.type as (p: any) => React.ReactNode)(el.props));
+        }
+        return [
+          {
+            type: String(el.type),
+            props: el.props ?? {},
+            children: expandTree(el.props?.children),
+          },
+        ];
+      }
+      return [];
+    };
+
+    const tree = expandTree(
+      GroupedBarChartCard({
+        title: 'Income vs Expense',
+        series: [
+          {
+            key: '2026-04',
+            label: 'Apr',
+            incomeMinor: toMoneyMinorUnits(100_000),
+            expenseMinor: toMoneyMinorUnits(40_000),
+            netSavingsMinor: toMoneyMinorUnits(60_000),
+          },
+          {
+            key: '2026-05',
+            label: 'May',
+            incomeMinor: toMoneyMinorUnits(80_000),
+            expenseMinor: toMoneyMinorUnits(60_000),
+            netSavingsMinor: toMoneyMinorUnits(20_000),
+          },
+        ],
+        formatAmount: (m) => `₹${m / 100}`,
+      })
+    );
+
+    const findNodes = (nodes: RenderedEl[], targetType: string): RenderedEl[] =>
+      nodes.flatMap((n) => [
+        ...(n.type === targetType ? [n] : []),
+        ...findNodes(n.children, targetType),
+      ]);
+
+    const svgNodes = findNodes(tree, 'Svg');
+    expect(svgNodes).toHaveLength(1);
+    const svgDescendants = findNodes(svgNodes[0].children, 'View');
+    expect(svgDescendants).toHaveLength(0);
+
+    const gNodes = findNodes(svgNodes[0].children, 'G');
+    expect(gNodes).toHaveLength(2);
+    const rectNodes = findNodes(svgNodes[0].children, 'Rect');
+    expect(rectNodes).toHaveLength(4);
+    for (const r of rectNodes) {
+      expect(Number(r.props.width)).toBeGreaterThan(0);
+      expect(Number(r.props.height)).toBeGreaterThanOrEqual(2);
+      expect(Number(r.props.x)).toBeGreaterThan(0);
+    }
+
+    const rowNodes = findNodes(tree, 'View').filter((v) =>
+      typeof v.props.accessibilityLabel === 'string'
+    );
+    expect(rowNodes.map((v) => v.props.accessibilityLabel)).toEqual([
+      'Apr: Income ₹1000, Expense ₹400',
+      'May: Income ₹800, Expense ₹600',
+    ]);
+  });
+
+  it('aggregates category-filtered direct, split, refund, and missing-FX series to match filtered ledger & Donut drilldown (DEF-003)', async () => {
+    const container = await initializeAppContainer({
+      connectionOverride: conn,
+      sqlCipherVersionOverride: '4.7.0 community',
+      keyStore: new InMemorySecureStore(),
+      crypto: createNodeTestCryptoProvider(),
+      documentDirectoryUri: 'file:///finzera-doc',
+      cacheDirectoryUri: 'file:///finzera-cache',
+    });
+    const sbi = await container.ledger.accountUseCases.createAccount({
+      accountType: 'BANK',
+      name: 'SBI Primary',
+      currencyCode: 'INR',
+      openingMinor: toMoneyMinorUnits(5_000_000),
+      iconName: 'bank',
+      colorHex: '#7C3AED',
+    });
+    const food = await container.ledger.categoryUseCases.createCategory({
+      name: 'Food',
+      txType: 'EXPENSE',
+      parentId: null,
+      iconName: 'utensils',
+      colorHex: '#EA580C',
+    });
+    const rent = await container.ledger.categoryUseCases.createCategory({
+      name: 'Rent',
+      txType: 'EXPENSE',
+      parentId: null,
+      iconName: 'home',
+      colorHex: '#2563EB',
+    });
+    const salary = await container.ledger.categoryUseCases.createCategory({
+      name: 'Salary',
+      txType: 'INCOME',
+      parentId: null,
+      iconName: 'briefcase',
+      colorHex: '#059669',
+    });
+
+    const { txUseCases, analyticsUseCase } = container.ledger;
+
+    // Direct income + direct Food expense + split Food/Rent + partial Food refund in 2026-04
+    await txUseCases.createIncome({
+      amountMinor: toMoneyMinorUnits(250_000),
+      accountId: sbi.id,
+      categoryId: salary.id,
+      txDate: '2026-04-02' as LocalDate,
+      txTime: '09:00',
+      title: 'April Salary',
+    });
+    await txUseCases.createExpense({
+      amountMinor: toMoneyMinorUnits(30_000),
+      accountId: sbi.id,
+      categoryId: food.id,
+      txDate: '2026-04-03' as LocalDate,
+      txTime: '12:00',
+      title: 'Direct lunch',
+    });
+    const split = await txUseCases.createExpense({
+      amountMinor: toMoneyMinorUnits(100_000),
+      accountId: sbi.id,
+      categoryId: null,
+      isSplit: true,
+      splits: [
+        { categoryId: food.id, amountMinor: toMoneyMinorUnits(70_000) },
+        { categoryId: rent.id, amountMinor: toMoneyMinorUnits(30_000) },
+      ],
+      txDate: '2026-04-05' as LocalDate,
+      txTime: '14:00',
+      title: 'Grocery + Home split',
+    });
+    await txUseCases.createExpenseRefund({
+      parentTransactionId: split.id,
+      accountId: sbi.id,
+      amountMinor: toMoneyMinorUnits(25_000),
+      targetCategoryId: food.id,
+      txDate: '2026-04-06' as LocalDate,
+      txTime: '16:00',
+      notes: 'Damaged produce refund',
+    });
+    // Also a Rent expense in 2026-03 (excluded when filtering Food!)
+    await txUseCases.createExpense({
+      amountMinor: toMoneyMinorUnits(80_000),
+      accountId: sbi.id,
+      categoryId: rent.id,
+      txDate: '2026-03-10' as LocalDate,
+      txTime: '10:00',
+      title: 'March Rent',
+    });
+
+    // Net Food in April = 30,000 + 70,000 - 25,000 = 75,000; Income for Food = 0
+    const foodMonth = await analyticsUseCase.getPeriodAnalytics({
+      periodMode: 'MONTH',
+      referenceDate: '2026-04-10' as LocalDate,
+      filters: { categoryIds: [food.id] },
+    });
+    expect(foodMonth.consolidatedAvailable).toBe(true);
+    expect(foodMonth.seriesConsolidatedAvailable).toBe(true);
+    expect(foodMonth.totalExpenseMinor).toBe(75_000);
+    expect(foodMonth.totalIncomeMinor).toBe(0);
+    expect(foodMonth.expenseSlices).toHaveLength(1);
+    expect(foodMonth.expenseSlices[0]?.categoryId).toBe(food.id);
+    const aprFoodSeriesPoint = foodMonth.series.find((p) => p.key === '2026-04');
+    expect(aprFoodSeriesPoint?.expenseMinor).toBe(75_000);
+    expect(aprFoodSeriesPoint?.incomeMinor).toBe(0);
+    // Series sum across all buckets matches filtered total when March Rent is filtered out
+    const seriesExpenseTotal = foodMonth.series.reduce((sum, p) => sum + p.expenseMinor, 0);
+    expect(seriesExpenseTotal).toBe(foodMonth.totalExpenseMinor);
+
+    // Filtered transaction ledger for Food returns Direct lunch (30k) + Split parent + Food refund
+    const foodLedger = await txUseCases.queryLedger({
+      typeTab: 'EXPENSE',
+      startDate: foodMonth.window.startDate,
+      endDate: foodMonth.window.endDate,
+      filterSpec: {
+        ...EMPTY_TRANSACTION_FILTER_SPEC,
+        categoryIds: [food.id],
+      },
+    });
+    expect(foodLedger.items.length).toBe(3);
+
+    // Week view checks daily buckets matching direct + split dates (Mon 2026-03-30 .. Sun 2026-04-05)
+    const foodWeek = await analyticsUseCase.getPeriodAnalytics({
+      periodMode: 'WEEK',
+      referenceDate: '2026-04-05' as LocalDate,
+      filters: { categoryIds: [food.id] },
+    });
+    expect(foodWeek.totalExpenseMinor).toBe(100_000);
+    const weekSeriesExpSum = foodWeek.series.reduce((sum, p) => sum + p.expenseMinor, 0);
+    expect(weekSeriesExpSum).toBe(foodWeek.totalExpenseMinor);
+
+    // Salary income filter checks daily/monthly income series
+    const salaryMonth = await analyticsUseCase.getPeriodAnalytics({
+      periodMode: 'MONTH',
+      referenceDate: '2026-04-10' as LocalDate,
+      filters: { categoryIds: [salary.id] },
+    });
+    expect(salaryMonth.totalIncomeMinor).toBe(250_000);
+    expect(salaryMonth.series.find((p) => p.key === '2026-04')?.incomeMinor).toBe(250_000);
+
+    // Missing FX in Food in USD marks filtered consolidatedAvailable & seriesConsolidatedAvailable false
+    const usd = await container.ledger.accountUseCases.createAccount({
+      accountType: 'BANK',
+      name: 'Chase USD',
+      currencyCode: 'USD',
+      openingMinor: toMoneyMinorUnits(50_000),
+      iconName: 'bank',
+      colorHex: '#2563EB',
+    });
+    await txUseCases.createExpense({
+      amountMinor: toMoneyMinorUnits(2_000),
+      accountId: usd.id,
+      categoryId: food.id,
+      txDate: '2026-04-08' as LocalDate,
+      txTime: '11:00',
+      title: 'USD Burger',
+    });
+    const foodMissingFx = await analyticsUseCase.getPeriodAnalytics({
+      periodMode: 'MONTH',
+      referenceDate: '2026-04-10' as LocalDate,
+      filters: { categoryIds: [food.id] },
+    });
+    expect(foodMissingFx.consolidatedAvailable).toBe(false);
+    expect(foodMissingFx.seriesConsolidatedAvailable).toBe(false);
+    expect(foodMissingFx.missingFxPairs).toContain('USD/INR (2026-04-08)');
+
+    // Prior-bucket missing FX in 5-month MONTH series flags seriesConsolidatedAvailable = false without hiding June KPI
+    const juneFoodWithAprilMissing = await analyticsUseCase.getPeriodAnalytics({
+      periodMode: 'MONTH',
+      referenceDate: '2026-06-15' as LocalDate,
+      filters: { categoryIds: [food.id] },
+    });
+    expect(juneFoodWithAprilMissing.consolidatedAvailable).toBe(true);
+    expect(juneFoodWithAprilMissing.seriesConsolidatedAvailable).toBe(false);
+    expect(juneFoodWithAprilMissing.missingFxPairs).toContain('USD/INR (2026-04-08)');
+
+    // DonutChartCard passes tapped slice to callback, and CustomDateViewScreen renders filtered category label
+    const navigateMock = jest.fn();
+    const donutEl = DonutChartCard({
+      title: 'Spending by Category',
+      slices: foodMonth.expenseSlices,
+      totalMinor: foodMonth.totalExpenseMinor,
+      formatAmount: (m) => `₹${m / 100}`,
+      onPressSlice: (slice) =>
+        navigateMock('CustomDateView', {
+          initialFromDate: foodMonth.window.startDate,
+          initialToDate: foodMonth.window.endDate,
+          initialTypeTab: 'EXPENSE',
+          initialCategoryId: slice.categoryId,
+          initialCategoryLabel: slice.categoryName,
+        }),
+    });
+    // Trigger Pressable directly from rendered slice row
+    const findPressables = (n: React.ReactNode): any[] => {
+      if (!n || typeof n !== 'object') return [];
+      if (Array.isArray(n)) return n.flatMap(findPressables);
+      if (React.isValidElement(n)) {
+        const el = n as React.ReactElement<any>;
+        if (typeof el.type === 'function') {
+          if ((el.type as any).displayName === 'Pressable') return [el];
+          try {
+            return findPressables((el.type as any)(el.props));
+          } catch {
+            return [];
+          }
+        }
+        return findPressables(el.props?.children);
+      }
+      return [];
+    };
+    const sliceButtons = findPressables(donutEl).filter(
+      (b) => typeof b.props?.testID === 'string' && b.props.testID.includes('-slice-')
+    );
+    expect(sliceButtons).toHaveLength(1);
+    // DEF-010: Donut legend row enforces >= 48dp touch height
+    expect(Number(sliceButtons[0].props.style?.minHeight)).toBeGreaterThanOrEqual(48);
+    sliceButtons[0].props.onPress();
+    expect(navigateMock).toHaveBeenCalledWith('CustomDateView', {
+      initialFromDate: '2026-04-01',
+      initialToDate: '2026-04-30',
+      initialTypeTab: 'EXPENSE',
+      initialCategoryId: food.id,
+      initialCategoryLabel: 'Food',
+    });
+
+    const customText = collectText(
+      CustomDateViewScreen({
+        navigation: { navigate: jest.fn(), goBack: jest.fn() } as any,
+        route: {
+          key: 'cdv',
+          name: 'CustomDateView',
+          params: {
+            initialFromDate: '2026-04-01' as LocalDate,
+            initialToDate: '2026-04-30' as LocalDate,
+            initialTypeTab: 'EXPENSE',
+            initialCategoryId: food.id,
+            initialCategoryLabel: 'Food',
+          },
+        } as any,
+      })
+    );
+    expect(customText.replace(/\s+/g, ' ')).toContain('Category: Food');
   });
 });

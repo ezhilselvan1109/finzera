@@ -59,6 +59,10 @@ export class BudgetUseCases {
     return this.budgetRepo.listAll(options);
   }
 
+  async getBudgetById(budgetId: string): Promise<BudgetRecord | null> {
+    return this.budgetRepo.getById(budgetId);
+  }
+
   async listUtilizationSummaries(params: {
     readonly referenceDate?: LocalDate;
     readonly includeArchived?: boolean;

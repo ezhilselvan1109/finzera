@@ -83,6 +83,8 @@ function computeNextMonthlyDueDate(referenceDate: LocalDate, dueDay: number): Lo
 }
 
 export class NotificationUseCases {
+  private osSyncTail: Promise<void> = Promise.resolve();
+
   constructor(
     private readonly txManager: TransactionManager,
     private readonly notificationRepo: NotificationRepository,
@@ -93,6 +95,15 @@ export class NotificationUseCases {
     private readonly subscriptionRepo: SubscriptionRepository,
     private readonly notificationPort: LocalNotificationPort
   ) {}
+
+  private enqueueOsSync<T>(work: () => Promise<T>): Promise<T> {
+    const run = this.osSyncTail.then(work, work);
+    this.osSyncTail = run.then(
+      () => undefined,
+      () => undefined
+    );
+    return run;
+  }
 
   async listNotifications(category: NotificationCategory | 'ALL' = 'ALL'): Promise<
     NotificationRecord[]
@@ -192,6 +203,7 @@ export class NotificationUseCases {
     readonly nowMs?: number;
     readonly permissionOverride?: NotificationPermissionState;
   } = {}): Promise<ReminderSyncReport> {
+    return this.enqueueOsSync(async () => {
     const referenceDate = params.referenceDate ?? todayLocalDate();
     const nowMs = params.nowMs ?? Date.now();
     const nowUtc = nowUtcIso();
@@ -343,6 +355,7 @@ export class NotificationUseCases {
       inboxCreatedCount,
       osScheduledCount,
     };
+    });
   }
 
   /**
@@ -356,6 +369,7 @@ export class NotificationUseCases {
     readonly nowMs?: number;
     readonly permissionOverride?: NotificationPermissionState;
   } = {}): Promise<OsTriggerResyncReport> {
+    return this.enqueueOsSync(async () => {
     try {
       const referenceDate = params.referenceDate ?? todayLocalDate();
       const nowMs = params.nowMs ?? Date.now();
@@ -405,6 +419,7 @@ export class NotificationUseCases {
       });
       return { permissionStatus: 'denied', osScheduledCount: 0 };
     }
+    });
   }
 
   private collectPlannedOsAlerts(params: {

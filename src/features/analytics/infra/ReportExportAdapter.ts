@@ -86,10 +86,25 @@ function escapeHtmlText(raw: string): string {
   return escapeXmlText(raw);
 }
 
-function minorToMajorNumber(minor: MoneyMinorUnits, currencyCode: string): number {
+export function formatMinorToMajorDecimalString(
+  minor: MoneyMinorUnits,
+  currencyCode: string
+): string {
   const decimals = getCurrencyMinorUnitsDecimals(currencyCode);
-  const divisor = 10 ** decimals;
-  return Number((toMoneyMinorUnits(minor) / divisor).toFixed(decimals));
+  const raw = BigInt(Math.trunc(toMoneyMinorUnits(minor)));
+  const sign = raw < 0n ? '-' : '';
+  const abs = raw < 0n ? -raw : raw;
+  if (decimals === 0) {
+    return `${sign}${abs.toString()}`;
+  }
+  const scale = 10n ** BigInt(decimals);
+  const whole = abs / scale;
+  const frac = abs % scale;
+  if (frac === 0n) {
+    return `${sign}${whole.toString()}`;
+  }
+  const fracTrimmed = frac.toString().padStart(decimals, '0').replace(/0+$/, '');
+  return `${sign}${whole.toString()}.${fracTrimmed}`;
 }
 
 function formatMoneyForReport(
@@ -141,7 +156,7 @@ function serializeWorksheetXml(rows: readonly (readonly CellValue[])[], masked: 
             if (masked) {
               return `<c r="${ref}" t="inlineStr"><is><t>${MASKED_TEXT}</t></is></c>`;
             }
-            return `<c r="${ref}" t="n"><v>${minorToMajorNumber(cell.minor, cell.currencyCode)}</v></c>`;
+            return `<c r="${ref}" t="n"><v>${formatMinorToMajorDecimalString(cell.minor, cell.currencyCode)}</v></c>`;
           }
           const safe = escapeXmlText(escapeSpreadsheetFormula(cell.value));
           return `<c r="${ref}" t="inlineStr"><is><t>${safe}</t></is></c>`;
@@ -584,6 +599,29 @@ function sanitizeFilenameSlug(label: string): string {
     .slice(0, 32) || 'period';
 }
 
+export async function cleanupStaleExportFiles(
+  fs: FileSystemPort,
+  rootDirUri: string,
+  keepFileUri?: string
+): Promise<number> {
+  const cleanDir = rootDirUri.replace(/\/+$/, '');
+  if (!cleanDir || !fs.listFilesRecursive) {
+    return 0;
+  }
+  const exportDir = `${cleanDir}/exports`;
+  const relFiles = await fs.listFilesRecursive(exportDir).catch(() => []);
+  let deleted = 0;
+  for (const rel of relFiles) {
+    const fullUri = `${exportDir}/${rel.replace(/^\/+/, '')}`;
+    if (keepFileUri && fullUri === keepFileUri) {
+      continue;
+    }
+    await fs.deleteFileIfExists(fullUri).catch(() => undefined);
+    deleted += 1;
+  }
+  return deleted;
+}
+
 export async function exportFinancialReport(
   deps: {
     readonly fs: FileSystemPort;
@@ -597,6 +635,8 @@ export async function exportFinancialReport(
   const cleanDir = deps.outputDirUri.replace(/\/+$/, '');
   const exportDir = `${cleanDir}/exports`;
   await deps.fs.ensureDirectory(exportDir);
+  // Sweep prior stale exports before writing the new export so the active file stays intact during shareAsync.
+  await cleanupStaleExportFiles(deps.fs, cleanDir).catch(() => undefined);
 
   let fileUri = '';
   let fileName = '';

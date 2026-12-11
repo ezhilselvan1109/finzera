@@ -199,12 +199,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     maxWidth: 92,
   },
-  legendCol: { gap: 8, marginTop: 4 },
+  legendCol: { gap: 4, marginTop: 4 },
   legendRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    minHeight: 32,
+    minHeight: 48,
   },
   swatch: { width: 10, height: 10, borderRadius: 5 },
 });

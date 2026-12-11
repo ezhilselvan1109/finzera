@@ -41,6 +41,8 @@ export type RootStackParamList = {
         initialFromDate?: LocalDate;
         initialToDate?: LocalDate;
         initialTypeTab?: LedgerTypeTab;
+        initialCategoryId?: string;
+        initialCategoryLabel?: string;
       }
     | undefined;
   Budgets: undefined;

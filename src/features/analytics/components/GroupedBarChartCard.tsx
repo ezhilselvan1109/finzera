@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import Svg, { Line, Rect } from 'react-native-svg';
+import Svg, { G, Line, Rect } from 'react-native-svg';
 import { EmptyState, ReportChartCard } from '@shared/components';
 import { useAppTheme } from '@theme/theme';
 import type { AnalyticsSeriesPoint } from '../domain/AnalyticsPolicy';
@@ -87,7 +87,7 @@ export function GroupedBarChartCard({
             const incH = Math.max(2, Math.round((Math.max(0, pt.incomeMinor) / maxAbs) * chartHeight));
             const expH = Math.max(2, Math.round((Math.max(0, pt.expenseMinor) / maxAbs) * chartHeight));
             return (
-              <View key={pt.key}>
+              <G key={pt.key}>
                 <Rect
                   x={xCenter - barWidth - 1}
                   y={height - padBottom - incH}
@@ -104,7 +104,7 @@ export function GroupedBarChartCard({
                   rx={2}
                   fill={tokens.colors.expense}
                 />
-              </View>
+              </G>
             );
           })}
         </Svg>

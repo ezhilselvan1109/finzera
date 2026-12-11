@@ -69,6 +69,23 @@ export class AttachmentRepository {
     return rows.map(mapAttachment);
   }
 
+  async findActiveByTransactionAndSha256(
+    transactionId: string,
+    sha256Hex: string,
+    conn?: SQLiteConnection
+  ): Promise<AttachmentRecord | null> {
+    const client = conn ?? this.db;
+    const row = await client.getFirstAsync<AttachmentRow>(
+      `SELECT id, transaction_id, relative_path, file_name, mime_type, file_size_bytes,
+              sha256_hex, deleted_at_utc, created_at_utc
+       FROM attachments
+       WHERE transaction_id = ? AND sha256_hex = ? AND deleted_at_utc IS NULL
+       LIMIT 1;`,
+      [transactionId, sha256Hex]
+    );
+    return row ? mapAttachment(row) : null;
+  }
+
   async listAllActiveJoined(
     options: { readonly search?: string; readonly kind?: 'ALL' | 'IMAGE' | 'DOCUMENT' } = {},
     conn?: SQLiteConnection
@@ -141,7 +158,7 @@ export class AttachmentRepository {
       `SELECT att.relative_path
        FROM attachments att
        INNER JOIN transactions t ON t.id = att.transaction_id
-       WHERE att.deleted_at_utc IS NULL AND t.deleted_at_utc IS NULL;`
+       WHERE att.deleted_at_utc IS NULL;`
     );
     return new Set(rows.map((r) => r.relative_path));
   }

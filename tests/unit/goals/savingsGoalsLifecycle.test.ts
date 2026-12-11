@@ -96,12 +96,14 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 
 import { initializeAppContainer, resetAppContainerForTests } from '@app/container';
-import type { LocalDate } from '@core/domain/LocalDate';
-import { toMoneyMinorUnits } from '@core/domain/MoneyMinorUnits';
+import type { LocalDate, UtcIsoTimestamp } from '@core/domain/LocalDate';
+import { convertMinorUnitsByRate, toMoneyMinorUnits } from '@core/domain/MoneyMinorUnits';
 import { useSessionStore } from '@core/session/SessionStore';
 import type { SQLiteConnection } from '@database/types';
+import type { FxRateEntry } from '@features/fx/domain/FxConversionPolicy';
 import { CreateGoalSheet } from '@features/goals/components/CreateGoalSheet';
 import { GoalDetailsSheet } from '@features/goals/components/GoalDetailsSheet';
+import { summarizeGoalsOverview, type SavingsGoalRecord } from '@features/goals/domain/GoalPolicy';
 import { SavingsGoalsScreen } from '@features/goals/screens/SavingsGoalsScreen';
 import {
   InMemorySecureStore,
@@ -275,6 +277,38 @@ describe('TSK-1601-01 / FEAT-16-01: Savings Goals & Contributions (TC-SAV-001, B
     expect(createText).toContain('Create Savings Goal');
     expect(createText).toContain('BR-FIN-017');
 
+    // DEF-010: Color swatches wrap in >= 48x48dp accessible touch targets
+    const collectPressables = (n: React.ReactNode): React.ReactElement<any>[] => {
+      if (!n || typeof n !== 'object') return [];
+      if (Array.isArray(n)) return n.flatMap(collectPressables);
+      if (React.isValidElement(n)) {
+        const el = n as React.ReactElement<any>;
+        if (typeof el.type === 'function') {
+          if ((el.type as any).displayName === 'Pressable') return [el];
+          try {
+            return collectPressables((el.type as any)(el.props));
+          } catch {
+            return [];
+          }
+        }
+        return collectPressables(el.props?.children);
+      }
+      return [];
+    };
+    const swatchButtons = collectPressables(
+      CreateGoalSheet({
+        visible: true,
+        accounts: [],
+        onSaved: jest.fn(),
+        onClose: jest.fn(),
+      })
+    ).filter((el) => String(el.props?.testID ?? '').includes('-swatch-'));
+    expect(swatchButtons.length).toBeGreaterThanOrEqual(5);
+    for (const btn of swatchButtons) {
+      expect(Number(btn.props.style?.width)).toBeGreaterThanOrEqual(48);
+      expect(Number(btn.props.style?.height)).toBeGreaterThanOrEqual(48);
+    }
+
     const detailsText = collectText(
       GoalDetailsSheet({
         visible: true,
@@ -307,5 +341,111 @@ describe('TSK-1601-01 / FEAT-16-01: Savings Goals & Contributions (TC-SAV-001, B
     expect(detailsText).toContain('Emergency Fund');
     expect(detailsText).toContain('Contribute');
     expect(detailsText).toContain('Withdraw');
+  });
+
+  it('scales cross-decimal goal summaries accurately via BigInt across JPY/INR/BHD, same-currency, large values, and missing rates (DEF-001)', () => {
+    const nowUtc = '2026-04-10T10:00:00.000Z' as UtcIsoTimestamp;
+    const makeGoal = (
+      id: string,
+      currencyCode: string,
+      targetMinor: number,
+      savedMinor: number
+    ): SavingsGoalRecord => ({
+      id,
+      name: id,
+      targetMinor: toMoneyMinorUnits(targetMinor),
+      savedMinor: toMoneyMinorUnits(savedMinor),
+      remainingMinor: toMoneyMinorUnits(Math.max(0, targetMinor - savedMinor)),
+      progressPct: 50,
+      currencyCode,
+      targetDate: null,
+      linkedAccountId: null,
+      linkedAccountName: null,
+      linkedAccountIsArchived: false,
+      iconName: 'target',
+      colorHex: '#7C3AED',
+      status: 'ACTIVE',
+      createdAtUtc: nowUtc,
+      updatedAtUtc: nowUtc,
+    });
+    const makeRate = (base: string, quote: string, num: string, den: string): FxRateEntry => ({
+      id: `${base}-${quote}`,
+      baseCurrencyCode: base,
+      quoteCurrencyCode: quote,
+      effectiveDate: '2026-04-10' as LocalDate,
+      rateNumerator: num,
+      rateDenominator: den,
+      rateScale: 4,
+      rateType: 'MANUAL',
+      source: 'MANUAL',
+      providerName: null,
+      retrievedAtUtc: nowUtc,
+      updatedAtUtc: nowUtc,
+    });
+    const rates: FxRateEntry[] = [
+      makeRate('JPY', 'INR', '55', '100'),
+      makeRate('INR', 'JPY', '18182', '10000'),
+      makeRate('BHD', 'INR', '2215', '10'),
+      makeRate('INR', 'BHD', '4515', '1000000'),
+    ];
+
+    // JPY (0 dec) + same-currency INR (2 dec) + large BHD (3 dec) -> INR
+    const jpyAndBhdToInr = summarizeGoalsOverview({
+      goals: [
+        makeGoal('g-jpy', 'JPY', 1000, 400),
+        makeGoal('g-inr', 'INR', 10_000, 5_000),
+        makeGoal('g-bhd-large', 'BHD', 10_000_000, 5_000_000),
+      ],
+      reportingCurrencyCode: 'INR',
+      fxRates: rates,
+      referenceNowUtc: nowUtc,
+    });
+    const largeBhdTarget = convertMinorUnitsByRate(
+      toMoneyMinorUnits(10_000_000),
+      3,
+      2,
+      { numerator: 2215n, denominator: 10n }
+    );
+    const largeBhdSaved = convertMinorUnitsByRate(
+      toMoneyMinorUnits(5_000_000),
+      3,
+      2,
+      { numerator: 2215n, denominator: 10n }
+    );
+    expect(jpyAndBhdToInr.fxUnavailable).toBe(false);
+    expect(jpyAndBhdToInr.totalTargetMinor).toBe(55_000 + 10_000 + largeBhdTarget);
+    expect(jpyAndBhdToInr.totalSavedMinor).toBe(22_000 + 5_000 + largeBhdSaved);
+
+    // INR (2 dec) -> JPY (0 dec)
+    const inrToJpy = summarizeGoalsOverview({
+      goals: [makeGoal('g-inr-jpy', 'INR', 10_000, 5_000)],
+      reportingCurrencyCode: 'JPY',
+      fxRates: rates,
+      referenceNowUtc: nowUtc,
+    });
+    expect(inrToJpy.totalTargetMinor).toBe(182);
+    expect(inrToJpy.totalSavedMinor).toBe(91);
+
+    // INR (2 dec) -> BHD (3 dec)
+    const inrToBhd = summarizeGoalsOverview({
+      goals: [makeGoal('g-inr-bhd', 'INR', 100_000, 50_000)],
+      reportingCurrencyCode: 'BHD',
+      fxRates: rates,
+      referenceNowUtc: nowUtc,
+    });
+    expect(inrToBhd.totalTargetMinor).toBe(4_515);
+    expect(inrToBhd.totalSavedMinor).toBe(2_258); // 2257.5 half-up -> 2258
+
+    // Missing FX rate surfaces explicit fxUnavailable = true
+    const missing = summarizeGoalsOverview({
+      goals: [makeGoal('g-chf', 'CHF', 10_000, 2_000)],
+      reportingCurrencyCode: 'INR',
+      fxRates: rates,
+      referenceNowUtc: nowUtc,
+    });
+    expect(missing.fxUnavailable).toBe(true);
+    expect(missing.totalTargetMinor).toBeNull();
+    expect(missing.totalSavedMinor).toBeNull();
+    expect(missing.missingFxPairs).toEqual(['CHF/INR']);
   });
 });

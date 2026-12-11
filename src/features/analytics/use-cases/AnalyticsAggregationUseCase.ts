@@ -209,13 +209,15 @@ export class AnalyticsAggregationUseCase {
       params.categoriesById
     );
 
+    const hasCategoryFilterFlag = allowedCatSet !== null ? 1 : 0;
+
     // 1. Pre-aggregate non-split INCOME & EXPENSE rows directly in SQLite (fast <= 15ms even on 10k rows)
     const directRows = await this.db.getAllAsync<DirectAggRow>(
       `SELECT
          t.tx_type,
          COALESCE(t.category_id, 'UNCATEGORIZED') AS category_id,
          t.currency_code,
-         CASE WHEN t.currency_code = ? OR (t.reporting_currency_at_post = ? AND t.converted_reporting_minor IS NOT NULL)
+         CASE WHEN ? = 0 AND (t.currency_code = ? OR (t.reporting_currency_at_post = ? AND t.converted_reporting_minor IS NOT NULL))
            THEN ''
            ELSE t.tx_date
          END AS tx_date,
@@ -241,6 +243,7 @@ export class AnalyticsAggregationUseCase {
          ${filterWhere.sql}
        GROUP BY 1, 2, 3, 4, 5, 6, 12;`,
       [
+        hasCategoryFilterFlag,
         params.reportingCurrencyCode,
         params.reportingCurrencyCode,
         params.reportingCurrencyCode,
@@ -255,47 +258,49 @@ export class AnalyticsAggregationUseCase {
       ]
     );
 
-    // 2. Daily grouped cashflow sums for fast series bucketing (all currencies pre-summed in SQL)
-    const dailyRows = await this.db.getAllAsync<{
-      tx_date: string;
-      tx_type: 'INCOME' | 'EXPENSE' | 'REFUND';
-      currency_code: string;
-      reporting_currency_at_post: string | null;
-      applied_fx_numerator: string | null;
-      applied_fx_denominator: string | null;
-      native_sum_minor: number;
-      converted_sum_minor: number | null;
-    }>(
-      `SELECT
-         t.tx_date,
-         t.tx_type,
-         t.currency_code,
-         CASE WHEN t.reporting_currency_at_post = ? THEN t.reporting_currency_at_post ELSE NULL END AS reporting_currency_at_post,
-         CASE WHEN t.currency_code = ? OR (t.reporting_currency_at_post = ? AND t.converted_reporting_minor IS NOT NULL)
-           THEN NULL ELSE t.applied_fx_numerator END AS applied_fx_numerator,
-         CASE WHEN t.currency_code = ? OR (t.reporting_currency_at_post = ? AND t.converted_reporting_minor IS NOT NULL)
-           THEN NULL ELSE t.applied_fx_denominator END AS applied_fx_denominator,
-         SUM(t.amount_minor) AS native_sum_minor,
-         SUM(CASE WHEN t.reporting_currency_at_post = ? THEN t.converted_reporting_minor ELSE NULL END) AS converted_sum_minor
-       FROM transactions t
-       WHERE t.deleted_at_utc IS NULL
-         AND t.tx_type IN ('INCOME', 'EXPENSE', 'REFUND')
-         AND t.tx_date >= ?
-         AND t.tx_date <= ?
-         ${filterWhere.sql}
-       GROUP BY 1, 2, 3, 4, 5, 6;`,
-      [
-        params.reportingCurrencyCode,
-        params.reportingCurrencyCode,
-        params.reportingCurrencyCode,
-        params.reportingCurrencyCode,
-        params.reportingCurrencyCode,
-        params.reportingCurrencyCode,
-        params.startDate,
-        params.endDate,
-        ...filterWhere.params,
-      ]
-    );
+    // 2. Daily grouped cashflow sums for unscoped fast series bucketing (all currencies pre-summed in SQL)
+    const dailyRows = allowedCatSet
+      ? []
+      : await this.db.getAllAsync<{
+          tx_date: string;
+          tx_type: 'INCOME' | 'EXPENSE' | 'REFUND';
+          currency_code: string;
+          reporting_currency_at_post: string | null;
+          applied_fx_numerator: string | null;
+          applied_fx_denominator: string | null;
+          native_sum_minor: number;
+          converted_sum_minor: number | null;
+        }>(
+          `SELECT
+             t.tx_date,
+             t.tx_type,
+             t.currency_code,
+             CASE WHEN t.reporting_currency_at_post = ? THEN t.reporting_currency_at_post ELSE NULL END AS reporting_currency_at_post,
+             CASE WHEN t.currency_code = ? OR (t.reporting_currency_at_post = ? AND t.converted_reporting_minor IS NOT NULL)
+               THEN NULL ELSE t.applied_fx_numerator END AS applied_fx_numerator,
+             CASE WHEN t.currency_code = ? OR (t.reporting_currency_at_post = ? AND t.converted_reporting_minor IS NOT NULL)
+               THEN NULL ELSE t.applied_fx_denominator END AS applied_fx_denominator,
+             SUM(t.amount_minor) AS native_sum_minor,
+             SUM(CASE WHEN t.reporting_currency_at_post = ? THEN t.converted_reporting_minor ELSE NULL END) AS converted_sum_minor
+           FROM transactions t
+           WHERE t.deleted_at_utc IS NULL
+             AND t.tx_type IN ('INCOME', 'EXPENSE', 'REFUND')
+             AND t.tx_date >= ?
+             AND t.tx_date <= ?
+             ${filterWhere.sql}
+           GROUP BY 1, 2, 3, 4, 5, 6;`,
+          [
+            params.reportingCurrencyCode,
+            params.reportingCurrencyCode,
+            params.reportingCurrencyCode,
+            params.reportingCurrencyCode,
+            params.reportingCurrencyCode,
+            params.reportingCurrencyCode,
+            params.startDate,
+            params.endDate,
+            ...filterWhere.params,
+          ]
+        );
 
     // 3. Split expense allocations (OD-P5-01)
     const splitRows = await this.db.getAllAsync<{
@@ -313,7 +318,7 @@ export class AnalyticsAggregationUseCase {
       `SELECT
          s.category_id,
          t.currency_code,
-         CASE WHEN t.currency_code = ? OR (t.reporting_currency_at_post = ? AND t.converted_reporting_minor IS NOT NULL)
+         CASE WHEN ? = 0 AND (t.currency_code = ? OR (t.reporting_currency_at_post = ? AND t.converted_reporting_minor IS NOT NULL))
            THEN '' ELSE t.tx_date END AS tx_date,
          CASE WHEN t.currency_code = ? OR (t.reporting_currency_at_post = ? AND t.converted_reporting_minor IS NOT NULL)
            THEN NULL ELSE t.applied_fx_numerator END AS applied_fx_numerator,
@@ -334,6 +339,7 @@ export class AnalyticsAggregationUseCase {
          ${filterWhere.sql}
        GROUP BY 1, 2, 3, 4, 5, 6;`,
       [
+        hasCategoryFilterFlag,
         params.reportingCurrencyCode,
         params.reportingCurrencyCode,
         params.reportingCurrencyCode,
@@ -403,6 +409,8 @@ export class AnalyticsAggregationUseCase {
 
     const incomeTotals = new Map<string, { amountMinor: MoneyMinorUnits; txCount: number }>();
     const expenseTotals = new Map<string, { amountMinor: MoneyMinorUnits; txCount: number }>();
+    const byDayIncome = new Map<LocalDate, MoneyMinorUnits>();
+    const byDayExpense = new Map<LocalDate, MoneyMinorUnits>();
     let totalIncome = toMoneyMinorUnits(0);
     let totalExpense = toMoneyMinorUnits(0);
 
@@ -447,9 +455,17 @@ export class AnalyticsAggregationUseCase {
       } else if (row.tx_type === 'INCOME') {
         totalIncome = addMinorUnits(totalIncome, conv.amountMinor);
         addCatTotal(incomeTotals, row.category_id, conv.amountMinor, row.tx_count);
+        if (allowedCatSet && row.tx_date) {
+          const d = row.tx_date as LocalDate;
+          byDayIncome.set(d, addMinorUnits(byDayIncome.get(d) ?? toMoneyMinorUnits(0), conv.amountMinor));
+        }
       } else {
         totalExpense = addMinorUnits(totalExpense, conv.amountMinor);
         addCatTotal(expenseTotals, row.category_id, conv.amountMinor, row.tx_count);
+        if (allowedCatSet && row.tx_date) {
+          const d = row.tx_date as LocalDate;
+          byDayExpense.set(d, addMinorUnits(byDayExpense.get(d) ?? toMoneyMinorUnits(0), conv.amountMinor));
+        }
       }
     }
 
@@ -503,6 +519,10 @@ export class AnalyticsAggregationUseCase {
       if (convAmount !== null) {
         totalExpense = addMinorUnits(totalExpense, convAmount);
         addCatTotal(expenseTotals, row.category_id, convAmount, row.split_count);
+        if (allowedCatSet && row.tx_date) {
+          const d = row.tx_date as LocalDate;
+          byDayExpense.set(d, addMinorUnits(byDayExpense.get(d) ?? toMoneyMinorUnits(0), convAmount));
+        }
       }
     }
 
@@ -569,11 +589,12 @@ export class AnalyticsAggregationUseCase {
       } else {
         totalExpense = subtractMinorUnits(totalExpense, conv.amountMinor);
         addCatTotal(expenseTotals, rf.category_id, toMoneyMinorUnits(-conv.amountMinor), 0);
+        if (allowedCatSet && rf.tx_date) {
+          const d = rf.tx_date as LocalDate;
+          byDayExpense.set(d, subtractMinorUnits(byDayExpense.get(d) ?? toMoneyMinorUnits(0), conv.amountMinor));
+        }
       }
     }
-
-    const byDayIncome = new Map<LocalDate, MoneyMinorUnits>();
-    const byDayExpense = new Map<LocalDate, MoneyMinorUnits>();
 
     if (!allowedCatSet) {
       for (const row of dailyRows) {
@@ -664,8 +685,7 @@ export class AnalyticsAggregationUseCase {
 
     if (
       firstBucketStart < params.coveredStartDate ||
-      lastBucketEnd > params.coveredEndDate ||
-      (params.filters?.categoryIds && params.filters.categoryIds.length > 0)
+      lastBucketEnd > params.coveredEndDate
     ) {
       const spanAgg = await this.aggregateDateSpan({
         startDate: firstBucketStart,
@@ -790,6 +810,7 @@ export class AnalyticsAggregationUseCase {
       window,
       reportingCurrencyCode: prefs.regional.reportingCurrencyCode,
       consolidatedAvailable: currentAgg.consolidatedAvailable,
+      seriesConsolidatedAvailable: currentAgg.consolidatedAvailable && missingFx.length === 0,
       missingFxPairs: allMissing,
       totalIncomeMinor: currentAgg.totalIncomeMinor,
       totalExpenseMinor: currentAgg.totalExpenseMinor,

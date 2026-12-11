@@ -89,11 +89,12 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
 
   const loadDetails = useCallback(async () => {
     try {
-      const { txUseCases, accountRepo, fxUseCases, attachmentUseCases } = getAppContainer().ledger;
+      const { txUseCases, accountUseCases, fxUseCases, attachmentUseCases } =
+        getAppContainer().ledger;
       const [details, ratesList, accountsList, loadedAtts] = await Promise.all([
         txUseCases.getTransactionDetails(transactionId),
         fxUseCases.listRates(),
-        accountRepo.listAll({ includeArchived: true }),
+        accountUseCases.listAccounts({ includeArchived: true }),
         attachmentUseCases.listForTransaction(transactionId),
       ]);
       setAttachments(loadedAtts);
