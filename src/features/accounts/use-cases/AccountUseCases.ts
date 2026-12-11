@@ -12,7 +12,19 @@ import type {
 } from '../repositories/AccountRepository';
 
 export class AccountUseCases {
+  private onReminderSourceChangedHook?: () => Promise<void>;
+
   constructor(private readonly accountRepo: AccountRepository) {}
+
+  registerOnReminderSourceChangedHook(hook: () => Promise<void>): void {
+    this.onReminderSourceChangedHook = hook;
+  }
+
+  private async notifyReminderSourceChanged(): Promise<void> {
+    if (this.onReminderSourceChangedHook) {
+      await this.onReminderSourceChangedHook();
+    }
+  }
 
   async listAccounts(options: {
     readonly accountType?: AccountType;
@@ -54,30 +66,39 @@ export class AccountUseCases {
 
   async createAccount(input: CreateAccountInput): Promise<AccountRecord> {
     const created = await this.accountRepo.createAccount(input);
+    if (created.accountType === 'CREDIT_CARD') {
+      await this.notifyReminderSourceChanged();
+    }
     useSessionStore.getState().bumpFocusTick();
     return created;
   }
 
   async updateAccount(id: string, input: UpdateAccountInput): Promise<AccountRecord> {
     const updated = await this.accountRepo.updateAccount(id, input);
+    if (updated.accountType === 'CREDIT_CARD') {
+      await this.notifyReminderSourceChanged();
+    }
     useSessionStore.getState().bumpFocusTick();
     return updated;
   }
 
   async archiveAccount(id: string): Promise<AccountRecord> {
     const archived = await this.accountRepo.archiveAccount(id);
+    await this.notifyReminderSourceChanged();
     useSessionStore.getState().bumpFocusTick();
     return archived;
   }
 
   async unarchiveAccount(id: string): Promise<AccountRecord> {
     const restored = await this.accountRepo.unarchiveAccount(id);
+    await this.notifyReminderSourceChanged();
     useSessionStore.getState().bumpFocusTick();
     return restored;
   }
 
   async deleteUnusedAccount(id: string): Promise<void> {
     await this.accountRepo.deleteUnusedAccount(id);
+    await this.notifyReminderSourceChanged();
     useSessionStore.getState().bumpFocusTick();
   }
 }

@@ -2,8 +2,8 @@
 
 > **Document ID:** `DOC-IMP-004`  
 > **Step:** Step 03 — Feature-by-Feature Implementation Blueprint (`51` Features Across `21` Modules)  
-> **Attribute Schema:** Every feature specifies all `23` mandatory blueprint attributes plus required architecture layers & tracking status (**`39`** features across `PHASE-01`–`PHASE-06` are **`COMPLETED`**; **`12`** downstream features across `PHASE-07`–`PHASE-08` remain **`BLOCKED`** pending explicit `PHASE-07` owner authorization and sequential upstream prerequisites; `0` features remain `OWNER_APPROVAL_REQUIRED` after **2026-12-09** / **2026-12-10** owner ratifications).  
-> **Last Updated:** 2026-12-10  
+> **Attribute Schema:** Every feature specifies all `23` mandatory blueprint attributes plus required architecture layers & tracking status (**`45`** features across `PHASE-01`–`PHASE-07` are **`COMPLETED`**; **`6`** downstream features in `PHASE-08` remain **`BLOCKED`** pending explicit `PHASE-08` owner authorization and sequential upstream prerequisites; `0` features remain `OWNER_APPROVAL_REQUIRED`).  
+> **Last Updated:** 2026-12-11  
 
 ---
 
@@ -680,7 +680,7 @@
 ## Module 11 — Analysis & Reports
 
 ### `FEAT-11-01` — Visual Analytics Charts
-- **Feature ID & Name:** `FEAT-11-01` — Visual Analytics Charts *(Phase: `PHASE-07` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [Upstream `PHASE-05` COMPLETE; Awaiting `PHASE-07` auth; `OD-014/016` Approved]**)*
+- **Feature ID & Name:** `FEAT-11-01` — Visual Analytics Charts *(Phase: `PHASE-07` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-07` Wave 7D Verified]**)*
 - **Business Objective:** Render interactive category Donut, Income vs Expense Grouped Bar, and Monthly Trend Line SVG charts across flexible periods.
 - **User Workflow:** Open Tab 4 `Analysis` (`SCR-030`) -> switch `Day | Week | Month | Year | Custom`, tap filters (`SCR-012`), inspect Donut/Bar/Trend legends & tooltips, tap category slice -> drills to `SCR-008` filtered by category.
 - **PRD / Functional Req:** `PR-014`, `PR-026` / `FR-ANA-001`, `FR-CUR-001`
@@ -701,7 +701,7 @@
 - **Completion Definition:** Custom `react-native-svg` Donut/Bar/Line charts match SQLite totals (`<=250ms`) and pass accessible legend & `TC-ANA-001` tests.
 
 ### `FEAT-11-02` — Detailed Financial Summary & Report Export
-- **Feature ID & Name:** `FEAT-11-02` — Detailed Financial Summary & Report Export *(Phase: `PHASE-07` · Layers: `App, Domain, Data, Platform` · Status: **`BLOCKED` [Upstream: `FEAT-11-01, 06-01, 09-02`; `OD-014/016` Approved]**)*
+- **Feature ID & Name:** `FEAT-11-02` — Detailed Financial Summary & Report Export *(Phase: `PHASE-07` · Layers: `App, Domain, Data, Platform` · Status: **`COMPLETED` [`PHASE-07` Wave 7E Verified]**)*
 - **Business Objective:** Deliver multi-tab detailed reporting (`Overview | Income | Expense | Category`) plus balance-sheet Financial Summary (`Net Savings`, `CC Due`, `Lent`, `Borrowed`) and `PDF`/`XLSX`/`CSV` export.
 - **User Workflow:** Tap `Detailed Reports / See All` on `SCR-030` -> inspect tabs in `SCR-031` -> tap `Export Report` (`ExportOptionsSheet`) -> select `PDF`/`XLSX`/`CSV` -> share via Android Share Sheet.
 - **PRD / Functional Req:** `PR-014` / `FR-ANA-001`
@@ -994,7 +994,7 @@
 ## Module 16 — Savings Goals
 
 ### `FEAT-16-01` — Savings Goals & Contributions
-- **Feature ID & Name:** `FEAT-16-01` — Savings Goals & Contributions *(Phase: `PHASE-07` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`FEAT-05-01`, `05-05`, `OD-007`, `OD-016`]**)*
+- **Feature ID & Name:** `FEAT-16-01` — Savings Goals & Contributions *(Phase: `PHASE-07` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-07` Wave 7B Verified]**)*
 - **Business Objective:** Help users define dedicated financial targets (Emergency Fund, Travel, Bike) and allocate savings without double-counting expenses (`BR-FIN-017`).
 - **User Workflow:** Open `More -> Savings Goals` (`SCR-029`) -> create Goal (`CreateGoalSheet`) -> tap goal (`GoalDetailsSheet`) -> `Contribute` or `Withdraw` -> progress bar updates & marks `COMPLETED` at 100%.
 - **PRD / Functional Req:** `PR-015` / `FR-SAV-001`
@@ -1019,7 +1019,7 @@
 ## Module 17 — Net Worth
 
 ### `FEAT-17-01` — Net Worth Balance Sheet
-- **Feature ID & Name:** `FEAT-17-01` — Net Worth Balance Sheet *(Phase: `PHASE-07` · Layers: `App, Domain, Data` · Status: **`BLOCKED` [`FEAT-05-01..02`, `09-02`, `05-05`, `OD-016`]**)*
+- **Feature ID & Name:** `FEAT-17-01` — Net Worth Balance Sheet *(Phase: `PHASE-07` · Layers: `App, Domain, Data` · Status: **`COMPLETED` [`PHASE-07` Wave 7C Verified]**)*
 - **Business Objective:** Compute real-time `Total Assets - Total Liabilities` across cash, bank, receivables, card dues, and borrowings (`BR-FIN-018`).
 - **User Workflow:** Open `More -> Net Worth` (or from `SCR-015`/`SCR-031`) -> view Hero Net Worth card, `Assets` breakdown (`Bank`, `Wallet`, `Lending Receivables`), and `Liabilities` breakdown (`Credit Card Outstandings`, `Borrowing Liabilities`) -> tap rows to drill into `SCR-015`/`SCR-026`.
 - **PRD / Functional Req:** `PR-017`, `PR-026` / `FR-NW-001`, `FR-CUR-001`
@@ -1044,7 +1044,7 @@
 ## Module 18 — Receipt Management
 
 ### `FEAT-18-01` — Receipt Attachments & Document Vault
-- **Feature ID & Name:** `FEAT-18-01` — Receipt Attachments & Document Vault *(Phase: `PHASE-07` · Layers: `App, Domain, Data, Platform` · Status: **`BLOCKED` [`FEAT-03-01..05`, `OD-006`]**)*
+- **Feature ID & Name:** `FEAT-18-01` — Receipt Attachments & Document Vault *(Phase: `PHASE-07` · Layers: `App, Domain, Data, Platform` · Status: **`COMPLETED` [`PHASE-07` Wave 7A Verified]**)*
 - **Business Objective:** Attach verified receipt images/PDFs (`<= 15 MiB`) to transactions, browse them centrally, verify integrity via SHA-256, and manage disk cleanup cleanly.
 - **User Workflow:** Attach camera/gallery/PDF receipt inside `SCR-010`/`SCR-011`, OR open `More -> Receipts & Documents` (`SCR-035`) -> filter/search -> tap to preview fullscreen image/PDF with SHA-256 badge -> jump to linked transaction (`SCR-011`) or delete.
 - **PRD / Functional Req:** `PR-018` / `FR-RCP-001` (`NFR-REL-005`)
@@ -1094,7 +1094,7 @@
 ## Module 20 — Financial Insights
 
 ### `FEAT-20-01` — Deterministic Spending & Income Insights
-- **Feature ID & Name:** `FEAT-20-01` — Deterministic Spending & Income Insights *(Phase: `PHASE-07` · Layers: `App, Domain` · Status: **`BLOCKED` [`FEAT-11-01`, `OD-014`, `OD-016`]**)*
+- **Feature ID & Name:** `FEAT-20-01` — Deterministic Spending & Income Insights *(Phase: `PHASE-07` · Layers: `App, Domain` · Status: **`COMPLETED` [`PHASE-07` Wave 7E Verified]**)*
 - **Business Objective:** Generate transparent, human-readable period-over-period behavioral insights completely offline with zero external AI/cloud calls.
 - **User Workflow:** Scroll `Analysis` (`SCR-030`) or `Detailed Reports` (`SCR-031`) -> view top 2–3 deterministic callout cards (e.g., `"+22% Shopping vs last month"`, savings rate, top category share).
 - **PRD / Functional Req:** `PR-014` / `FR-INS-001`

@@ -49,6 +49,18 @@ import { CalendarUseCases } from '@features/calendar/use-cases/CalendarUseCases'
 import { SubscriptionRepository } from '@features/subscriptions/repositories/SubscriptionRepository';
 import { SubscriptionUseCases } from '@features/subscriptions/use-cases/SubscriptionUseCases';
 import { NotificationUseCases } from '@features/notifications/use-cases/NotificationUseCases';
+import { AttachmentRepository } from '@features/attachments/repositories/AttachmentRepository';
+import { AttachmentUseCases } from '@features/attachments/use-cases/AttachmentUseCases';
+import { SavingsGoalRepository } from '@features/goals/repositories/SavingsGoalRepository';
+import { GoalUseCases } from '@features/goals/use-cases/GoalUseCases';
+import { GetNetWorthUseCase } from '@features/wealth/use-cases/GetNetWorthUseCase';
+import { AnalyticsAggregationUseCase } from '@features/analytics/use-cases/AnalyticsAggregationUseCase';
+import {
+  ExpoAttachmentStorageAdapter,
+  ExpoReceiptPickerAdapter,
+  type AttachmentStoragePort,
+  type ReceiptPickerPort,
+} from '@infra/storage/AttachmentStoragePort';
 import {
   ExpoLocalNotificationAdapter,
   type LocalNotificationPort,
@@ -65,6 +77,7 @@ export interface DatabaseInfrastructure {
   readonly sqlCipherVersion: string | null;
   readonly databaseName: string;
   readonly databasePath: string;
+  readonly documentDirectory: string;
   readonly rolledBackOnStartup: boolean;
 }
 
@@ -94,6 +107,13 @@ export interface LedgerContainer {
   readonly subscriptionRepo: SubscriptionRepository;
   readonly subscriptionUseCases: SubscriptionUseCases;
   readonly notificationUseCases: NotificationUseCases;
+  readonly attachmentRepo: AttachmentRepository;
+  readonly attachmentStorage: AttachmentStoragePort;
+  readonly attachmentUseCases: AttachmentUseCases;
+  readonly goalRepo: SavingsGoalRepository;
+  readonly goalUseCases: GoalUseCases;
+  readonly getNetWorthUseCase: GetNetWorthUseCase;
+  readonly analyticsUseCase: AnalyticsAggregationUseCase;
   readonly homeUseCase: HomeDashboardUseCase;
   readonly completeOnboardingUseCase: CompleteOnboardingUseCase;
 }
@@ -128,6 +148,8 @@ export interface ContainerBootstrapOverrides {
   readonly fxFallbackProvider?: FxRateProviderPort | null;
   readonly networkConnectivityPort?: NetworkConnectivityPort;
   readonly localNotificationPort?: LocalNotificationPort;
+  readonly attachmentStoragePort?: AttachmentStoragePort;
+  readonly receiptPickerPort?: ReceiptPickerPort;
   readonly documentDirectoryUri?: string;
   readonly cacheDirectoryUri?: string;
   readonly nowMs?: () => number;
@@ -233,6 +255,7 @@ export async function createDatabaseInfrastructure(
     sqlCipherVersion,
     databaseName,
     databasePath,
+    documentDirectory: documentDir,
     rolledBackOnStartup,
   };
 }
@@ -246,6 +269,8 @@ export function createLedgerContainer(
     | 'fxFallbackProvider'
     | 'networkConnectivityPort'
     | 'localNotificationPort'
+    | 'attachmentStoragePort'
+    | 'receiptPickerPort'
     | 'nowMs'
   > = {}
 ): LedgerContainer {
@@ -365,6 +390,12 @@ export function createLedgerContainer(
   };
   scheduledUseCases.registerOnExpensePostedHook(evaluateBudgetsForDates);
   processDueSchedulesUseCase.registerOnExpensePostedHook(evaluateBudgetsForDates);
+  const resyncOsReminders = () =>
+    notificationUseCases.rescheduleOsTriggersOnly().then(() => undefined);
+  scheduledUseCases.registerOnReminderSourceChangedHook(resyncOsReminders);
+  debtUseCases.registerOnReminderSourceChangedHook(resyncOsReminders);
+  subscriptionUseCases.registerOnReminderSourceChangedHook(resyncOsReminders);
+  accountUseCases.registerOnReminderSourceChangedHook(resyncOsReminders);
   txUseCases.registerPostMutationHook(async (event) => {
     if (
       event.kind === 'SOFT_DELETE' ||
@@ -374,6 +405,39 @@ export function createLedgerContainer(
     }
     await budgetUseCases.evaluateThresholds({ referenceDate: event.txDate });
   });
+  const attachmentRepo = new AttachmentRepository(infra.connection);
+  const attachmentStorage =
+    overrides.attachmentStoragePort ??
+    new ExpoAttachmentStorageAdapter(infra.documentDirectory, infra.fs, infra.crypto);
+  const receiptPicker = overrides.receiptPickerPort ?? new ExpoReceiptPickerAdapter();
+  const attachmentUseCases = new AttachmentUseCases(
+    infra.txManager,
+    attachmentRepo,
+    txRepo,
+    attachmentStorage,
+    receiptPicker
+  );
+  const goalRepo = new SavingsGoalRepository(infra.connection);
+  const goalUseCases = new GoalUseCases(
+    infra.txManager,
+    goalRepo,
+    accountRepo,
+    fxRateRepo,
+    settingsRepo
+  );
+  const getNetWorthUseCase = new GetNetWorthUseCase(
+    accountRepo,
+    debtRepo,
+    fxRateRepo,
+    settingsRepo,
+    goalRepo
+  );
+  const analyticsUseCase = new AnalyticsAggregationUseCase(
+    infra.connection,
+    categoryRepo,
+    fxRateRepo,
+    settingsRepo
+  );
   const homeUseCase = new HomeDashboardUseCase(
     infra.connection,
     accountRepo,
@@ -413,6 +477,13 @@ export function createLedgerContainer(
     subscriptionRepo,
     subscriptionUseCases,
     notificationUseCases,
+    attachmentRepo,
+    attachmentStorage,
+    attachmentUseCases,
+    goalRepo,
+    goalUseCases,
+    getNetWorthUseCase,
+    analyticsUseCase,
     homeUseCase,
     completeOnboardingUseCase,
   };

@@ -7,7 +7,6 @@ import type { MainTabKey, RootStackParamList } from '@navigation/types';
 import {
   BottomTabBar,
   ConfirmationModal,
-  EmptyState,
   GradientHeader,
   ListCard,
   PageSurface,
@@ -19,43 +18,9 @@ import { useAppTheme } from '@theme/theme';
 import { HomeScreen } from '@features/home/screens/HomeScreen';
 import { TransactionsListScreen } from '@features/transactions/screens/TransactionsListScreen';
 import { CalendarScreen } from '@features/calendar/screens/CalendarScreen';
+import { AnalysisScreen } from '@features/analytics/screens/AnalysisScreen';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'WorkspaceShell'>;
-
-function PlaceholderTabView({
-  title,
-  subtitle,
-  emptyTitle,
-  emptyDescription,
-}: {
-  title: string;
-  subtitle: string;
-  emptyTitle: string;
-  emptyDescription: string;
-}) {
-  const { tokens } = useAppTheme();
-
-  return (
-    <View style={[styles.flex, { backgroundColor: tokens.colors.background }]}>
-      <GradientHeader title={title} subtitle={subtitle} showBrandMark includeTopSafeArea />
-      <PageSurface>
-        <EmptyState
-          icon={
-            title === 'Transactions'
-              ? 'transactions'
-              : title === 'Calendar'
-                ? 'calendar'
-                : title === 'Analysis'
-                  ? 'chart'
-                  : 'home'
-          }
-          title={emptyTitle}
-          description={emptyDescription}
-        />
-      </PageSurface>
-    </View>
-  );
-}
 
 export function WorkspaceShellScreen({ navigation, route }: Props) {
   const { tokens } = useAppTheme();
@@ -202,6 +167,13 @@ export function WorkspaceShellScreen({ navigation, route }: Props) {
           onPress={() => navigation.navigate('AccountsOverview')}
         />
         <SettingsRow
+          icon="chart"
+          title="Net Worth Balance Sheet"
+          subtitle="Assets minus liabilities & receivables"
+          testID="more-net-worth-row"
+          onPress={() => navigation.navigate('NetWorth')}
+        />
+        <SettingsRow
           icon="category"
           title="Categories"
           subtitle="Expense & income taxonomy (2 levels)"
@@ -236,7 +208,13 @@ export function WorkspaceShellScreen({ navigation, route }: Props) {
           testID="more-debts-row"
           onPress={() => navigation.navigate('DebtsAndContacts')}
         />
-        <SettingsRow icon="target" title="Savings Goals" badgeText="Phase 07" disabled />
+        <SettingsRow
+          icon="target"
+          title="Savings Goals"
+          subtitle="Track earmarked targets & contributions"
+          testID="more-goals-row"
+          onPress={() => navigation.navigate('SavingsGoals')}
+        />
         <SettingsRow
           icon="repeat"
           title="Subscriptions"
@@ -244,7 +222,13 @@ export function WorkspaceShellScreen({ navigation, route }: Props) {
           testID="more-subscriptions-row"
           onPress={() => navigation.navigate('Subscriptions')}
         />
-        <SettingsRow icon="fileText" title="Receipts & Documents" badgeText="Phase 07" disabled />
+        <SettingsRow
+          icon="fileText"
+          title="Receipts & Documents"
+          subtitle="SHA-256 verified receipt gallery"
+          testID="more-receipts-row"
+          onPress={() => navigation.navigate('ReceiptsVault')}
+        />
         <SettingsRow
           icon="bell"
           title="Notifications & Reminders"
@@ -267,14 +251,7 @@ export function WorkspaceShellScreen({ navigation, route }: Props) {
       case 'Calendar':
         return <CalendarScreen navigation={navigation} />;
       case 'Analysis':
-        return (
-          <PlaceholderTabView
-            title="Analysis"
-            subtitle="Spending & savings insights"
-            emptyTitle="Analysis Shell Ready"
-            emptyDescription="SVG charts, category breakdowns, and exports activate in PHASE-07."
-          />
-        );
+        return <AnalysisScreen navigation={navigation} />;
       case 'More':
         return renderMoreHub();
     }

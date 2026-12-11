@@ -320,6 +320,109 @@ describe('TSK-1301-01 & TSK-1302-01: Local Notification Inbox, Preferences, OS S
     expect(deniedSync.osScheduledCount).toBe(0); // Never schedules OS alarms when denied, no crash
   });
 
+  it('Rule 15: immediately resynchronizes OS triggers on schedule/debt/subscription/card mutations without duplicating Inbox rows', async () => {
+    const mockPort = new InMemoryNotificationPort();
+    const container = await initializeAppContainer({
+      connectionOverride: conn,
+      sqlCipherVersionOverride: '4.7.0 community',
+      keyStore: new InMemorySecureStore(),
+      crypto: createNodeTestCryptoProvider(),
+      localNotificationPort: mockPort,
+      documentDirectoryUri: 'file:///finzera-test-doc',
+      cacheDirectoryUri: 'file:///finzera-test-cache',
+    });
+    await container.ledger.categoryUseCases.seedDefaultCategories();
+    const expCat = (await container.ledger.categoryUseCases.listCategories()).find(
+      (c) => c.txType === 'EXPENSE' && c.parentId === null
+    )!;
+    const bank = await container.ledger.accountUseCases.createAccount({
+      accountType: 'BANK',
+      name: 'ICICI',
+      currencyCode: 'INR',
+      openingMinor: toMoneyMinorUnits(800_000),
+      iconName: 'bank',
+      colorHex: '#2563EB',
+    });
+
+    const initialInboxCount = (await container.ledger.notificationUseCases.listNotifications()).length;
+    expect(initialInboxCount).toBe(0);
+
+    // 1. Create a far-future schedule -> Rule 15 immediately schedules its OS alarm, zero Inbox rows
+    const gymSub = await container.ledger.subscriptionUseCases.createSubscription({
+      serviceName: 'Gym Membership',
+      amountMinor: toMoneyMinorUnits(120_000),
+      billingCycle: 'MONTHLY',
+      accountId: bank.id,
+      categoryId: expCat.id,
+      nextBillingDate: '2099-05-15' as LocalDate,
+      reminderDaysBefore: 2,
+    });
+    expect(mockPort.scheduledDateCalls.some((c) => c.title.includes('Gym Membership'))).toBe(true);
+    expect((await container.ledger.notificationUseCases.listNotifications()).length).toBe(0);
+
+    // 2. Pause subscription -> Rule 15 cancels & removes its OS alarm immediately
+    const cancelBefore = mockPort.cancelAllCount;
+    await container.ledger.subscriptionUseCases.pauseSubscription(gymSub.id);
+    expect(mockPort.cancelAllCount).toBeGreaterThan(cancelBefore);
+    expect(mockPort.scheduledDateCalls.some((c) => c.title.includes('Gym Membership'))).toBe(false);
+    expect((await container.ledger.notificationUseCases.listNotifications()).length).toBe(0);
+
+    // 3. Create & settle Debt -> OS trigger appears then clears automatically without Inbox duplication
+    const friend = await container.ledger.contactUseCases.createContact({ name: 'Arjun' });
+    const debt = await container.ledger.debtUseCases.createDebt({
+      contactId: friend.id,
+      direction: 'BORROWING',
+      principalMinor: toMoneyMinorUnits(50_000),
+      accountId: bank.id,
+      debtDate: '2026-04-01' as LocalDate,
+      dueDate: '2099-06-20' as LocalDate,
+    });
+    expect(mockPort.scheduledDateCalls.some((c) => c.title.includes('Arjun'))).toBe(true);
+
+    await container.ledger.debtUseCases.recordRepayment({
+      debtId: debt.id,
+      amountMinor: toMoneyMinorUnits(50_000),
+      accountId: bank.id,
+      repaymentDate: '2026-04-10' as LocalDate,
+    });
+    expect(mockPort.scheduledDateCalls.some((c) => c.title.includes('Arjun'))).toBe(false);
+    expect((await container.ledger.notificationUseCases.listNotifications()).length).toBe(0);
+
+    // 4. Direct standalone schedule create + delete resyncs immediately
+    const rentSch = await container.ledger.scheduledUseCases.createSchedule({
+      txType: 'EXPENSE',
+      title: 'Future Storage Rent',
+      amountMinor: toMoneyMinorUnits(300_000),
+      accountId: bank.id,
+      categoryId: expCat.id,
+      frequency: 'MONTHLY',
+      startDate: '2099-07-01' as LocalDate,
+      executionMode: 'REMINDER_ONLY',
+      reminderDaysBefore: 1,
+    });
+    expect(mockPort.scheduledDateCalls.some((c) => c.title.includes('Future Storage Rent'))).toBe(true);
+
+    await container.ledger.scheduledUseCases.deleteSchedule(rentSch.id);
+    expect(mockPort.scheduledDateCalls.some((c) => c.title.includes('Future Storage Rent'))).toBe(false);
+    expect((await container.ledger.notificationUseCases.listNotifications()).length).toBe(0);
+
+    // 5. Archiving a bank account clears credit card / scheduled triggers cleanly
+    const cc = await container.ledger.accountUseCases.createAccount({
+      accountType: 'CREDIT_CARD',
+      name: 'Axis Ace',
+      currencyCode: 'INR',
+      openingMinor: toMoneyMinorUnits(10_000),
+      creditLimitMinor: toMoneyMinorUnits(500_000),
+      statementDay: 5,
+      dueDay: 25,
+      iconName: 'card',
+      colorHex: '#7C3AED',
+    });
+    const archiveCancelBefore = mockPort.cancelAllCount;
+    await container.ledger.accountUseCases.archiveAccount(cc.id);
+    expect(mockPort.cancelAllCount).toBeGreaterThan(archiveCancelBefore);
+  });
+
   it('renders NotificationsScreen Inbox and Preferences cleanly', () => {
     const text = collectText(
       NotificationsScreen({

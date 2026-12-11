@@ -91,6 +91,17 @@ export function createNodeTestCryptoProvider(): NativeCryptoProvider {
     async sha256(data): Promise<Uint8Array> {
       return new Uint8Array(crypto.createHash('sha256').update(data).digest());
     },
+    createSha256Hasher() {
+      const h = crypto.createHash('sha256');
+      return {
+        update(chunk: Uint8Array) {
+          h.update(chunk);
+        },
+        digest(): Uint8Array {
+          return new Uint8Array(h.digest());
+        },
+      };
+    },
     async aes256GcmEncrypt(): Promise<never> {
       throw new Error('AES-GCM unused in PHASE-02 unit suite');
     },

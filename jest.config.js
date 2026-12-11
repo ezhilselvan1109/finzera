@@ -15,6 +15,10 @@ module.exports = {
     '^@navigation/(.*)$': '<rootDir>/src/navigation/$1',
     '^expo-network$': '<rootDir>/tests/helpers/expoNetworkMock.ts',
     '^expo-notifications$': '<rootDir>/tests/helpers/expoNotificationsMock.ts',
+    '^expo-image-picker$': '<rootDir>/tests/helpers/expoImagePickerMock.ts',
+    '^expo-document-picker$': '<rootDir>/tests/helpers/expoDocumentPickerMock.ts',
+    '^expo-print$': '<rootDir>/tests/helpers/expoPrintMock.ts',
+    '^expo-sharing$': '<rootDir>/tests/helpers/expoSharingMock.ts',
     '\\.(png|jpg|jpeg|gif|webp|svg)$': '<rootDir>/tests/helpers/assetMock.ts',
   },
   transform: {

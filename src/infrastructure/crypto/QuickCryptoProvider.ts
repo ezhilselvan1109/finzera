@@ -147,6 +147,24 @@ export class QuickCryptoProvider implements NativeCryptoProvider {
     return digest;
   }
 
+  createSha256Hasher(): import('./CryptoService').IncrementalHasher {
+    const hash = this.backend.createHash('sha256');
+    return {
+      update(chunk: Uint8Array): void {
+        hash.update(chunk);
+      },
+      digest(): Uint8Array {
+        const out = toExactUint8Array(hash.digest());
+        if (out.length !== 32) {
+          throw new CryptoProviderNotConfiguredError(
+            `Expected 32-byte SHA-256 digest, got ${out.length}.`
+          );
+        }
+        return out;
+      },
+    };
+  }
+
   async pbkdf2HmacSha256(
     passwordUtf8: Uint8Array,
     salt: Uint8Array,

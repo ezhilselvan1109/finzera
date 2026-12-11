@@ -360,6 +360,10 @@ describe('Navigation Shell, 5 Tabs, Local-First Shared Primitives & Screens (TC-
       'DayView',
       'Subscriptions',
       'Notifications',
+      'ReceiptsVault',
+      'SavingsGoals',
+      'NetWorth',
+      'DetailedReports',
     ]);
   });
 

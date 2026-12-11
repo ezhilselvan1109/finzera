@@ -33,6 +33,10 @@ import { DebtsAndContactsScreen } from '@features/debts/screens/DebtsAndContacts
 import { DayViewScreen } from '@features/calendar/screens/DayViewScreen';
 import { SubscriptionsScreen } from '@features/subscriptions/screens/SubscriptionsScreen';
 import { NotificationsScreen } from '@features/notifications/screens/NotificationsScreen';
+import { ReceiptsVaultScreen } from '@features/attachments/screens/ReceiptsVaultScreen';
+import { SavingsGoalsScreen } from '@features/goals/screens/SavingsGoalsScreen';
+import { NetWorthScreen } from '@features/wealth/screens/NetWorthScreen';
+import { DetailedReportsScreen } from '@features/analytics/screens/DetailedReportsScreen';
 import { BottomSheetPortalProvider } from '@shared/components';
 import { useAppTheme } from '@theme/theme';
 import type { RootStackParamList } from './types';
@@ -111,6 +115,10 @@ export function RootNavigator() {
           <Stack.Screen name="DayView" component={DayViewScreen} />
           <Stack.Screen name="Subscriptions" component={SubscriptionsScreen} />
           <Stack.Screen name="Notifications" component={NotificationsScreen} />
+          <Stack.Screen name="ReceiptsVault" component={ReceiptsVaultScreen} />
+          <Stack.Screen name="SavingsGoals" component={SavingsGoalsScreen} />
+          <Stack.Screen name="NetWorth" component={NetWorthScreen} />
+          <Stack.Screen name="DetailedReports" component={DetailedReportsScreen} />
         </Stack.Navigator>
       </BottomSheetPortalProvider>
 

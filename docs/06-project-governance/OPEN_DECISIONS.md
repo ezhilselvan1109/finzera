@@ -123,6 +123,8 @@
 - **2026-12-09 (Step 02 Owner Approval):** Owner approved `OD-001`–`OD-005`, `OD-010`–`OD-012`; added `OD-016`.
 - **2026-12-09 (Step 03 Owner Ratification):** Owner explicitly approved all 6 Step 03 blockers (`OD-016`, `OD-006`, `OD-007`, `OD-008`, `OD-009`, `OD-014`) and both implementation-time decisions (`OD-013`, `OD-015`). All 16 decisions `OD-001`–`OD-016` are now `CLOSED — OWNER APPROVED`.
 - **2026-12-10 (`PHASE-05` Contract Approval):** Owner explicitly approved `OD-P5-01`–`OD-P5-04` (Option A across all four extended ledger decisions) and authorized `PHASE-05`.
+- **2026-12-10 (`PHASE-06` Decision Ratification):** Owner explicitly approved `OD-P6-01`–`OD-P6-05` and authorized `PHASE-06` (`COMPLETED` at commit `4ab4ece`).
+- **2026-12-11 (`PHASE-07` Decision Ratification):** Owner explicitly approved `OD-P7-01` (Option A), `OD-P7-02` (Option A), `OD-P7-03` (Option A), `OD-P7-04` (Privacy-First Export Policy), `Rule 15` (Include inline OS reminder resync), and authorized sequential `PHASE-07` execution (`Waves 7A–7E`).
 
 
 ## 5. Owner Approval Register
@@ -181,3 +183,17 @@ Checked against `OD-001`–`OD-016` and `OD-P5-01`–`OD-P5-04` with **zero conf
 | `OD-P6-03` | **Scheduled Transaction Time & Catch-Up:** Auto-post runs at `09:00` local time preserving occurrence date & original account currency; missing FX never fabricates `1:1`; unique `(scheduled_transaction_id, occurrence_date)` blocks duplicates; enforces `OD-015` (`<= 12` auto-post, `> 12` confirmation). | **CLOSED — OWNER APPROVED (`2026-12-10`)** |
 | `OD-P6-04` | **Subscription Behavior:** Normalize active costs into reporting currency via `BigInt`/`roundHalfUpBigInt`; preserve native currency + unavailable state (`OD-016`); pausing pauses linked schedule; cancelling confirms whether linked schedule stops; prevents duplicate payment tx. | **CLOSED — OWNER APPROVED (`2026-12-10`)** |
 | `OD-P6-05` | **Notifications (`OD-008`):** Use `expo-notifications` SDK 55 local-only (zero FCM/push tokens); handle Android notification permission denial gracefully while keeping in-app inbox operational; reschedule/cancel local reminders whenever source records mutate. | **CLOSED — OWNER APPROVED (`2026-12-10`)** |
+
+---
+
+## 9. Ratified `PHASE-07` Implementation Decisions (`OD-P7-01` – `OD-P7-04` & `Rule 15`, `APPROVED 2026-12-11`)
+
+Checked against `OD-001`–`OD-016`, `OD-P5-01`–`OD-P5-04`, and `OD-P6-01`–`OD-P6-05` with **zero conflicts**:
+
+| Decision | Approved Value & Rationale | Status |
+|---|---|---|
+| `OD-P7-01` | **Option A — Savings Goals Currency & Account Coupling:** Keep existing `v2` schema (no `MIG-003`); derive currency from `linked_account_id` or active `reportingCurrencyCode` when unlinked; track `goal_contributions` as earmarked non-expense savings (`BR-FIN-017`, never Expense/Income, zero double-counting in account balances or Net Worth). | **CLOSED — OWNER APPROVED (`2026-12-11`)** |
+| `OD-P7-02` | **Option A — Receipt Attachment Picker:** Install Expo SDK 55 compatible `expo-image-picker` and `expo-document-picker`, configure Android permissions via Expo config plugins, and support camera capture, gallery selection, and PDF/document import stored strictly in app-private storage (`15 MiB` cap, SHA-256 verified). | **CLOSED — OWNER APPROVED (`2026-12-11`)** |
+| `OD-P7-03` | **Option A — Analytics & Net Worth Multi-Currency Rules:** Enforce `OD-016` strictly (never silent `1:1`, unavailable consolidated headline + native per-currency subtotals when FX is missing); immutable tx-date FX snapshots for historical analytics; current valuation FX for Net Worth (`BR-FIN-018`: Bank + Wallet + Open Lending − CC Due − Open Borrowing; savings goals excluded from asset additions); exact `BigInt` minor-unit math. | **CLOSED — OWNER APPROVED (`2026-12-11`)** |
+| `OD-P7-04` | **Recommended Privacy-First Policy — Report Export Privacy:** Export actual values when Hide Balances is off; default to masked monetary values when Hide Balances is on with explicit confirmation-gated option to export unmasked values; enforce CSV/XLSX formula-injection protection and zero logging of exported figures. | **CLOSED — OWNER APPROVED (`2026-12-11`)** |
+| `Rule 15` | **Include Inline OS Notification Resynchronization:** Implement lightweight immediate OS-trigger resynchronization (`rescheduleOsTriggersOnly`) after relevant in-app mutations (`ScheduledUseCases`, `DebtUseCases`, `SubscriptionUseCases`, `AccountUseCases`) without duplicating historical Inbox notifications. | **CLOSED — OWNER APPROVED (`2026-12-11`)** |

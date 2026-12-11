@@ -6,7 +6,7 @@
 > **Audited Commit:** `4ab4ece2690ff0c3d31096df82f0ea641e570b54` (`feat: implement finzera app core domain policies, repositories, use cases, and ui screens`)  
 > **Reference Project:** `D:\learning\RUVILO` — Strictly Read-Only (`0` modifications)  
 > **Audit Date:** `2026-12-11`  
-> **PHASE-07 Implementation Status:** **`NOT STARTED — AWAITING EXPLICIT OWNER APPROVAL`**
+> **PHASE-07 Implementation Status:** **`COMPLETED`** *(Verified 2026-12-11 — All `6` `PHASE-07` tasks + `Rule 15` completed under approved `OD-P7-01`–`OD-P7-04`; see [PHASE_07_EXECUTION_REPORT.md](./08-execution-reports/PHASE_07_EXECUTION_REPORT.md))*
 
 ---
 
@@ -64,7 +64,7 @@ All `12` features and `13` tasks (`TSK-0601-01`–`TSK-1302-01`) across `6` feat
 
 ## 5. Remaining `PHASE-06` Issues & Observations
 
-1. **Rule 15 — Inline Notification Resync on In-App Mutations:** `NotificationUseCases.syncAllReminders()` currently fires on `WorkspaceShellScreen` initial mount, `AppState === 'active'` resume, and `NotificationsScreen` preference/permission saves — not automatically right inside `ScheduledUseCases` (pause/delete), `DebtUseCases` (settle/delete), `SubscriptionUseCases` (pause/cancel/delete), or `AccountUseCases` (credit card due-day edit/archive). Adding a decoupled post-mutation OS-trigger sync hook (or light OS-reschedule-only pass so historical Inbox alerts remain idempotent) will close instant in-app OS alarm cancellation without awaiting app foreground resume.
+1. **Rule 15 — Inline Notification Resync on In-App Mutations *(RESOLVED IN `PHASE-07`)*:** `NotificationUseCases.rescheduleOsTriggersOnly()` and `registerOnReminderSourceChangedHook` are now implemented across `ScheduledUseCases`, `DebtUseCases`, `SubscriptionUseCases`, and `AccountUseCases` via `container.ts`, canceling and rescheduling OS alarms immediately upon mutation without duplicating historical Inbox alerts.
 2. **Planning Doc Sub-Task Notation Minor Variance:** `FEATURE_IMPLEMENTATION_PLAN.md` still notes legacy granular ranges (`TSK-1601-01..05`, `TSK-1801-01..05`, `TSK-2001-01..04`) whereas `IMPLEMENTATION_TASK_BREAKDOWN.md` consolidates `PHASE-07` into `6` canonical implementation tasks (`TSK-1801-01`, `TSK-1601-01`, `TSK-1701-01`, `TSK-1101-01`, `TSK-1102-01`, `TSK-2001-01`). Keep `IMPLEMENTATION_TASK_BREAKDOWN.md` authoritative for `PHASE-07`.
 3. **Budget Threshold Query Bound:** `BudgetUseCases.evaluateThresholds()` currently queries up to `limit: 5000` transactions per period window (`BudgetUseCases.ts`). Sufficient for typical personal finance usage, though SQL-side category/date aggregation could optimize multi-year power users if needed later.
 
@@ -150,6 +150,10 @@ Authoritative source: `docs/03-implementation-planning/IMPLEMENTATION_TASK_BREAK
 
 ## 12. Explicit Owner Authorization Gate
 
-**`PHASE-07 IMPLEMENTATION STATUS: NOT STARTED — AWAITING EXPLICIT OWNER APPROVAL.`**
+**`PHASE-07 IMPLEMENTATION STATUS: COMPLETED — VERIFIED (2026-12-11).`** See [PHASE_07_EXECUTION_REPORT.md](./08-execution-reports/PHASE_07_EXECUTION_REPORT.md).
 
-Do not write `PHASE-07` application code, install picker packages, or modify `MIG-003` until explicit Product Owner approval is received for `OD-P7-01`–`OD-P7-04` and `PHASE-07` execution.
+- **`OD-P7-01`:** Approved **Option A** (`v2` schema kept, no `MIG-003`, currency derived from linked account or reporting currency).
+- **`OD-P7-02`:** Approved **Option A** (Install `expo-image-picker` & `expo-document-picker` for camera, gallery, and PDF/document receipts).
+- **`OD-P7-03`:** Approved **Option A** (Enforce `OD-016` historical/current FX separation, unavailable consolidated headlines on missing FX, `BR-FIN-018` Net Worth without goal double-counting).
+- **`OD-P7-04`:** Approved **Recommended Privacy-First Policy** (Mask exports when Hide Balances is enabled unless explicitly confirmed, plus formula neutralization).
+- **`Rule 15`:** Included — lightweight inline OS reminder resynchronization after relevant in-app mutations without duplicating Inbox rows.

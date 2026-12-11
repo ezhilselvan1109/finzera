@@ -38,6 +38,8 @@ export interface SubscriptionDetailsSnapshot {
 }
 
 export class SubscriptionUseCases {
+  private onReminderSourceChangedHook?: () => Promise<void>;
+
   constructor(
     private readonly txManager: TransactionManager,
     private readonly subRepo: SubscriptionRepository,
@@ -48,6 +50,16 @@ export class SubscriptionUseCases {
     private readonly fxRateRepo: FxRateRepository,
     private readonly settingsRepo: ApplicationSettingsRepository
   ) {}
+
+  registerOnReminderSourceChangedHook(hook: () => Promise<void>): void {
+    this.onReminderSourceChangedHook = hook;
+  }
+
+  private async notifyReminderSourceChanged(): Promise<void> {
+    if (this.onReminderSourceChangedHook) {
+      await this.onReminderSourceChangedHook();
+    }
+  }
 
   async listSubscriptionsOverview(): Promise<SubscriptionOverviewSnapshot> {
     const [subscriptions, prefs, fxRates] = await Promise.all([
@@ -130,6 +142,7 @@ export class SubscriptionUseCases {
       return this.subRepo.createInConnection(conn, normalized, linkedScheduleId, nowUtc);
     });
 
+    await this.notifyReminderSourceChanged();
     useSessionStore.getState().bumpFocusTick();
     return created;
   }
@@ -194,6 +207,7 @@ export class SubscriptionUseCases {
       return this.subRepo.updateInConnection(conn, subscriptionId, normalized, nowUtc);
     });
 
+    await this.notifyReminderSourceChanged();
     useSessionStore.getState().bumpFocusTick();
     return updated;
   }
@@ -232,6 +246,7 @@ export class SubscriptionUseCases {
       );
     });
 
+    await this.notifyReminderSourceChanged();
     useSessionStore.getState().bumpFocusTick();
     return updated;
   }
@@ -270,6 +285,7 @@ export class SubscriptionUseCases {
       );
     });
 
+    await this.notifyReminderSourceChanged();
     useSessionStore.getState().bumpFocusTick();
     return updated;
   }
@@ -324,6 +340,7 @@ export class SubscriptionUseCases {
       );
     });
 
+    await this.notifyReminderSourceChanged();
     useSessionStore.getState().bumpFocusTick();
     return updated;
   }
@@ -343,6 +360,7 @@ export class SubscriptionUseCases {
         await this.scheduledRepo.deleteInConnection(conn, linkedScheduleId);
       }
     });
+    await this.notifyReminderSourceChanged();
     useSessionStore.getState().bumpFocusTick();
   }
 }

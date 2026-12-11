@@ -78,6 +78,42 @@ export class ExpoFileSystemAdapter implements FileSystemPort {
     tmp.move(dest);
   }
 
+  async getFileSize(path: string): Promise<number | null> {
+    const f = new File(path);
+    if (!f.exists) {
+      return null;
+    }
+    return typeof f.size === 'number' ? f.size : null;
+  }
+
+  async readFileInChunks(
+    path: string,
+    chunkBytes: number,
+    onChunk: (chunk: Uint8Array) => Promise<void> | void
+  ): Promise<void> {
+    const f = new File(path);
+    if (!f.exists) {
+      throw new Error(`File does not exist: ${path}`);
+    }
+    const handle = f.open();
+    try {
+      const totalSize = typeof handle.size === 'number' ? handle.size : f.size;
+      let offset = 0;
+      while (offset < totalSize) {
+        const remaining = totalSize - offset;
+        const toRead = Math.min(chunkBytes, remaining);
+        const slice = handle.readBytes(toRead);
+        if (!slice || slice.length === 0) {
+          break;
+        }
+        await onChunk(slice);
+        offset += slice.length;
+      }
+    } finally {
+      handle.close();
+    }
+  }
+
   async listFilesRecursive(dirPath: string): Promise<string[]> {
     const root = new Directory(dirPath);
     if (!root.exists) {

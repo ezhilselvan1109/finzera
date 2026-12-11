@@ -300,6 +300,13 @@ export function AccountsOverviewScreen({ navigation }: Props) {
           )}
         </GradientSurface>
 
+        <AppButton
+          testID="accounts-open-net-worth-btn"
+          title="View Net Worth Balance Sheet"
+          variant="secondary"
+          onPress={() => navigation.navigate('NetWorth')}
+        />
+
         {summary.byCurrency.some((c) => c.currencyCode !== regional.reportingCurrencyCode) ? (
           <FxConversionBanner
             testID="accounts-fx-banner"

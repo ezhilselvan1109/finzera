@@ -8,6 +8,15 @@ import { useSessionStore } from '@core/session/SessionStore';
 import type { AccountRecord } from '@features/accounts/domain/AccountPolicy';
 import { ManualFxRateSheet } from '@features/fx/components/ManualFxRateSheet';
 import {
+  AttachmentFullscreenModal,
+  type PreviewableAttachment,
+} from '@features/attachments/components/AttachmentFullscreenModal';
+import {
+  TransactionAttachmentsCard,
+  type DisplayTransactionAttachment,
+} from '@features/attachments/components/TransactionAttachmentsCard';
+import type { AttachmentWithIntegrity } from '@features/attachments/use-cases/AttachmentUseCases';
+import {
   formatRationalRateDecimal,
   resolveTransactionReportingAmount,
   type FxRateEntry,
@@ -74,15 +83,20 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [attachments, setAttachments] = useState<AttachmentWithIntegrity[]>([]);
+  const [attachmentError, setAttachmentError] = useState<string | null>(null);
+  const [previewAttachment, setPreviewAttachment] = useState<PreviewableAttachment | null>(null);
 
   const loadDetails = useCallback(async () => {
     try {
-      const { txUseCases, accountRepo, fxUseCases } = getAppContainer().ledger;
-      const [details, ratesList, accountsList] = await Promise.all([
+      const { txUseCases, accountRepo, fxUseCases, attachmentUseCases } = getAppContainer().ledger;
+      const [details, ratesList, accountsList, loadedAtts] = await Promise.all([
         txUseCases.getTransactionDetails(transactionId),
         fxUseCases.listRates(),
         accountRepo.listAll({ includeArchived: true }),
+        attachmentUseCases.listForTransaction(transactionId),
       ]);
+      setAttachments(loadedAtts);
       setTx(details.transaction);
       setActiveRefundCount(details.activeRefundCount);
       setTotalRefundedMinor(details.totalRefundedMinor);
@@ -546,6 +560,66 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
               />
             ) : null}
 
+            <TransactionAttachmentsCard
+              testID="tx-detail-attachments"
+              items={attachments.map((a): DisplayTransactionAttachment => ({
+                id: a.id,
+                fileName: a.fileName,
+                mimeType: a.mimeType,
+                fileSizeBytes: a.fileSizeBytes,
+                integrityStatus: a.integrityStatus,
+                localUri: a.localUri,
+              }))}
+              errorMessage={attachmentError}
+              onCaptureCamera={() => {
+                setAttachmentError(null);
+                void getAppContainer()
+                  .ledger.attachmentUseCases.pickCameraAndAttach(tx.id)
+                  .then((added) => {
+                    if (added) void loadDetails();
+                  })
+                  .catch((err) =>
+                    setAttachmentError(err instanceof Error ? err.message : 'Camera capture failed.')
+                  );
+              }}
+              onPickGallery={() => {
+                setAttachmentError(null);
+                void getAppContainer()
+                  .ledger.attachmentUseCases.pickGalleryAndAttach(tx.id)
+                  .then((added) => {
+                    if (added) void loadDetails();
+                  })
+                  .catch((err) =>
+                    setAttachmentError(err instanceof Error ? err.message : 'Gallery picker failed.')
+                  );
+              }}
+              onPickDocument={() => {
+                setAttachmentError(null);
+                void getAppContainer()
+                  .ledger.attachmentUseCases.pickDocumentAndAttach(tx.id)
+                  .then((added) => {
+                    if (added) void loadDetails();
+                  })
+                  .catch((err) =>
+                    setAttachmentError(err instanceof Error ? err.message : 'Document import failed.')
+                  );
+              }}
+              onPressItem={(item) => {
+                const match = attachments.find((a) => a.id === item.id);
+                if (match) {
+                  setPreviewAttachment({ ...match, txTitle: displayTitle });
+                }
+              }}
+              onRemoveItem={(item) => {
+                void getAppContainer()
+                  .ledger.attachmentUseCases.removeAttachment(item.id, true)
+                  .then(() => loadDetails())
+                  .catch((err) =>
+                    setAttachmentError(err instanceof Error ? err.message : 'Unable to remove attachment.')
+                  );
+              }}
+            />
+
             <View style={styles.actionsRow}>
               <View style={styles.actionItem}>
                 <AppButton
@@ -662,6 +736,15 @@ export function TransactionDetailsScreen({ navigation, route }: Props) {
               loadDetails().catch(() => undefined);
             }}
             onClose={() => setRecordRefundOpen(false)}
+          />
+          <AttachmentFullscreenModal
+            visible={previewAttachment !== null}
+            item={previewAttachment}
+            onClose={() => setPreviewAttachment(null)}
+            onDeleteAttachment={async (attachmentId) => {
+              await getAppContainer().ledger.attachmentUseCases.removeAttachment(attachmentId, true);
+              await loadDetails();
+            }}
           />
         </>
       ) : null}

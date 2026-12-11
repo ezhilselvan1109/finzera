@@ -30,6 +30,7 @@ export interface ScheduledDetailsSnapshot {
 
 export class ScheduledUseCases {
   private onExpensePostedHook?: (dates: readonly LocalDate[]) => Promise<void>;
+  private onReminderSourceChangedHook?: () => Promise<void>;
 
   constructor(
     private readonly txManager: TransactionManager,
@@ -44,6 +45,16 @@ export class ScheduledUseCases {
 
   registerOnExpensePostedHook(hook: (dates: readonly LocalDate[]) => Promise<void>): void {
     this.onExpensePostedHook = hook;
+  }
+
+  registerOnReminderSourceChangedHook(hook: () => Promise<void>): void {
+    this.onReminderSourceChangedHook = hook;
+  }
+
+  private async notifyReminderSourceChanged(): Promise<void> {
+    if (this.onReminderSourceChangedHook) {
+      await this.onReminderSourceChangedHook();
+    }
   }
 
   async listSchedules(options: { readonly status?: ScheduleStatus | 'ALL' } = {}): Promise<
@@ -72,6 +83,7 @@ export class ScheduledUseCases {
       const normalized = validateScheduleInput(input, accountsMap, categoriesMap);
       return this.scheduledRepo.createInConnection(conn, normalized, nowUtcIso());
     });
+    await this.notifyReminderSourceChanged();
     useSessionStore.getState().bumpFocusTick();
     return created;
   }
@@ -114,6 +126,7 @@ export class ScheduledUseCases {
         nowUtcIso()
       );
     });
+    await this.notifyReminderSourceChanged();
     useSessionStore.getState().bumpFocusTick();
     return updated;
   }
@@ -135,6 +148,7 @@ export class ScheduledUseCases {
         nowUtcIso()
       );
     });
+    await this.notifyReminderSourceChanged();
     useSessionStore.getState().bumpFocusTick();
     return updated;
   }
@@ -166,6 +180,7 @@ export class ScheduledUseCases {
         nowUtcIso()
       );
     });
+    await this.notifyReminderSourceChanged();
     useSessionStore.getState().bumpFocusTick();
     return updated;
   }
@@ -188,6 +203,7 @@ export class ScheduledUseCases {
         nowUtcIso()
       );
     });
+    await this.notifyReminderSourceChanged();
     useSessionStore.getState().bumpFocusTick();
     return updated;
   }
@@ -298,6 +314,7 @@ export class ScheduledUseCases {
     if (posted.txType === 'EXPENSE' && this.onExpensePostedHook) {
       await this.onExpensePostedHook([posted.txDate]);
     }
+    await this.notifyReminderSourceChanged();
     useSessionStore.getState().bumpFocusTick();
     return posted;
   }
@@ -310,6 +327,7 @@ export class ScheduledUseCases {
       }
       await this.scheduledRepo.deleteInConnection(conn, scheduleId);
     });
+    await this.notifyReminderSourceChanged();
     useSessionStore.getState().bumpFocusTick();
   }
 }

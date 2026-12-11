@@ -38,6 +38,8 @@ export interface DebtTotalByCurrency {
 }
 
 export class DebtUseCases {
+  private onReminderSourceChangedHook?: () => Promise<void>;
+
   constructor(
     private readonly txManager: TransactionManager,
     private readonly debtRepo: DebtRepository,
@@ -47,6 +49,16 @@ export class DebtUseCases {
     private readonly fxRateRepo: FxRateRepository,
     private readonly settingsRepo: ApplicationSettingsRepository
   ) {}
+
+  registerOnReminderSourceChangedHook(hook: () => Promise<void>): void {
+    this.onReminderSourceChangedHook = hook;
+  }
+
+  private async notifyReminderSourceChanged(): Promise<void> {
+    if (this.onReminderSourceChangedHook) {
+      await this.onReminderSourceChangedHook();
+    }
+  }
 
   async listDebts(
     options: {
@@ -156,6 +168,7 @@ export class DebtUseCases {
       return debt;
     });
 
+    await this.notifyReminderSourceChanged();
     useSessionStore.getState().bumpFocusTick();
     return created;
   }
@@ -259,6 +272,7 @@ export class DebtUseCases {
       return { debt: updatedDebt, repayment };
     });
 
+    await this.notifyReminderSourceChanged();
     useSessionStore.getState().bumpFocusTick();
     return result;
   }
@@ -379,6 +393,7 @@ export class DebtUseCases {
       return { debt: updatedDebt, repayment };
     });
 
+    await this.notifyReminderSourceChanged();
     useSessionStore.getState().bumpFocusTick();
     return result;
   }
@@ -430,6 +445,7 @@ export class DebtUseCases {
       );
     });
 
+    await this.notifyReminderSourceChanged();
     useSessionStore.getState().bumpFocusTick();
     return updatedDebt;
   }
@@ -482,6 +498,7 @@ export class DebtUseCases {
       await this.debtRepo.softDeleteDebtInConnection(conn, debt.id, nowUtc);
     });
 
+    await this.notifyReminderSourceChanged();
     useSessionStore.getState().bumpFocusTick();
   }
 

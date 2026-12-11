@@ -33,10 +33,16 @@ export interface AesGcmSealedChunk {
  * Runtime implementations MUST execute natively/JSI and NEVER fall back to
  * slow pure-JS PBKDF2 loops on the mobile JS thread.
  */
+export interface IncrementalHasher {
+  update(chunk: Uint8Array): void;
+  digest(): Uint8Array;
+}
+
 export interface NativeCryptoProvider {
   readonly providerName: string;
   randomBytes(length: number): Promise<Uint8Array>;
   sha256(data: Uint8Array): Promise<Uint8Array>;
+  createSha256Hasher?(): IncrementalHasher;
   pbkdf2HmacSha256(
     passwordUtf8: Uint8Array,
     salt: Uint8Array,

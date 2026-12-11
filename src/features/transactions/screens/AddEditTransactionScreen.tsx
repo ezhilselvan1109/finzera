@@ -22,6 +22,16 @@ import {
 } from '@features/categories/domain/CategoryPolicy';
 import { ManualFxRateSheet } from '@features/fx/components/ManualFxRateSheet';
 import {
+  AttachmentFullscreenModal,
+  type PreviewableAttachment,
+} from '@features/attachments/components/AttachmentFullscreenModal';
+import {
+  TransactionAttachmentsCard,
+  type DisplayTransactionAttachment,
+} from '@features/attachments/components/TransactionAttachmentsCard';
+import { validateAttachmentSizeBytes } from '@features/attachments/domain/AttachmentPolicy';
+import type { PickedReceiptAsset } from '@infra/storage/AttachmentStoragePort';
+import {
   calculateCrossCurrencyTransfer,
   formatRationalRateDecimal,
   resolveCurrentValuationRate,
@@ -116,6 +126,9 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
     TransferConfirmationRequirement[]
   >([]);
   const confirmedFlagsRef = useRef({ cashAdvance: false, overpayment: false });
+  const [attachments, setAttachments] = useState<DisplayTransactionAttachment[]>([]);
+  const [attachmentError, setAttachmentError] = useState<string | null>(null);
+  const [previewAttachment, setPreviewAttachment] = useState<PreviewableAttachment | null>(null);
 
   const initialDefaults: TransactionFormValues = useMemo(
     () => ({
@@ -231,6 +244,23 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
             title: tx.title ?? '',
             notes: tx.notes ?? '',
           });
+          if (isEdit && params?.transactionId) {
+            const loadedAtts = await getAppContainer().ledger.attachmentUseCases.listForTransaction(
+              params.transactionId
+            );
+            if (!cancelled) {
+              setAttachments(
+                loadedAtts.map((a) => ({
+                  id: a.id,
+                  fileName: a.fileName,
+                  mimeType: a.mimeType,
+                  fileSizeBytes: a.fileSizeBytes,
+                  integrityStatus: a.integrityStatus,
+                  localUri: a.localUri,
+                }))
+              );
+            }
+          }
         } else {
           const presetTo = activeAccounts.find((a) => a.id === params?.presetToAccountId) ?? null;
           const preferredLiquid =
@@ -662,7 +692,19 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
       if (isEdit && params?.transactionId) {
         await txUseCases.updateTransaction(params.transactionId, payload);
       } else {
-        await txUseCases.createTransaction(payload);
+        const created = await txUseCases.createTransaction(payload);
+        const pendingAssets = attachments.filter((a) => Boolean(a.pendingAsset));
+        if (pendingAssets.length > 0) {
+          const { attachmentUseCases } = getAppContainer().ledger;
+          for (const staged of pendingAssets) {
+            if (staged.pendingAsset) {
+              await attachmentUseCases.attachPickedAsset({
+                transactionId: created.id,
+                asset: staged.pendingAsset,
+              });
+            }
+          }
+        }
       }
 
       setDirty(false);
@@ -783,6 +825,67 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
         : isEdit
           ? 'Save Expense Changes'
           : 'Save Expense';
+
+  const handleAttachSource = (source: 'CAMERA' | 'GALLERY' | 'DOCUMENT') => {
+    setAttachmentError(null);
+    const { attachmentUseCases } = getAppContainer().ledger;
+    const pickerPromise =
+      source === 'CAMERA'
+        ? attachmentUseCases.captureFromCameraDraft()
+        : source === 'GALLERY'
+          ? attachmentUseCases.pickFromGalleryDraft()
+          : attachmentUseCases.pickDocumentDraft();
+
+    void pickerPromise
+      .then(async (asset: PickedReceiptAsset | null) => {
+        if (!asset) return;
+        if (isEdit && params?.transactionId) {
+          const saved = await attachmentUseCases.attachPickedAsset({
+            transactionId: params.transactionId,
+            asset,
+          });
+          setAttachments((prev) => [
+            {
+              id: saved.id,
+              fileName: saved.fileName,
+              mimeType: saved.mimeType,
+              fileSizeBytes: saved.fileSizeBytes,
+              integrityStatus: saved.integrityStatus,
+              localUri: saved.localUri,
+            },
+            ...prev,
+          ]);
+          return;
+        }
+        if (asset.fileSizeBytes !== null) {
+          validateAttachmentSizeBytes(asset.fileSizeBytes);
+        }
+        const fallbackName =
+          source === 'CAMERA'
+            ? 'Camera receipt'
+            : source === 'GALLERY'
+              ? 'Gallery receipt'
+              : 'Document';
+        const fallbackMime = source === 'DOCUMENT' ? 'application/pdf' : 'image/jpeg';
+        const tempId = `pending_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        setDirty(true);
+        setAttachments((prev) => [
+          {
+            id: tempId,
+            fileName: asset.fileName ?? fallbackName,
+            mimeType: asset.mimeType ?? fallbackMime,
+            fileSizeBytes: asset.fileSizeBytes ?? 1,
+            integrityStatus: 'PENDING',
+            localUri: asset.uri,
+            pendingAsset: asset,
+          },
+          ...prev,
+        ]);
+      })
+      .catch((err) =>
+        setAttachmentError(err instanceof Error ? err.message : 'Unable to attach receipt.')
+      );
+  };
 
   return (
     <View style={[styles.flex, { backgroundColor: tokens.colors.background }]}>
@@ -1328,6 +1431,42 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
               </View>
             </ListCard>
 
+            <TransactionAttachmentsCard
+              testID="tx-form-attachments"
+              items={attachments}
+              errorMessage={attachmentError}
+              disabled={form.submitting}
+              onCaptureCamera={() => handleAttachSource('CAMERA')}
+              onPickGallery={() => handleAttachSource('GALLERY')}
+              onPickDocument={() => handleAttachSource('DOCUMENT')}
+              onPressItem={(item) => {
+                if (item.integrityStatus !== 'PENDING' && params?.transactionId) {
+                  setPreviewAttachment({
+                    id: item.id,
+                    transactionId: params.transactionId,
+                    fileName: item.fileName,
+                    mimeType: item.mimeType,
+                    fileSizeBytes: item.fileSizeBytes,
+                    sha256Hex: 'verified',
+                    integrityStatus: item.integrityStatus,
+                    localUri: item.localUri,
+                  });
+                }
+              }}
+              onRemoveItem={(item) => {
+                if (item.pendingAsset) {
+                  setAttachments((prev) => prev.filter((x) => x.id !== item.id));
+                  return;
+                }
+                void getAppContainer()
+                  .ledger.attachmentUseCases.removeAttachment(item.id, true)
+                  .then(() => setAttachments((prev) => prev.filter((x) => x.id !== item.id)))
+                  .catch((err) =>
+                    setAttachmentError(err instanceof Error ? err.message : 'Unable to remove.')
+                  );
+              }}
+            />
+
             <AppButton
               testID="tx-save-button"
               title={ctaTitle}
@@ -1417,6 +1556,16 @@ export function AddEditTransactionScreen({ navigation, route }: Props) {
             .catch(() => undefined);
         }}
         onClose={() => setManualFxSheetOpen(false)}
+      />
+
+      <AttachmentFullscreenModal
+        visible={previewAttachment !== null}
+        item={previewAttachment}
+        onClose={() => setPreviewAttachment(null)}
+        onDeleteAttachment={async (attachmentId) => {
+          await getAppContainer().ledger.attachmentUseCases.removeAttachment(attachmentId, true);
+          setAttachments((prev) => prev.filter((x) => x.id !== attachmentId));
+        }}
       />
     </View>
   );

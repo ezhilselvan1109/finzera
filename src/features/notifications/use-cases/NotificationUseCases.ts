@@ -52,6 +52,19 @@ export interface ReminderSyncReport {
   readonly osScheduledCount: number;
 }
 
+export interface OsTriggerResyncReport {
+  readonly permissionStatus: NotificationPermissionState;
+  readonly osScheduledCount: number;
+}
+
+interface PlannedOsAlert {
+  readonly title: string;
+  readonly body: string;
+  readonly triggerDate: Date;
+  readonly route: AllowedNotificationRoute;
+  readonly params: Record<string, unknown>;
+}
+
 function buildLocalTriggerDate(localDate: LocalDate, timeHHmm = '09:00'): Date {
   const [y, m, d] = localDate.split('-').map(Number);
   const [hh, mm] = timeHHmm.split(':').map(Number);
@@ -207,45 +220,7 @@ export class NotificationUseCases {
 
     let inboxCreatedCount = 0;
 
-    interface PlannedOsAlert {
-      readonly title: string;
-      readonly body: string;
-      readonly triggerDate: Date;
-      readonly route: AllowedNotificationRoute;
-      readonly params: Record<string, unknown>;
-    }
-    const osAlerts: PlannedOsAlert[] = [];
-
     await this.txManager.runInTransaction(async (conn) => {
-      // 1. Scheduled transaction OS reminders (Inbox entries created by ProcessDueSchedulesUseCase)
-      if (notifPrefs.scheduledRemindersEnabled) {
-        for (const sch of activeSchedules) {
-          if (sch.accountIsArchived || sch.toAccountIsArchived || sch.categoryIsArchived) {
-            continue;
-          }
-          const notifyDate =
-            sch.reminderDaysBefore > 0
-              ? addDaysToLocalDate(sch.nextDueDate, -sch.reminderDaysBefore)
-              : sch.nextDueDate;
-          const triggerAt = buildLocalTriggerDate(notifyDate, '09:00');
-          if (triggerAt.getTime() > nowMs) {
-            const amountText = hideAmounts
-              ? 'Scheduled item'
-              : formatMinorUnits(sch.amountMinor, sch.currencyCode);
-            osAlerts.push({
-              title: `Upcoming schedule: ${sch.title}`,
-              body: hideAmounts
-                ? `"${sch.title}" is due on ${sch.nextDueDate}. Open Finzera to view details.`
-                : `"${sch.title}" (${amountText}) is due on ${sch.nextDueDate}.`,
-              triggerDate: triggerAt,
-              route: 'ScheduledTransactions',
-              params: { scheduleId: sch.id },
-            });
-          }
-        }
-      }
-
-      // 2. Credit Card Due Date alerts (3-day lead window)
       if (notifPrefs.creditCardRemindersEnabled) {
         for (const card of allAccounts) {
           if (card.accountType !== 'CREDIT_CARD' || !card.dueDay || card.outstandingMinor <= 0) {
@@ -274,27 +249,9 @@ export class NotificationUseCases {
             );
             if (created) inboxCreatedCount += 1;
           }
-
-          const notifyDate = addDaysToLocalDate(nextDue, -3);
-          const triggerAt = buildLocalTriggerDate(
-            notifyDate < referenceDate ? nextDue : notifyDate,
-            '09:00'
-          );
-          if (triggerAt.getTime() > nowMs) {
-            osAlerts.push({
-              title: `Credit card due: ${card.name}`,
-              body: hideAmounts
-                ? `Upcoming credit card payment on ${nextDue}.`
-                : `Payment for ${card.name} (${amtText}) is due on ${nextDue}.`,
-              triggerDate: triggerAt,
-              route: 'AccountDetails',
-              params: { accountId: card.id },
-            });
-          }
         }
       }
 
-      // 3. Debt Due Date reminders (1-day lead window + exact due day)
       if (notifPrefs.debtRemindersEnabled) {
         for (const debt of activeDebts) {
           if (!debt.dueDate) continue;
@@ -323,23 +280,9 @@ export class NotificationUseCases {
             );
             if (created) inboxCreatedCount += 1;
           }
-
-          const triggerAt = buildLocalTriggerDate(debt.dueDate, '09:00');
-          if (triggerAt.getTime() > nowMs) {
-            osAlerts.push({
-              title: `Debt due reminder: ${debt.contactName}`,
-              body: hideAmounts
-                ? `Open Finzera to review debt with ${debt.contactName}.`
-                : `${amtText} due on ${debt.dueDate} (${debt.contactName}).`,
-              triggerDate: triggerAt,
-              route: 'DebtDetails',
-              params: { debtId: debt.id },
-            });
-          }
         }
       }
 
-      // 4. Subscription Renewal alerts
       if (notifPrefs.subscriptionRemindersEnabled) {
         for (const sub of activeSubscriptions) {
           const daysLeft = daysBetweenLocalDates(referenceDate, sub.nextBillingDate);
@@ -364,27 +307,236 @@ export class NotificationUseCases {
             );
             if (created) inboxCreatedCount += 1;
           }
-
-          const notifyDate =
-            sub.reminderDaysBefore > 0
-              ? addDaysToLocalDate(sub.nextBillingDate, -sub.reminderDaysBefore)
-              : sub.nextBillingDate;
-          const triggerAt = buildLocalTriggerDate(notifyDate, '09:00');
-          if (triggerAt.getTime() > nowMs) {
-            osAlerts.push({
-              title: `Subscription renewal: ${sub.serviceName}`,
-              body: hideAmounts
-                ? `${sub.serviceName} renewal scheduled for ${sub.nextBillingDate}.`
-                : `${sub.serviceName} (${amtText}) bills on ${sub.nextBillingDate}.`,
-              triggerDate: triggerAt,
-              route: 'Subscriptions',
-              params: { subscriptionId: sub.id },
-            });
-          }
         }
       }
     });
 
+    const osAlerts = this.collectPlannedOsAlerts({
+      notifPrefs,
+      hideAmounts,
+      referenceDate,
+      nowMs,
+      activeSchedules,
+      allAccounts,
+      activeDebts,
+      activeSubscriptions,
+    });
+
+    const osScheduledCount = await this.schedulePlannedOsAlertsOnPort(
+      osAlerts,
+      notifPrefs,
+      permissionStatus
+    );
+
+    if (inboxCreatedCount > 0) {
+      useSessionStore.getState().bumpFocusTick();
+    }
+
+    Logger.info('Notifications', 'Reminder reconciliation finished cleanly', {
+      permissionStatus,
+      inboxCreatedCount,
+      osScheduledCount,
+    });
+
+    return {
+      permissionStatus,
+      inboxCreatedCount,
+      osScheduledCount,
+    };
+  }
+
+  /**
+   * Rule 15: Lightweight immediate OS reminder resynchronization triggered by
+   * in-app mutations (schedules, debts, subscriptions, credit cards / accounts).
+   * Cancels stale triggers and reschedules future alerts cleanly WITHOUT
+   * inserting or duplicating Inbox rows.
+   */
+  async rescheduleOsTriggersOnly(params: {
+    readonly referenceDate?: LocalDate;
+    readonly nowMs?: number;
+    readonly permissionOverride?: NotificationPermissionState;
+  } = {}): Promise<OsTriggerResyncReport> {
+    try {
+      const referenceDate = params.referenceDate ?? todayLocalDate();
+      const nowMs = params.nowMs ?? Date.now();
+
+      const [
+        notifPrefs,
+        appPrefs,
+        activeSchedules,
+        allAccounts,
+        activeDebts,
+        activeSubscriptions,
+      ] = await Promise.all([
+        this.loadPreferences(),
+        this.settingsRepo.loadPreferences(),
+        this.scheduledRepo.listAll({ status: 'ACTIVE' }),
+        this.accountRepo.listAll({ includeArchived: false }),
+        this.debtRepo.listDebts({ status: 'ACTIVE_ONLY' }),
+        this.subscriptionRepo.listAll({ status: 'ACTIVE' }),
+      ]);
+
+      const permissionStatus =
+        params.permissionOverride ?? (await this.notificationPort.getPermissionStatusAsync());
+      const hideAmounts =
+        (useSessionStore.getState().hideBalancesSessionOverride ??
+          appPrefs.security.hideBalances) === true;
+
+      const osAlerts = this.collectPlannedOsAlerts({
+        notifPrefs,
+        hideAmounts,
+        referenceDate,
+        nowMs,
+        activeSchedules,
+        allAccounts,
+        activeDebts,
+        activeSubscriptions,
+      });
+
+      const osScheduledCount = await this.schedulePlannedOsAlertsOnPort(
+        osAlerts,
+        notifPrefs,
+        permissionStatus
+      );
+      return { permissionStatus, osScheduledCount };
+    } catch (err) {
+      Logger.warn('Notifications', 'Inline OS trigger resync skipped safely.', {
+        reason: err instanceof Error ? err.message : 'unknown',
+      });
+      return { permissionStatus: 'denied', osScheduledCount: 0 };
+    }
+  }
+
+  private collectPlannedOsAlerts(params: {
+    readonly notifPrefs: NotificationPreferences;
+    readonly hideAmounts: boolean;
+    readonly referenceDate: LocalDate;
+    readonly nowMs: number;
+    readonly activeSchedules: readonly import('@features/scheduled/domain/RecurrencePolicy').ScheduledTransactionRecord[];
+    readonly allAccounts: readonly import('@features/accounts/domain/AccountPolicy').AccountRecord[];
+    readonly activeDebts: readonly import('@features/debts/domain/DebtPolicy').DebtRecord[];
+    readonly activeSubscriptions: readonly import('@features/subscriptions/domain/SubscriptionPolicy').SubscriptionRecord[];
+  }): PlannedOsAlert[] {
+    const {
+      notifPrefs,
+      hideAmounts,
+      referenceDate,
+      nowMs,
+      activeSchedules,
+      allAccounts,
+      activeDebts,
+      activeSubscriptions,
+    } = params;
+    const osAlerts: PlannedOsAlert[] = [];
+
+    if (notifPrefs.scheduledRemindersEnabled) {
+      for (const sch of activeSchedules) {
+        if (sch.accountIsArchived || sch.toAccountIsArchived || sch.categoryIsArchived) {
+          continue;
+        }
+        const notifyDate =
+          sch.reminderDaysBefore > 0
+            ? addDaysToLocalDate(sch.nextDueDate, -sch.reminderDaysBefore)
+            : sch.nextDueDate;
+        const triggerAt = buildLocalTriggerDate(notifyDate, '09:00');
+        if (triggerAt.getTime() > nowMs) {
+          const amountText = hideAmounts
+            ? 'Scheduled item'
+            : formatMinorUnits(sch.amountMinor, sch.currencyCode);
+          osAlerts.push({
+            title: `Upcoming schedule: ${sch.title}`,
+            body: hideAmounts
+              ? `"${sch.title}" is due on ${sch.nextDueDate}. Open Finzera to view details.`
+              : `"${sch.title}" (${amountText}) is due on ${sch.nextDueDate}.`,
+            triggerDate: triggerAt,
+            route: 'ScheduledTransactions',
+            params: { scheduleId: sch.id },
+          });
+        }
+      }
+    }
+
+    if (notifPrefs.creditCardRemindersEnabled) {
+      for (const card of allAccounts) {
+        if (card.accountType !== 'CREDIT_CARD' || !card.dueDay || card.outstandingMinor <= 0) {
+          continue;
+        }
+        const nextDue = computeNextMonthlyDueDate(referenceDate, card.dueDay);
+        const notifyDate = addDaysToLocalDate(nextDue, -3);
+        const triggerAt = buildLocalTriggerDate(
+          notifyDate < referenceDate ? nextDue : notifyDate,
+          '09:00'
+        );
+        if (triggerAt.getTime() > nowMs) {
+          const amtText = hideAmounts
+            ? 'Balance hidden'
+            : formatMinorUnits(card.outstandingMinor, card.currencyCode);
+          osAlerts.push({
+            title: `Credit card due: ${card.name}`,
+            body: hideAmounts
+              ? `Upcoming credit card payment on ${nextDue}.`
+              : `Payment for ${card.name} (${amtText}) is due on ${nextDue}.`,
+            triggerDate: triggerAt,
+            route: 'AccountDetails',
+            params: { accountId: card.id },
+          });
+        }
+      }
+    }
+
+    if (notifPrefs.debtRemindersEnabled) {
+      for (const debt of activeDebts) {
+        if (!debt.dueDate) continue;
+        const triggerAt = buildLocalTriggerDate(debt.dueDate, '09:00');
+        if (triggerAt.getTime() > nowMs) {
+          const amtText = hideAmounts
+            ? 'Balance hidden'
+            : formatMinorUnits(debt.remainingMinor, debt.currencyCode);
+          osAlerts.push({
+            title: `Debt due reminder: ${debt.contactName}`,
+            body: hideAmounts
+              ? `Open Finzera to review debt with ${debt.contactName}.`
+              : `${amtText} due on ${debt.dueDate} (${debt.contactName}).`,
+            triggerDate: triggerAt,
+            route: 'DebtDetails',
+            params: { debtId: debt.id },
+          });
+        }
+      }
+    }
+
+    if (notifPrefs.subscriptionRemindersEnabled) {
+      for (const sub of activeSubscriptions) {
+        const notifyDate =
+          sub.reminderDaysBefore > 0
+            ? addDaysToLocalDate(sub.nextBillingDate, -sub.reminderDaysBefore)
+            : sub.nextBillingDate;
+        const triggerAt = buildLocalTriggerDate(notifyDate, '09:00');
+        if (triggerAt.getTime() > nowMs) {
+          const amtText = hideAmounts
+            ? 'Amount hidden'
+            : formatMinorUnits(sub.amountMinor, sub.currencyCode);
+          osAlerts.push({
+            title: `Subscription renewal: ${sub.serviceName}`,
+            body: hideAmounts
+              ? `${sub.serviceName} renewal scheduled for ${sub.nextBillingDate}.`
+              : `${sub.serviceName} (${amtText}) bills on ${sub.nextBillingDate}.`,
+            triggerDate: triggerAt,
+            route: 'Subscriptions',
+            params: { subscriptionId: sub.id },
+          });
+        }
+      }
+    }
+
+    return osAlerts;
+  }
+
+  private async schedulePlannedOsAlertsOnPort(
+    osAlerts: readonly PlannedOsAlert[],
+    notifPrefs: NotificationPreferences,
+    permissionStatus: NotificationPermissionState
+  ): Promise<number> {
     let osScheduledCount = 0;
     await this.notificationPort.cancelAllScheduledAsync();
 
@@ -413,20 +565,6 @@ export class NotificationUseCases {
       }
     }
 
-    if (inboxCreatedCount > 0) {
-      useSessionStore.getState().bumpFocusTick();
-    }
-
-    Logger.info('Notifications', 'Reminder reconciliation finished cleanly', {
-      permissionStatus,
-      inboxCreatedCount,
-      osScheduledCount,
-    });
-
-    return {
-      permissionStatus,
-      inboxCreatedCount,
-      osScheduledCount,
-    };
+    return osScheduledCount;
   }
 }

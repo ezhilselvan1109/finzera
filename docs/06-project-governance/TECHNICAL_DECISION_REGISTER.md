@@ -4,7 +4,7 @@
 > **Step:** Step 03 — Feature-Wise Implementation Planning (Ratified Technical Decisions)  
 > **Governance Rule:** Decisions marked `CLOSED — OWNER APPROVED` were explicitly approved by the product owner on **2026-12-09**. Step 04 foundation setup awaits separate explicit authorization.  
 > **Related Register:** [OPEN_DECISIONS.md](./OPEN_DECISIONS.md) · [foundation-analysis.md](../04-technical-architecture/foundation-analysis.md)  
-> **Last Updated:** 2026-12-10  
+> **Last Updated:** 2026-12-11  
 
 ---
 
@@ -227,3 +227,13 @@ Verified conflict-free against `OD-006`–`OD-016` and `OD-P5-01`–`OD-P5-04`:
 - **`OD-P6-03` (Scheduled Auto-Post Time & FX):** **APPROVED** — Auto-posting uses `09:00` local time preserving occurrence date, native account currency, immutable occurrence identity (`ux_tx_scheduled_occurrence`), and `OD-015` catch-up policy (`<= 12` silent auto-post, `> 12` confirmation modal), never fabricating missing `1:1` FX snapshots.
 - **`OD-P6-04` (Subscription Normalization & Schedule Coupling):** **APPROVED** — Normalize weekly/monthly/yearly costs via `BigInt`/`roundHalfUpBigInt` into `reportingCurrencyCode`, show native amounts + unavailable FX banner cleanly, pause linked schedules on pause, prompt confirmation before stopping linked schedules on cancel, and prevent duplicate payment creation.
 - **`OD-P6-05` (Local Notifications & Permissions):** **APPROVED** — Integrate `expo-notifications` SDK 55 local-only (zero FCM/remote push per `OD-008`), degrade gracefully when Android permission is denied without blocking the in-app Inbox, and reschedule/cancel OS triggers whenever source records pause, settle, cancel, or delete.
+
+---
+
+## 7. `PHASE-07` Implementation Decisions (`OD-P7-01` – `OD-P7-04` & `Rule 15`, `APPROVED 2026-12-11`)
+
+- **`OD-P7-01` (Savings Goals Currency & Account Coupling):** **APPROVED — Option A** (Preserve `v2` schema, no `MIG-003`; derive goal currency from `linked_account_id` or `reportingCurrencyCode`; `BR-FIN-017` earmarked savings non-expense/non-income tracking).
+- **`OD-P7-02` (Receipt Attachment Picker):** **APPROVED — Option A** (Install Expo SDK 55 `expo-image-picker` and `expo-document-picker` with CNG Android permissions for camera, gallery, and PDF/document selection into app-private `attachments/` storage).
+- **`OD-P7-03` (Analytics & Net Worth Multi-Currency Rules):** **APPROVED — Option A** (Enforce `OD-016` and `BR-FIN-018` strictly: historical tx-date FX snapshots for analytics, current valuation FX for Net Worth, zero `1:1` fallback, unavailable consolidated headline + native subtotals when FX is missing, savings goals not double-counted).
+- **`OD-P7-04` (Report Export Privacy):** **APPROVED — Privacy-First Policy** (Default masked monetary values when Hide Balances is enabled, unmasked only after explicit confirmation warning; CSV/XLSX formula-injection escaping `=`, `+`, `-`, `@`; zero logging of exported monetary values).
+- **`Rule 15` (Inline OS Notification Resync):** **INCLUDED** (Resynchronize OS notification triggers immediately after in-app `ScheduledUseCases`, `DebtUseCases`, `SubscriptionUseCases`, and `AccountUseCases` mutations without duplicating historical Inbox rows).

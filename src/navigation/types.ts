@@ -66,4 +66,13 @@ export type RootStackParamList = {
   DayView: { date?: LocalDate } | undefined;
   Subscriptions: undefined;
   Notifications: undefined;
+  ReceiptsVault: undefined;
+  SavingsGoals: undefined;
+  NetWorth: undefined;
+  DetailedReports:
+    | {
+        initialPeriodMode?: 'DAY' | 'WEEK' | 'MONTH' | 'YEAR' | 'CUSTOM';
+        initialReferenceDate?: LocalDate;
+      }
+    | undefined;
 };

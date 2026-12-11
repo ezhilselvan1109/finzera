@@ -10,4 +10,10 @@ export interface FileSystemPort {
   copyDirectoryRecursive?(fromDir: string, toDir: string): Promise<void>;
   readBytes?(path: string): Promise<Uint8Array>;
   writeBytesAtomic?(path: string, bytes: Uint8Array): Promise<void>;
+  getFileSize?(path: string): Promise<number | null>;
+  readFileInChunks?(
+    path: string,
+    chunkBytes: number,
+    onChunk: (chunk: Uint8Array) => Promise<void> | void
+  ): Promise<void>;
 }
