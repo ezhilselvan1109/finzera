@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { ZodType } from 'zod';
 
 export type FieldErrors<T extends Record<string, unknown>> = Partial<Record<keyof T, string>>;
@@ -14,6 +14,8 @@ export function useControlledForm<T extends Record<string, unknown>>(
   const [errors, setErrors] = useState<FieldErrors<T>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const initialValuesRef = useRef(initialValues);
+  initialValuesRef.current = initialValues;
 
   const setField = useCallback(<K extends keyof T>(field: K, value: T[K]) => {
     setValues((prev) => ({ ...prev, [field]: value }));
@@ -26,11 +28,11 @@ export function useControlledForm<T extends Record<string, unknown>>(
     setSubmitError(null);
   }, []);
 
-  const resetForm = useCallback((nextValues: T = initialValues) => {
-    setValues(nextValues);
+  const resetForm = useCallback((nextValues?: T) => {
+    setValues(nextValues ?? initialValuesRef.current);
     setErrors({});
     setSubmitError(null);
-  }, [initialValues]);
+  }, []);
 
   const validateAll = useCallback((): T | null => {
     const parsed = schema.safeParse(values);

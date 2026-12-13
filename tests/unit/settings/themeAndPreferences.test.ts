@@ -23,6 +23,7 @@ import { parseLocalDate } from '@core/domain/LocalDate';
 import { toMoneyMinorUnits } from '@core/domain/MoneyMinorUnits';
 import { SecurityError } from '@core/errors/AppError';
 import { useSessionStore } from '@core/session/SessionStore';
+import { DATABASE_MIGRATIONS } from '@database/migrations';
 import type { SecureKeyStorePort } from '@database/types';
 import { QuickCryptoProvider } from '@infra/crypto/QuickCryptoProvider';
 import type { FileSystemPort } from '@infra/storage/FileSystemPort';
@@ -108,7 +109,7 @@ describe('AppContainer, Theme Tokens, Persistence & Regional Formatters (TC-FND-
         },
       });
 
-      expect(container.schemaVersion).toBe(2);
+      expect(container.schemaVersion).toBe(DATABASE_MIGRATIONS.length);
       expect(container.sqlCipherVersion).toBe('4.6.1 test');
       expect(container.ledger.categoryUseCases).toBeDefined();
 

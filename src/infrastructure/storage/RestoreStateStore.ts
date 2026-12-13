@@ -98,8 +98,32 @@ export class RestoreStateStore {
     await this.markRollbackPending(marker).catch(() => undefined);
     await this.fs.copyFile(marker.safetyDbPath, marker.liveDbPath);
     await this.deleteDbSidecars(marker.liveDbPath);
+    if (marker.attachmentsRootDir) {
+      await this.fs.deleteDirectoryIfExists?.(marker.attachmentsRootDir).catch(() => undefined);
+      if (
+        marker.safetyAttachmentsDir &&
+        (await this.fs.exists(marker.safetyAttachmentsDir)) &&
+        this.fs.copyDirectoryRecursive
+      ) {
+        await this.fs.copyDirectoryRecursive(
+          marker.safetyAttachmentsDir,
+          marker.attachmentsRootDir
+        );
+      }
+    }
     await this.fs.deleteFileIfExists(this.markerPath);
     return 'ROLLED_BACK';
+  }
+
+  async clearCompletedRestore(marker: RestoreMarkerState): Promise<void> {
+    await this.fs.deleteFileIfExists(this.markerPath).catch(() => undefined);
+    await this.fs.deleteFileIfExists(marker.safetyDbPath).catch(() => undefined);
+    if (marker.safetyAttachmentsDir && this.fs.deleteDirectoryIfExists) {
+      await this.fs.deleteDirectoryIfExists(marker.safetyAttachmentsDir).catch(() => undefined);
+    }
+    if (marker.safetyDirPath && this.fs.deleteDirectoryIfExists) {
+      await this.fs.deleteDirectoryIfExists(marker.safetyDirPath).catch(() => undefined);
+    }
   }
 
   private async deleteDbSidecars(dbPath: string): Promise<void> {

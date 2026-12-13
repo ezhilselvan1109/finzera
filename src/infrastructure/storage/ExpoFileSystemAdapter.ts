@@ -1,5 +1,5 @@
 import { Directory, File } from 'expo-file-system';
-import type { FileSystemPort } from './FileSystemPort';
+import type { ChunkedFileWriter, FileSystemPort } from './FileSystemPort';
 
 export class ExpoFileSystemAdapter implements FileSystemPort {
   async exists(path: string): Promise<boolean> {
@@ -147,5 +147,46 @@ export class ExpoFileSystemAdapter implements FileSystemPort {
       }
       await this.copyFile(`${normFrom}/${rel}`, targetFilePath);
     }
+  }
+
+  async openChunkWriter(path: string): Promise<ChunkedFileWriter> {
+    const tmpPath = `${path}.tmp`;
+    const tmp = new File(tmpPath);
+    if (tmp.exists) {
+      tmp.delete();
+    }
+    tmp.create({ intermediates: true, overwrite: true });
+    const handle = tmp.open();
+    let finalized = false;
+
+    return {
+      async write(bytes: Uint8Array): Promise<void> {
+        if (bytes.length > 0) {
+          handle.writeBytes(bytes);
+        }
+      },
+      async commit(): Promise<void> {
+        if (finalized) return;
+        finalized = true;
+        handle.close();
+        const dest = new File(path);
+        if (dest.exists) {
+          dest.delete();
+        }
+        tmp.move(dest);
+      },
+      async abort(): Promise<void> {
+        if (finalized) return;
+        finalized = true;
+        try {
+          handle.close();
+        } catch {
+          // ignore handle close failure on abort
+        }
+        if (tmp.exists) {
+          tmp.delete();
+        }
+      },
+    };
   }
 }

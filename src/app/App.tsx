@@ -1,5 +1,6 @@
 import React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import './tasks/autoBackupBackgroundTask';
 import { RootNavigator } from '@navigation/RootNavigator';
 import { ErrorBoundary } from '@shared/components';
 import { ThemeProvider } from '@theme/theme';

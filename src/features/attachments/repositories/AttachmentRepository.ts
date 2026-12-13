@@ -144,6 +144,18 @@ export class AttachmentRepository {
     }));
   }
 
+  async listAllActive(conn?: SQLiteConnection): Promise<AttachmentRecord[]> {
+    const client = conn ?? this.db;
+    const rows = await client.getAllAsync<AttachmentRow>(
+      `SELECT id, transaction_id, relative_path, file_name, mime_type, file_size_bytes,
+              sha256_hex, deleted_at_utc, created_at_utc
+       FROM attachments
+       WHERE deleted_at_utc IS NULL
+       ORDER BY created_at_utc DESC;`
+    );
+    return rows.map(mapAttachment);
+  }
+
   async listActiveRelativePaths(conn?: SQLiteConnection): Promise<Set<string>> {
     const client = conn ?? this.db;
     const rows = await client.getAllAsync<{ relative_path: string }>(

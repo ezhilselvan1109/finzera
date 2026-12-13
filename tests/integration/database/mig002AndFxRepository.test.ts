@@ -8,6 +8,8 @@ import {
   DATABASE_MIGRATIONS,
   migration0001InitialV1Schema,
 } from '@database/migrations';
+
+const MIGRATIONS_V1_V2 = DATABASE_MIGRATIONS.slice(0, 2);
 import type { DatabaseMigration } from '@database/migrations/types';
 import { FxRateRepository } from '@features/fx/repositories/FxRateRepository';
 import { ApplicationSettingsRepository } from '@features/settings/repositories/ApplicationSettingsRepository';
@@ -18,7 +20,7 @@ describe('MIG-002 Schema Upgrade & FxRateRepository (TSK-0505-01, TC-FND-003)', 
     const db = new NodeSQLiteConnection(':memory:');
     try {
       const txManager = new TransactionManager(db);
-      const runner = new MigrationRunner(db, txManager, DATABASE_MIGRATIONS);
+      const runner = new MigrationRunner(db, txManager, MIGRATIONS_V1_V2);
 
       const finalVersion = await runner.runPendingMigrations();
       expect(finalVersion).toBe(2);
@@ -120,7 +122,7 @@ describe('MIG-002 Schema Upgrade & FxRateRepository (TSK-0505-01, TC-FND-003)', 
 
       // Now apply real MIG-002 -> preserves historical data and backfills TRANSFER destination leg
       const cleaned: string[] = [];
-      const realRunner = new MigrationRunner(db, txManager, DATABASE_MIGRATIONS, {
+      const realRunner = new MigrationRunner(db, txManager, MIGRATIONS_V1_V2, {
         async createPreMigrationBackup() {
           await db.exportConsistentSnapshotAsync(snapPathReal);
           return snapPathReal;
@@ -162,7 +164,7 @@ describe('MIG-002 Schema Upgrade & FxRateRepository (TSK-0505-01, TC-FND-003)', 
     const db = new NodeSQLiteConnection(':memory:');
     try {
       const txManager = new TransactionManager(db);
-      const runner = new MigrationRunner(db, txManager, DATABASE_MIGRATIONS);
+      const runner = new MigrationRunner(db, txManager, MIGRATIONS_V1_V2);
       await runner.runPendingMigrations();
 
       const repo = new FxRateRepository(db, txManager);

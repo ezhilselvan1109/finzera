@@ -40,14 +40,14 @@ const SLIDES: ReadonlyArray<ValueSlide> = [
     icon: 'database',
     title: 'Encrypted Portability Ready',
     description:
-      'Your local ledger stays portable via client-side encrypted .fzbak backup workflows arriving in PHASE-08.',
+      'Your local ledger stays portable via client-side FZBAK1 600k-PBKDF2 encrypted backups, Drive AppData sync, and spreadsheet import/export.',
   },
 ];
 
 export function OnboardingWelcomeScreen({ navigation }: Props) {
   const { tokens } = useAppTheme();
   const [slideIndex, setSlideIndex] = useState(0);
-  const [restoreHintOpen, setRestoreHintOpen] = useState(false);
+  const [restoreHintOpen] = useState(false);
 
   const currentSlide = SLIDES[slideIndex] ?? SLIDES[0];
 
@@ -159,10 +159,10 @@ export function OnboardingWelcomeScreen({ navigation }: Props) {
         {restoreHintOpen ? (
           <StateBanner
             kind="info"
-            title="Backup Restore Entry Point"
-            description="Encrypted .fzbak & Google Drive restore workflows activate in PHASE-08. You can inspect vault health now in Vault Diagnostics."
-            actionLabel="Open Diagnostics"
-            onAction={() => navigation.navigate('RecoveryDiagnostics', { errorMessage: null })}
+            title="Restore Encrypted .fzbak or Google Drive Vault"
+            description="Restore an existing encrypted backup before creating a new vault, or inspect SQLCipher vault diagnostics first."
+            actionLabel="Open Restore Wizard"
+            onAction={() => navigation.navigate('Restore')}
           />
         ) : null}
 
@@ -176,7 +176,7 @@ export function OnboardingWelcomeScreen({ navigation }: Props) {
             testID="onboarding-restore-shortcut-btn"
             title="Restore Existing Backup"
             variant="secondary"
-            onPress={() => setRestoreHintOpen(true)}
+            onPress={() => navigation.navigate('Restore')}
           />
         </View>
       </PageSurface>

@@ -356,6 +356,14 @@ export function SecurityAndPrivacyScreen({ navigation }: Props) {
           )}
         </ListCard>
 
+        <SettingsRow
+          icon="shield"
+          title="View Full Security Activity Log"
+          subtitle="Filter authentication, backup, restore, and data portability events"
+          testID="security-full-log-row"
+          onPress={() => navigation.navigate('SecurityActivityLog')}
+        />
+
         <SectionHeader title="Danger Zone" />
         <SettingsRow
           icon="trash"

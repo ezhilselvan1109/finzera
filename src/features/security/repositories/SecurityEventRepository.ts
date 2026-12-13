@@ -10,7 +10,18 @@ export type SecurityEventType =
   | 'UNLOCK_FAILED'
   | 'LOCKOUT_TRIGGERED'
   | 'LOCAL_WIPE_RESET'
-  | 'BACKUP_KEY_UPDATED';
+  | 'BACKUP_KEY_UPDATED'
+  | 'BACKUP_CREATED'
+  | 'BACKUP_FAILED'
+  | 'AUTO_BACKUP_SKIPPED'
+  | 'RESTORE_STARTED'
+  | 'RESTORE_COMPLETED'
+  | 'RESTORE_ROLLED_BACK'
+  | 'RESTORE_FAILED'
+  | 'DATA_EXPORTED'
+  | 'DATA_IMPORTED'
+  | 'GOOGLE_DRIVE_CONNECTED'
+  | 'GOOGLE_DRIVE_DISCONNECTED';
 
 export interface SecurityEventRecord {
   readonly id: string;

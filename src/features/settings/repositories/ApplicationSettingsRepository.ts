@@ -16,6 +16,34 @@ const REGIONAL_PREFS_KEY = 'regional_preferences_v1';
 const SECURITY_PREFS_KEY = 'security_preferences_v1';
 const ONBOARDING_COMPLETED_KEY = 'onboarding_completed';
 const FX_REFRESH_METADATA_KEY = 'fx_refresh_metadata_v1';
+const BACKUP_SCHEDULE_PREFS_KEY = 'backup_schedule_prefs_v1';
+const LAST_LOCAL_MUTATION_UTC_KEY = 'last_local_mutation_utc_v1';
+
+export type BackupScheduleFrequency = 'OFF' | 'DAILY' | 'WEEKLY';
+
+export interface BackupSchedulePreferences {
+  readonly autoBackupEnabled: boolean;
+  readonly frequency: BackupScheduleFrequency;
+  readonly wifiOnly: boolean;
+  readonly includeAttachments: boolean;
+  readonly preferredWindowLabel: string;
+}
+
+export const DEFAULT_BACKUP_SCHEDULE_PREFERENCES: BackupSchedulePreferences = {
+  autoBackupEnabled: false,
+  frequency: 'OFF',
+  wifiOnly: true,
+  includeAttachments: true,
+  preferredWindowLabel: 'Preferred Window (Best-Effort)',
+};
+
+const backupSchedulePrefsSchema = z.object({
+  autoBackupEnabled: z.boolean().default(false),
+  frequency: z.enum(['OFF', 'DAILY', 'WEEKLY']).default('OFF'),
+  wifiOnly: z.boolean().default(true),
+  includeAttachments: z.boolean().default(true),
+  preferredWindowLabel: z.string().min(1).default('Preferred Window (Best-Effort)'),
+});
 
 export type FxRefreshStatus = 'NEVER' | 'SUCCESS' | 'FAILED' | 'OFFLINE';
 
@@ -311,5 +339,50 @@ export class ApplicationSettingsRepository extends BaseRepository {
     }
     await this.setSettingJson(FX_REFRESH_METADATA_KEY, validated.data);
     return validated.data;
+  }
+
+  async loadBackupSchedulePreferences(): Promise<BackupSchedulePreferences> {
+    const raw = await this.getSettingJson(BACKUP_SCHEDULE_PREFS_KEY);
+    if (!raw) {
+      return DEFAULT_BACKUP_SCHEDULE_PREFERENCES;
+    }
+    try {
+      const parsed = backupSchedulePrefsSchema.safeParse(JSON.parse(raw));
+      return parsed.success ? parsed.data : DEFAULT_BACKUP_SCHEDULE_PREFERENCES;
+    } catch {
+      return DEFAULT_BACKUP_SCHEDULE_PREFERENCES;
+    }
+  }
+
+  async saveBackupSchedulePreferences(
+    next: Partial<BackupSchedulePreferences>
+  ): Promise<BackupSchedulePreferences> {
+    const current = await this.loadBackupSchedulePreferences();
+    const merged = { ...current, ...next };
+    const validated = backupSchedulePrefsSchema.safeParse(merged);
+    if (!validated.success) {
+      throw new ValidationError(
+        validated.error.issues[0]?.message ?? 'Invalid backup schedule preferences.'
+      );
+    }
+    await this.setSettingJson(BACKUP_SCHEDULE_PREFS_KEY, validated.data);
+    return validated.data;
+  }
+
+  async getLastLocalMutationUtc(): Promise<string | null> {
+    const raw = await this.getSettingJson(LAST_LOCAL_MUTATION_UTC_KEY);
+    if (!raw) {
+      return null;
+    }
+    try {
+      const parsed = JSON.parse(raw) as unknown;
+      return typeof parsed === 'string' && parsed.length > 0 ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async setLastLocalMutationUtc(isoUtc: string): Promise<void> {
+    await this.setSettingJson(LAST_LOCAL_MUTATION_UTC_KEY, isoUtc);
   }
 }

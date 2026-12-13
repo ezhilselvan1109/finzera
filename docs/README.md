@@ -1,17 +1,17 @@
 # Finzera — Project Documentation Index
 
 > **Project:** Finzera — Personal Finance & Expense Management Application  
-> **Current Phase:** **Step 04 Execution — `PHASE-00` through `PHASE-07` `COMPLETED` (`TSK-0000-01`–`TSK-2001-01`) + `Rule 15` · Awaiting `PHASE-08` Authorization**  
-> **Documentation Status:** **Step 01, Step 02 & Step 03 COMPLETE (`18/18` Gates); `PHASE-00` through `PHASE-07` (`60` Tasks) Executed**  
+> **Current Phase:** **Step 04 Execution — `PHASE-00` through `PHASE-08` `COMPLETED` (`51/51` Features · `67/67` Tasks)**  
+> **Documentation Status:** **Step 01, Step 02 & Step 03 COMPLETE (`18/18` Gates); `PHASE-00` through `PHASE-08` (`67` Tasks) Executed**  
 > **Repository Branch:** `dev` (`D:\learning\finzera`)  
 > **Reference Foundation:** `D:\learning\RUVILO` (**ANALYZED** — read-only)  
-> **Last Updated:** 2026-12-11  
+> **Last Updated:** 2026-12-13  
 
 ---
 
 ## 1. Documentation Scope & Source Status
 
-This `docs/` directory contains the complete Step 01, Step 02, Step 03, and execution verification documentation (`78` Markdown files + `4` visual design plates under `docs/`).
+This `docs/` directory contains the complete Step 01, Step 02, Step 03, and execution verification documentation (`79` Markdown files + `4` visual design plates under `docs/`).
 
 - **Source Materials Analyzed:**
   - Master Prompt & Audit Instructions (`SRC-MP`)
@@ -25,7 +25,7 @@ This `docs/` directory contains the complete Step 01, Step 02, Step 03, and exec
 
 ---
 
-## 2. Documentation Map (`78` Markdown Files + `4` Visual Plates)
+## 2. Documentation Map (`79` Markdown Files + `4` Visual Plates)
 
 ### 00 — Project Overview (`5`)
 | Document | Purpose | Link |
@@ -120,7 +120,7 @@ This `docs/` directory contains the complete Step 01, Step 02, Step 03, and exec
 | Quality Gates | Step 01 exit, PR merge, and release quality gates | [QUALITY_GATES.md](./07-testing-and-quality/QUALITY_GATES.md) |
 
 
-### 08 — Execution Reports (`16`)
+### 08 — Execution Reports (`17`)
 | Document | Purpose | Link |
 |---|---|---|
 | `PHASE-00` Android Smoke Test Report | Physical device Android 12 smoke test (`OPPO CPH2269`) for scaffold & native plugins | [PHASE_00_ANDROID_SMOKE_TEST_REPORT.md](./08-execution-reports/PHASE_00_ANDROID_SMOKE_TEST_REPORT.md) |
@@ -140,9 +140,10 @@ This `docs/` directory contains the complete Step 01, Step 02, Step 03, and exec
 | `PHASE-06` Execution & Device Verification Report | Budgets, Scheduled, Contacts/Debts, Calendar, Subscriptions & Local Notifications (`TSK-0601-01`–`1302-01`), Gradle APK & `OPPO CPH2269` verification | [PHASE_06_EXECUTION_REPORT.md](./08-execution-reports/PHASE_06_EXECUTION_REPORT.md) |
 | `PHASE-07` Readiness Report | Final `PHASE-06` audit, Git sync (`4ab4ece`), quality/device rerun & `PHASE-07` implementation plan | [PHASE_07_READINESS_REPORT.md](./PHASE_07_READINESS_REPORT.md) |
 | `PHASE-07` Execution & Device Verification Report | Receipts Vault, Savings Goals, Net Worth Balance Sheet, SVG Charts (`SCR-030`), Detailed Reports & Exports (`SCR-031`), Deterministic Insights & `Rule 15` OS resync | [PHASE_07_EXECUTION_REPORT.md](./08-execution-reports/PHASE_07_EXECUTION_REPORT.md) |
+| `PHASE-08` Execution & Release Verification Report | `MIG-003` `v3`, `FZBAK1` Encrypted Backup/Restore, Drive AppData & WorkManager, Guided Import, Filtered Export, Security Audit Log, Offline Help & Release APK Verification | [PHASE_08_EXECUTION_REPORT.md](./08-execution-reports/PHASE_08_EXECUTION_REPORT.md) |
 
 ## 3. Owner Decisions and Step 03 Gate
 
 Owner-approved on 2026-12-09 (`OD-001`–`OD-016`), 2026-12-10 (`PHASE-04` FX Contracts `1A+1B`, `2A`, `3A + Rule 3H-ExactDate`, `4A`, `PHASE-05` `OD-P5-01`–`04` Option A, and `PHASE-06` `OD-P6-01`–`05`), and 2026-12-11 (`OD-P7-01`–`OD-P7-04` & `Rule 15`).
 
-**Step 03 status: `COMPLETE` (`18/18` Quality Gates PASS) · Step 04 `PHASE-00`–`PHASE-07` `COMPLETED` (all automated suites, Gradle APK & physical `OPPO CPH2269` hardware verified) — awaiting owner authorization for `PHASE-08`.**
+**Step 03 status: `COMPLETE` (`18/18` Quality Gates PASS) · Step 04 `PHASE-00`–`PHASE-08` `COMPLETED` (`51/51` Features, `67/67` Tasks, automated suites, standalone `app-release.apk` & physical `OPPO CPH2269` hardware verified).**

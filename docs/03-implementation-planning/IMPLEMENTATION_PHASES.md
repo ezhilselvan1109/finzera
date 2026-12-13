@@ -139,7 +139,7 @@ flowchart TD
 ---
 
 ### `PHASE-08` — Encrypted Backup/Restore, Import/Export, Diagnostics & Audit (`6` Features)
-- **Status:** **`BLOCKED`** *(Upstream execution prerequisites: `PHASE-01`, `PHASE-05`, `PHASE-07` completion; `OD-008`, `OD-009`, `OD-014`, `OD-016` **APPROVED 2026-12-09**)*
+- **Status:** **`COMPLETED`** *(Verified 2026-12-13 across Jest, `10k`/`50k` perf, clean prebuild, standalone `app-release.apk`, and physical `OPPO CPH2269` device; see [`PHASE_08_EXECUTION_REPORT.md`](../08-execution-reports/PHASE_08_EXECUTION_REPORT.md))*
 - **Entry Criteria:** All core domain & attachment structures (`MIG-001`, `MIG-002`, `FEAT-18-01`) `COMPLETED`.
 - **Features Included:** `FEAT-14-01`, `FEAT-14-02`, `FEAT-14-03`, `FEAT-14-04`, `FEAT-15-04`, `FEAT-01-03`.
 - **Dependencies:** `FEAT-01-01`, `FEAT-18-01`, `FEAT-03-07`, `FEAT-15-01`, `OD-008` (WorkManager `"Preferred Window (Best-Effort)"` copy), `OD-009` (independent passphrase reset & restore), `OD-014` (`fflate` OOXML `.xlsx` import/export security tests).

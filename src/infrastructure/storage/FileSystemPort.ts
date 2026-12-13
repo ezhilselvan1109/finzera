@@ -1,3 +1,9 @@
+export interface ChunkedFileWriter {
+  write(bytes: Uint8Array): Promise<void>;
+  commit(): Promise<void>;
+  abort(): Promise<void>;
+}
+
 export interface FileSystemPort {
   exists(path: string): Promise<boolean>;
   readText(path: string): Promise<string>;
@@ -16,4 +22,5 @@ export interface FileSystemPort {
     chunkBytes: number,
     onChunk: (chunk: Uint8Array) => Promise<void> | void
   ): Promise<void>;
+  openChunkWriter?(path: string): Promise<ChunkedFileWriter>;
 }

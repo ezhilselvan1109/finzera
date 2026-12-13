@@ -15,9 +15,15 @@ import { OnboardingPinSetupScreen } from '@features/onboarding/screens/Onboardin
 import { OnboardingProfileScreen } from '@features/onboarding/screens/OnboardingProfileScreen';
 import { OnboardingWelcomeScreen } from '@features/onboarding/screens/OnboardingWelcomeScreen';
 import { AppLockScreen } from '@features/security/screens/AppLockScreen';
+import { SecurityActivityLogScreen } from '@features/security/screens/SecurityActivityLogScreen';
 import { SecurityAndPrivacyScreen } from '@features/security/screens/SecurityAndPrivacyScreen';
-import { RecoveryDiagnosticsScreen } from '@features/settings/screens/RecoveryDiagnosticsScreen';
+import { HelpAndAboutScreen } from '@features/settings/screens/HelpAndAboutScreen';
+import { RecoveryDiagnosticsRouteScreen } from '@features/settings/screens/RecoveryDiagnosticsScreen';
 import { SettingsScreen } from '@features/settings/screens/SettingsScreen';
+import { DataManagementScreen } from '@features/backup/screens/DataManagementScreen';
+import { BackupRestoreScreen } from '@features/backup/screens/BackupRestoreScreen';
+import { RestoreScreen } from '@features/backup/screens/RestoreScreen';
+import { ImportExportScreen } from '@features/backup/screens/ImportExportScreen';
 import { TagsScreen } from '@features/tags/screens/TagsScreen';
 import { AddEditTransactionScreen } from '@features/transactions/screens/AddEditTransactionScreen';
 import { CustomDateViewScreen } from '@features/transactions/screens/CustomDateViewScreen';
@@ -87,14 +93,13 @@ export function RootNavigator() {
           <Stack.Screen name="WorkspaceShell" component={WorkspaceShellScreen} />
           <Stack.Screen name="Settings" component={SettingsScreen} />
           <Stack.Screen name="SecurityAndPrivacy" component={SecurityAndPrivacyScreen} />
-          <Stack.Screen name="RecoveryDiagnostics">
-            {(props) => (
-              <RecoveryDiagnosticsScreen
-                errorMessage={props.route.params?.errorMessage}
-                onBack={() => props.navigation.goBack()}
-              />
-            )}
-          </Stack.Screen>
+          <Stack.Screen name="SecurityActivityLog" component={SecurityActivityLogScreen} />
+          <Stack.Screen name="RecoveryDiagnostics" component={RecoveryDiagnosticsRouteScreen} />
+          <Stack.Screen name="DataManagement" component={DataManagementScreen} />
+          <Stack.Screen name="BackupRestore" component={BackupRestoreScreen} />
+          <Stack.Screen name="Restore" component={RestoreScreen} />
+          <Stack.Screen name="ImportExport" component={ImportExportScreen} />
+          <Stack.Screen name="HelpAndAbout" component={HelpAndAboutScreen} />
           <Stack.Screen name="AccountsOverview" component={AccountsOverviewScreen} />
           <Stack.Screen name="AccountDetails" component={AccountDetailsScreen} />
           <Stack.Screen name="AddEditAccount" component={AddEditAccountScreen} />

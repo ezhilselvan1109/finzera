@@ -26,7 +26,7 @@ Every migration executes sequentially inside the SQLCipher-keyed connection (`PR
 |---|---|---|---|---|
 | `MIG-001` | `v1` | **`COMPLETED`** *(Verified in `PHASE-01` & physical `OPPO CPH2269`)* | `OD-006` *(Approved)* | Create all `21` baseline SQLCipher tables, constraints, partial unique indexes, query indexes, and seed system metadata keys (`OD-013` non-rollover: no rollover column needed). |
 | `MIG-002` | `v2` | **`COMPLETED`** *(Verified in `PHASE-04`: Node SQLite + live `v1 -> v2` SQLCipher `4.7.0` upgrade on `OPPO CPH2269`)* | `OD-016` *(Approved + Contracts 1–4)* | Multi-currency FX schema (`OD-011`/`OD-016` Option B): local `fx_rates` & `fx_rate_history` stores, immutable tx-date FX snapshots (`applied_fx_numerator/denominator`, `fx_rate_scale`, `fx_effective_date`, `fx_retrieved_utc`, `fx_source`, `fx_provider_name`, `reporting_currency_at_post`, `converted_reporting_minor`), dual-amount cross-currency transfer legs & fees. |
-| `MIG-003` | `v3` *(Reserved)* | **`NOT_STARTED`** | None (`OD-013`/`OD-015` Opt A Approved) | Conditional pre-release index tuning (`FTS`/composite index optimization ONLY if `10,000`-row benchmark `TC-PERF-001` requires it). |
+| `MIG-003` | `v3` | **`COMPLETED`** *(2026-12-13 — Implemented in [`0003_phase08_backup_import.ts`](../../src/database/migrations/0003_phase08_backup_import.ts); verified in `fzbakCryptoAndPipeline`, `restoreAndAutoScheduler`, & `securityLogDiagnosticsAndPerf`)* | None (`OD-008`, `OD-009`, `OD-014` Approved) | Widened `backup_history` metadata & scheduler statuses (`SKIPPED_NO_CHANGES`, `DEFERRED_OFFLINE`, `DEFERRED_WIFI_ONLY`), added persistent `import_history` table, and created covering `idx_tx_active_type_date` (`10k`/`50k` transaction performance). |
 
 ---
 

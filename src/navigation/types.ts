@@ -77,4 +77,10 @@ export type RootStackParamList = {
         initialReferenceDate?: LocalDate;
       }
     | undefined;
+  DataManagement: undefined;
+  BackupRestore: { initialTab?: 'LOCAL' | 'DRIVE' } | undefined;
+  Restore: { source?: 'LOCAL_FILE' | 'GOOGLE_DRIVE' } | undefined;
+  ImportExport: { initialTab?: 'EXPORT' | 'IMPORT' } | undefined;
+  HelpAndAbout: undefined;
+  SecurityActivityLog: undefined;
 };

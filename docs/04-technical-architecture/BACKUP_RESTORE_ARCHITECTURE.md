@@ -61,3 +61,12 @@ flowchart LR
    - Reload `AppContainer` & reset `useSessionStore` + navigation stack to `Home`.
    - Delete `restore_state.json` and safety snapshot.
 6. **Crash Recovery on Startup:** If `initializeAppContainer()` detects `restore_state.json` on next boot (meaning the app crashed mid-swap), it **automatically restores the verified `safety.db`**, cleans up partial files, sets `rolledBackOnStartup = true`, and surfaces a clear notification / diagnostics link (`SCR-044`).
+
+---
+
+## PHASE-08 Implemented Components
+
+- **Envelope & Crypto (`ChunkedArchiveFormat.ts`):** Binary `FZBAK1` format (`PASSPHRASE` + `RECOVERY_KEY` DEK slots wrapped under `600,000`-iteration PBKDF2-HMAC-SHA256 + AES-256-GCM 1 MiB chunk records with `deriveChunkIv96` & `buildChunkAad`).
+- **Archive Safety (`ZipArchiveService.ts` + `BackupManifestPolicy.ts`):** `fflate` ZIP pack/unpack enforcing path traversal blocking, Unix symlink rejection, 256 MiB / 2,048-entry ZIP-bomb caps, and manifest schema compatibility checks.
+- **Pipeline, Scheduler & Atomic Restore:** `RunBackupPipeline.ts`, `AutoBackupScheduler.ts` (`expo-background-task` WorkManager + `SKIPPED_NO_CHANGES` / `DEFERRED_OFFLINE` / `DEFERRED_WIFI_ONLY`), `GoogleDriveAppDataClient.ts`, `ExecuteRestoreUseCase.ts` (`PRAGMA rekey` cross-device key alignment + `RestoreStateStore` safety rollback).
+- **Portability & Audit (`ImportExportScreen.tsx`):** `GuidedImportUseCase.ts` (`CSV`/`XLSX`/`JSON` + `import_history`) and `FilteredExportUseCase.ts` (`CSV`/`XLSX`/`JSON`/`PDF` + optional receipt attachments ZIP with `OD-P7-04` masking).

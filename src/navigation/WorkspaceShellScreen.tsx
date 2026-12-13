@@ -236,8 +236,20 @@ export function WorkspaceShellScreen({ navigation, route }: Props) {
           testID="more-notifications-row"
           onPress={() => navigation.navigate('Notifications')}
         />
-        <SettingsRow icon="cloudUpload" title="Data Management & Backups" badgeText="Phase 08" disabled />
-        <SettingsRow icon="helpCircle" title="Help & About" badgeText="Phase 08" disabled />
+        <SettingsRow
+          icon="cloudUpload"
+          title="Data Management & Backups"
+          subtitle="Encrypted .fzbak backups, Drive sync, import & export"
+          testID="more-data-management-row"
+          onPress={() => navigation.navigate('DataManagement')}
+        />
+        <SettingsRow
+          icon="helpCircle"
+          title="Help & About"
+          subtitle="Accounting guide, security specs & diagnostics"
+          testID="more-help-about-row"
+          onPress={() => navigation.navigate('HelpAndAbout')}
+        />
       </PageSurface>
     </View>
   );

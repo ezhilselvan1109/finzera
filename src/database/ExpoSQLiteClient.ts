@@ -136,3 +136,40 @@ export async function openEncryptedExpoSQLiteConnection(
     );
   }
 }
+
+/**
+ * Verifies a staged SQLCipher database file against `sourceKeyHex` and, if needed,
+ * rekeys it to `destinationKeyHex` (`PRAGMA rekey`) BEFORE any live database swap.
+ * Fails closed without touching the live vault if verification or rekeying fails.
+ */
+export async function verifyAndRekeyStagedSqlCipherDatabaseAsync(params: {
+  readonly stagedDatabaseName: string;
+  readonly stagingDirectory: string;
+  readonly sourceKeyHex: string;
+  readonly destinationKeyHex: string;
+}): Promise<void> {
+  const srcKey = validateSqlCipherHexKey(params.sourceKeyHex);
+  const dstKey = validateSqlCipherHexKey(params.destinationKeyHex);
+  const opened = await openEncryptedExpoSQLiteConnection(
+    params.stagedDatabaseName,
+    srcKey,
+    params.stagingDirectory
+  );
+  try {
+    if (srcKey !== dstKey) {
+      await opened.connection.execAsync(`PRAGMA rekey = "x'${dstKey}'";`);
+    }
+    await opened.connection.execAsync('PRAGMA wal_checkpoint(TRUNCATE);').catch(() => undefined);
+  } finally {
+    await opened.connection.closeAsync();
+  }
+
+  if (srcKey !== dstKey) {
+    const verifyDest = await openEncryptedExpoSQLiteConnection(
+      params.stagedDatabaseName,
+      dstKey,
+      params.stagingDirectory
+    );
+    await verifyDest.connection.closeAsync();
+  }
+}

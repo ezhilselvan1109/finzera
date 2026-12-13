@@ -3,12 +3,15 @@ import {
   DEFAULT_DATABASE_NAME,
   generateOpenSslRandomHex32Async,
   openEncryptedExpoSQLiteConnection,
+  verifyAndRekeyStagedSqlCipherDatabaseAsync,
 } from '@database/ExpoSQLiteClient';
 import { getOrCreateDatabaseKeyHex } from '@database/KeyManager';
 import { MigrationRunner } from '@database/MigrationRunner';
 import { TransactionManager } from '@database/TransactionManager';
 import { DATABASE_MIGRATIONS } from '@database/migrations';
 import type { SafetyBackupHandler, SecureKeyStorePort, SQLiteConnection } from '@database/types';
+import { useSessionStore } from '@core/session/SessionStore';
+import { syncFlagSecurePreference } from '@infra/security/FlagSecureService';
 import type { NativeCryptoProvider } from '@infra/crypto/CryptoService';
 import { QuickCryptoProvider } from '@infra/crypto/QuickCryptoProvider';
 import { ExpoBiometricAuthService, type BiometricAuthPort } from '@infra/security/BiometricAuthService';
@@ -65,6 +68,25 @@ import {
   ExpoLocalNotificationAdapter,
   type LocalNotificationPort,
 } from '@infra/notifications/LocalNotificationScheduler';
+import { BackupHistoryRepository } from '@features/backup/repositories/BackupHistoryRepository';
+import { ImportHistoryRepository } from '@features/backup/repositories/ImportHistoryRepository';
+import { BackupCredentialVaultService } from '@features/backup/services/BackupCredentialVaultService';
+import { SqliteBackupSnapshotAdapter } from '@features/backup/services/BackupSnapshotPort';
+import {
+  GoogleDriveAppDataClient,
+  type GoogleDrivePort,
+} from '@features/backup/infra/GoogleDriveAppDataClient';
+import { RunBackupPipeline } from '@features/backup/use-cases/RunBackupPipeline';
+import {
+  AutoBackupScheduler,
+  ExpoSchedulerConnectivityAdapter,
+  type SchedulerConnectivityPort,
+} from '@features/backup/use-cases/AutoBackupScheduler';
+import { ExecuteRestoreUseCase } from '@features/backup/use-cases/ExecuteRestoreUseCase';
+import { BackupManagementUseCases } from '@features/backup/use-cases/BackupManagementUseCases';
+import { GuidedImportUseCase } from '@features/backup/use-cases/GuidedImportUseCase';
+import { FilteredExportUseCase } from '@features/backup/use-cases/FilteredExportUseCase';
+import { DiagnosticsUseCase } from '@features/settings/use-cases/DiagnosticsUseCase';
 
 export interface DatabaseInfrastructure {
   readonly connection: SQLiteConnection;
@@ -117,6 +139,8 @@ export interface LedgerContainer {
   readonly analyticsUseCase: AnalyticsAggregationUseCase;
   readonly homeUseCase: HomeDashboardUseCase;
   readonly completeOnboardingUseCase: CompleteOnboardingUseCase;
+  readonly guidedImportUseCase: GuidedImportUseCase;
+  readonly filteredExportUseCase: FilteredExportUseCase;
 }
 
 export interface PlatformContainer {
@@ -124,6 +148,13 @@ export interface PlatformContainer {
   readonly securityEventRepo: SecurityEventRepository;
   readonly biometricService: BiometricAuthPort;
   readonly securityUseCases: SecurityAndSettingsUseCases;
+  readonly backupHistoryRepo: BackupHistoryRepository;
+  readonly importHistoryRepo: ImportHistoryRepository;
+  readonly backupCredentialVault: BackupCredentialVaultService;
+  readonly driveClient: GoogleDrivePort;
+  readonly autoBackupScheduler: AutoBackupScheduler;
+  readonly backupUseCases: BackupManagementUseCases;
+  readonly diagnosticsUseCase: DiagnosticsUseCase;
 }
 
 export interface AppContainer {
@@ -153,6 +184,8 @@ export interface ContainerBootstrapOverrides {
   readonly receiptPickerPort?: ReceiptPickerPort;
   readonly documentDirectoryUri?: string;
   readonly cacheDirectoryUri?: string;
+  readonly driveClient?: GoogleDrivePort;
+  readonly schedulerConnectivityPort?: SchedulerConnectivityPort;
   readonly nowMs?: () => number;
 }
 
@@ -455,6 +488,31 @@ export function createLedgerContainer(
     categoryRepo,
     settingsRepo
   );
+  const importHistoryRepo =
+    platform?.importHistoryRepo ?? new ImportHistoryRepository(infra.connection, infra.txManager);
+  const securityEventRepo =
+    platform?.securityEventRepo ?? new SecurityEventRepository(infra.connection, infra.txManager);
+  const guidedImportUseCase = new GuidedImportUseCase(
+    infra.txManager,
+    accountRepo,
+    categoryRepo,
+    importHistoryRepo,
+    settingsRepo,
+    securityEventRepo,
+    infra.crypto,
+    async () => {
+      await resyncOsReminders();
+    }
+  );
+  const filteredExportUseCase = new FilteredExportUseCase(
+    txQueryRepo,
+    attachmentRepo,
+    attachmentStorage,
+    securityEventRepo,
+    infra.fs,
+    infra.crypto,
+    infra.cacheDirectory || infra.documentDirectory
+  );
 
   return {
     categoryRepo,
@@ -491,16 +549,145 @@ export function createLedgerContainer(
     analyticsUseCase,
     homeUseCase,
     completeOnboardingUseCase,
+    guidedImportUseCase,
+    filteredExportUseCase,
   };
 }
 
 export function createPlatformContainer(
   infra: DatabaseInfrastructure,
-  overrides: Pick<ContainerBootstrapOverrides, 'biometricService' | 'nowMs'> = {}
+  overrides: Pick<
+    ContainerBootstrapOverrides,
+    | 'biometricService'
+    | 'driveClient'
+    | 'schedulerConnectivityPort'
+    | 'attachmentStoragePort'
+    | 'nowMs'
+  > = {},
+  lifecycleCallbacks?: {
+    readonly closeActiveContainer: () => Promise<void>;
+    readonly reopenAfterRestore: () => Promise<{
+      readonly schemaVersion: number;
+      readonly securityEventRepo: SecurityEventRepository;
+    }>;
+  }
 ): PlatformContainer {
   const settingsRepo = new ApplicationSettingsRepository(infra.connection, infra.txManager);
   const securityEventRepo = new SecurityEventRepository(infra.connection, infra.txManager);
   const biometricService = overrides.biometricService ?? new ExpoBiometricAuthService();
+  const backupHistoryRepo = new BackupHistoryRepository(infra.connection, infra.txManager);
+  const importHistoryRepo = new ImportHistoryRepository(infra.connection, infra.txManager);
+  const backupCredentialVault = new BackupCredentialVaultService(infra.keyStore, infra.crypto);
+  const driveClient = overrides.driveClient ?? new GoogleDriveAppDataClient(infra.keyStore);
+
+  const attachmentRepo = new AttachmentRepository(infra.connection);
+  const attachmentStorage =
+    overrides.attachmentStoragePort ??
+    new ExpoAttachmentStorageAdapter(infra.documentDirectory, infra.fs, infra.crypto);
+
+  const snapshotPort = new SqliteBackupSnapshotAdapter(
+    infra.connection,
+    infra.fs,
+    infra.crypto,
+    infra.keyStore,
+    infra.sqlCipherVersion,
+    joinPath(infra.cacheDirectory || infra.documentDirectory, 'backup_staging')
+  );
+  const runBackupPipeline = new RunBackupPipeline(
+    snapshotPort,
+    backupHistoryRepo,
+    attachmentRepo,
+    attachmentStorage,
+    settingsRepo,
+    securityEventRepo,
+    infra.fs,
+    infra.crypto,
+    driveClient,
+    joinPath(infra.documentDirectory, 'backups')
+  );
+  const schedulerConnectivity =
+    overrides.schedulerConnectivityPort ?? new ExpoSchedulerConnectivityAdapter();
+  const autoBackupScheduler = new AutoBackupScheduler(
+    runBackupPipeline,
+    settingsRepo,
+    backupHistoryRepo,
+    backupCredentialVault,
+    driveClient,
+    schedulerConnectivity,
+    securityEventRepo,
+    infra.crypto,
+    infra.schemaVersion,
+    overrides.nowMs
+  );
+  const executeRestoreUseCase = new ExecuteRestoreUseCase({
+    fs: infra.fs,
+    crypto: infra.crypto,
+    currentAppSchemaVersion: infra.schemaVersion,
+    liveDbPath: infra.databasePath,
+    attachmentsRootDir: joinPath(infra.documentDirectory, 'attachments'),
+    restoreMarkerPath: joinPath(infra.documentDirectory, 'restore_state.json'),
+    safetyDirPath: joinPath(infra.documentDirectory, 'restore_safety'),
+    getLiveConnection: () => infra.connection,
+    closeLiveContainer: async () => {
+      if (lifecycleCallbacks) {
+        await lifecycleCallbacks.closeActiveContainer();
+      } else {
+        await infra.connection.closeAsync();
+      }
+    },
+    verifyAndRekeyStagedDb: async ({ stagedDbFilePath, snapshotKeyHex }) => {
+      if (!infra.sqlCipherVersion || !snapshotKeyHex) {
+        return;
+      }
+      const { keyHex: destinationKeyHex } = await getOrCreateDatabaseKeyHex(
+        infra.keyStore,
+        generateOpenSslRandomHex32Async
+      );
+      const lastSlash = stagedDbFilePath.lastIndexOf('/');
+      const stagedDirectory = lastSlash > 0 ? stagedDbFilePath.slice(0, lastSlash) : infra.cacheDirectory;
+      const stagedDatabaseName = lastSlash > 0 ? stagedDbFilePath.slice(lastSlash + 1) : stagedDbFilePath;
+      await verifyAndRekeyStagedSqlCipherDatabaseAsync({
+        stagedDatabaseName,
+        stagingDirectory: stagedDirectory,
+        sourceKeyHex: snapshotKeyHex,
+        destinationKeyHex,
+      });
+    },
+    reopenAndMigrateLiveContainer: async () => {
+      if (lifecycleCallbacks) {
+        return lifecycleCallbacks.reopenAfterRestore();
+      }
+      return {
+        schemaVersion: infra.schemaVersion,
+        securityEventRepo,
+      };
+    },
+    getSecurityEventRepoBeforeSwap: () => securityEventRepo,
+  });
+  const backupUseCases = new BackupManagementUseCases(
+    runBackupPipeline,
+    autoBackupScheduler,
+    executeRestoreUseCase,
+    backupHistoryRepo,
+    backupCredentialVault,
+    settingsRepo,
+    securityEventRepo,
+    driveClient,
+    infra.crypto,
+    infra.schemaVersion
+  );
+  const diagnosticsUseCase = new DiagnosticsUseCase(
+    infra.connection,
+    infra.schemaVersion,
+    infra.sqlCipherVersion,
+    infra.rolledBackOnStartup,
+    backupHistoryRepo,
+    backupCredentialVault,
+    driveClient,
+    attachmentRepo,
+    (rel) => attachmentStorage.resolveLocalUri(rel),
+    infra.fs
+  );
 
   const securityUseCases = new SecurityAndSettingsUseCases(
     infra.keyStore,
@@ -517,6 +704,13 @@ export function createPlatformContainer(
     securityEventRepo,
     biometricService,
     securityUseCases,
+    backupHistoryRepo,
+    importHistoryRepo,
+    backupCredentialVault,
+    driveClient,
+    autoBackupScheduler,
+    backupUseCases,
+    diagnosticsUseCase,
   };
 }
 
@@ -529,7 +723,36 @@ export async function initializeAppContainer(
     return activeContainer;
   }
   const infra = await createDatabaseInfrastructure(overrides);
-  const platform = createPlatformContainer(infra, overrides);
+  let containerRef: AppContainer | null = null;
+
+  const platform = createPlatformContainer(infra, overrides, {
+    closeActiveContainer: async () => {
+      if (containerRef) {
+        await containerRef.close();
+      } else {
+        await infra.connection.closeAsync();
+      }
+    },
+    reopenAfterRestore: async () => {
+      const fresh = await initializeAppContainer(overrides);
+      const [prefs, pinEnabled, onboardingDone] = await Promise.all([
+        fresh.securityUseCases.loadPreferences(),
+        fresh.securityUseCases.isAppLockEnabled(),
+        fresh.settingsRepo.isOnboardingCompleted(),
+      ]);
+      const store = useSessionStore.getState();
+      store.setPreferences(prefs);
+      store.setOnboardingCompleted(onboardingDone);
+      store.setPinConfigured(pinEnabled);
+      store.setDatabaseReady(fresh.schemaVersion, fresh.sqlCipherVersion);
+      store.bumpFocusTick();
+      await syncFlagSecurePreference(prefs.security.flagSecureEnabled).catch(() => undefined);
+      return {
+        schemaVersion: fresh.schemaVersion,
+        securityEventRepo: fresh.platform.securityEventRepo,
+      };
+    },
+  });
   const ledger = createLedgerContainer(infra, platform, overrides);
 
   const container: AppContainer = {
@@ -547,6 +770,7 @@ export async function initializeAppContainer(
       }
     },
   };
+  containerRef = container;
 
   activeContainer = container;
   return container;
