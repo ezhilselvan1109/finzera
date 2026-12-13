@@ -9,6 +9,7 @@ import {
   type MoneyMinorUnits,
 } from '@core/domain/MoneyMinorUnits';
 import { useSessionStore } from '@core/session/SessionStore';
+import { MASKED_AMOUNT_PLACEHOLDER, usePrivacyMask } from '@core/session/usePrivacyMask';
 import { formatMinorUnitsForInput, nowLocalTimeHHmm } from '@features/transactions/domain/TransactionPolicy';
 import {
   AmountInput,
@@ -42,6 +43,7 @@ export function BalanceAdjustmentSheet({
 }: BalanceAdjustmentSheetProps) {
   const { tokens } = useAppTheme();
   const regional = useSessionStore((s) => s.preferences.regional);
+  const { isMasked } = usePrivacyMask();
 
   const [targetText, setTargetText] = useState('');
   const [txDate, setTxDate] = useState<LocalDate>(todayLocalDate());
@@ -115,9 +117,11 @@ export function BalanceAdjustmentSheet({
       grouping: regional.numberGrouping,
       decimalSeparator: regional.decimalSeparator,
       symbolPlacement: regional.currencySymbolPlacement,
+      masked: isMasked,
     });
 
   const deltaDisplay = (() => {
+    if (isMasked) return MASKED_AMOUNT_PLACEHOLDER;
     if (preview.targetMinor === null) return '—';
     if (preview.deltaBig === 0n) return 'No change';
     const absMinor = toMoneyMinorUnits(

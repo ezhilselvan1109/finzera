@@ -150,7 +150,12 @@ export const useSessionStore = create<SessionState>((set) => ({
 
   setOnboardingCompleted: (completed) => set({ onboardingCompleted: completed }),
 
-  setLocked: (locked) => set({ isLocked: locked }),
+  setLocked: (locked) =>
+    set((state) => ({
+      isLocked: locked,
+      // Security: re-locking the app immediately revokes any temporary in-session unhide override.
+      hideBalancesSessionOverride: locked ? null : state.hideBalancesSessionOverride,
+    })),
 
   setPinConfigured: (configured) => set({ isPinConfigured: configured }),
 

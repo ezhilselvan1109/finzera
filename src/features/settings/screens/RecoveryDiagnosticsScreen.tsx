@@ -124,6 +124,10 @@ export function RecoveryDiagnosticsScreen({
                   value={report.driveConnected ? 'Connected' : 'Not connected'}
                 />
                 <KeyValueRow
+                  label="Google OAuth Client"
+                  value={report.oauthClientIdConfigured ? report.oauthClientIdPreview : 'Not configured'}
+                />
+                <KeyValueRow
                   label="Last Backup"
                   value={report.lastSuccessfulBackupUtc ? report.lastSuccessfulBackupUtc.slice(0, 19).replace('T', ' ') : 'None yet'}
                 />

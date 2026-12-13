@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { usePrivacyMask } from '@core/session/usePrivacyMask';
 import { AppIcon, type AppIconName, BottomSheetModal, EmptyState } from '@shared/components';
 import { MoneyFormatter } from '@shared/utils/uiFormatters';
 import { useAppTheme } from '@theme/theme';
@@ -29,6 +30,7 @@ export function AccountSelectorField({
   testID,
 }: AccountSelectorFieldProps) {
   const { tokens } = useAppTheme();
+  const { isMasked } = usePrivacyMask();
   const [open, setOpen] = useState(false);
 
   // Enforce BR-FIN-010: archived accounts never appear in active creation pickers.
@@ -123,7 +125,7 @@ export function AccountSelectorField({
               const isCard = acc.accountType === 'CREDIT_CARD';
               const displayAmt = MoneyFormatter.format(
                 isCard ? acc.outstandingMinor : acc.currentBalanceMinor,
-                { currencyCode: acc.currencyCode }
+                { currencyCode: acc.currencyCode, masked: isMasked }
               );
               return (
                 <Pressable

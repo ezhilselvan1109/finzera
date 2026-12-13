@@ -3,7 +3,7 @@
 > **Document ID:** `DOC-GOV-008`  
 > **Chain:** `Feature (FEAT) -> PRD (PR) -> FR / NFR -> Screen(s) (SCR) -> Source UI / Components -> Business Rule(s) -> DB Tables -> Acceptance Criteria -> Test Cases -> Phase & Tasks -> Status`  
 > **Coverage Totals:** `51` Features · `26` PRs · `35` FRs · `45` Routes (`SCR-001..045`) · `123` Source UI (`UI-001..123` via `SOURCE_UI_CROSSWALK.md`) · `44` UI Components · `19` Business Rules (`BR-FIN-001..019`) · `21` Baseline Tables (+ `MIG-002` FX)  
-> **Last Updated:** 2026-12-11  
+> **Last Updated:** 2026-12-13  
 
 ---
 
@@ -13,7 +13,7 @@
 |---|---|---|---|---|---|---|---|---|---|---|
 | `FEAT-01-01` | `PR-001`, `PR-002` | `FR-FND-001`, `NFR-SEC-001`, `NFR-REL-003` | `SCR-001`, `SCR-033`, `SCR-044` | `UI-001` | — | `schema_migrations`, `app_settings` | `AC-FND-001` | `TC-FND-001`, `TC-FND-002`, `TC-FND-003`, `TC-NAV-001` | `P1` · `TSK-0101-01..05` | **`COMPLETED`** |
 | `FEAT-01-02` | `PR-003`, `PR-026` | `FR-FND-002`, `NFR-OFF-001` | `SCR-002`, `SCR-003`, `SCR-004`, `SCR-005` | `UI-002..005` | `BR-FIN-011` | `app_settings`, `categories` | `AC-FND-002` | `TC-FND-004` | `P2` · `TSK-0102-01` | **`COMPLETED`** |
-| `FEAT-01-03` | `PR-025` | `FR-FND-001`, `NFR-OFF-001` | `SCR-043`, `SCR-044` | `UI-114` | `BR-FIN-001`–`BR-FIN-019` | `app_settings` | `AC-FND-001` | `TC-FND-005` | `P8` · `TSK-0103-01` | `BLOCKED` *(Upstream: `FEAT-14-02`)* |
+| `FEAT-01-03` | `PR-025` | `FR-FND-001`, `NFR-OFF-001` | `SCR-043`, `SCR-044` | `UI-114` | `BR-FIN-001`–`BR-FIN-019` | `app_settings` | `AC-FND-001` | `TC-FND-005` | `P8` · `TSK-0103-01` | **`COMPLETED`** *(Verified 2026-12-13 in `PHASE-08`)* |
 | `FEAT-02-01` | `PR-005`, `PR-026` | `FR-HOM-001`, `NFR-ACC-002` | `SCR-007` | `UI-007` | `BR-FIN-018`, `BR-FIN-019` (`OD-012`) | `accounts`, `app_settings` | `AC-HOM-001` | `TC-HOM-001`, `TC-FIN-014` | `P3` · `TSK-0201-01` | **`COMPLETED`** |
 | `FEAT-02-02` | `PR-004`, `PR-005` | `FR-HOM-002`, `NFR-PERF-002` | `SCR-007` | `UI-008..010` | `BR-FIN-001`, `BR-FIN-004`, `BR-FIN-005`, `BR-FIN-019` | `transactions`, `app_settings` | `AC-HOM-002` | `TC-HOM-002`, `TC-CUR-001`, `TC-CUR-003` | `P3` · `TSK-0202-01` | **`COMPLETED`** |
 | `FEAT-02-03` | `PR-005` | `FR-HOM-002`, `NFR-ACC-001` | `SCR-007 -> 010` | `UI-006, 011` | — | `accounts` (check) | `AC-TRN-001` | `TC-HOM-003` | `P3` · `TSK-0203-01` | **`COMPLETED`** |
@@ -47,14 +47,14 @@
 | `FEAT-12-02` | `PR-023`, `PR-026` | `FR-SET-001`, `NFR-ACC-004` | `SCR-041, 003, 033` | `UI-093..099` | `BR-FIN-011`, `BR-FIN-019` (`ASM-003`) | `app_settings` | `AC-SET-001` | `TC-SET-002`, `TC-FIN-013` | `P1` · `TSK-1202-01` | **`COMPLETED`** |
 | `FEAT-13-01` | `PR-019` | `FR-NOT-001` | `SCR-036, 007` | `UI-071, 100` | — | `notifications` | `AC-NOT-001` | `TC-NOT-001`, `TC-BUD-002` | `P6` · `TSK-1301-01` | **`COMPLETED`** *(Verified 2026-12-10 in `PHASE-06`)* |
 | `FEAT-13-02` | `PR-019` | `FR-NOT-001`, `NFR-OFF-001` | `SCR-036` | `UI-100..102` | — | `app_settings`, `scheduled_transactions`, `accounts`, `debts`, `subscriptions` | `AC-NOT-001` | `TC-NOT-002` | `P6` · `TSK-1302-01` | **`COMPLETED`** *(Verified 2026-12-10 in `PHASE-06`)* |
-| `FEAT-14-01` | `PR-020`, `PR-001` | `FR-BAK-001`, `NFR-SEC-003`, `NFR-SEC-007`, `NFR-PERF-005` | `SCR-037`, `SCR-038` | `UI-107..109, 113` | — | `backup_history`, `attachments`, `app_settings` | `AC-BAK-001` | `TC-BAK-001`, `TC-BAK-002`, `TC-BAK-003`, `TC-NAV-002` | `P8` · `TSK-1401-01` | `BLOCKED` *(Upstream Complete; Awaiting `PHASE-08`)* |
-| `FEAT-14-02` | `PR-020` | `FR-BAK-002`, `NFR-REL-004`, `NFR-CMP-002` | `SCR-039`, `SCR-044` | `UI-110` | — | All `21+` tables + `backup_history` | `AC-BAK-002` | `TC-BAK-004`, `TC-BAK-005`, `TC-BAK-006` | `P8` · `TSK-1402-01` | `BLOCKED` *(Upstream: `FEAT-14-01`; `OD-009` Approved)* |
-| `FEAT-14-03` | `PR-021` | `FR-BAK-003` | `SCR-040` | `UI-112` | `BR-FIN-001`, `BR-FIN-011` | `transactions`, `transaction_splits`, `tags`, `attachments` | `AC-BAK-003` | `TC-BAK-007`, `TC-BAK-009` | `P8` · `TSK-1403-01` | `BLOCKED` *(Upstream Complete; Awaiting `PHASE-08`)* |
-| `FEAT-14-04` | `PR-021` | `FR-BAK-003` | `SCR-040` | `UI-111` | `BR-FIN-001`, `BR-FIN-011`, `BR-FIN-019` | `transactions`, `accounts`, `categories` | `AC-BAK-003` | `TC-BAK-008`, `TC-BAK-009` | `P8` · `TSK-1404-01` | `BLOCKED` *(Upstream: `PHASE-04` COMPLETE; `OD-014` Approved; Awaiting `PHASE-08`)* |
+| `FEAT-14-01` | `PR-020`, `PR-001` | `FR-BAK-001`, `NFR-SEC-003`, `NFR-SEC-007`, `NFR-PERF-005` | `SCR-037`, `SCR-038` | `UI-107..109, 113` | — | `backup_history`, `attachments`, `app_settings` | `AC-BAK-001` | `TC-BAK-001`, `TC-BAK-002`, `TC-BAK-003`, `TC-NAV-002` | `P8` · `TSK-1401-01` | **`COMPLETED`** *(Verified 2026-12-13 in `PHASE-08`)* |
+| `FEAT-14-02` | `PR-020` | `FR-BAK-002`, `NFR-REL-004`, `NFR-CMP-002` | `SCR-039`, `SCR-044` | `UI-110` | — | All `21+` tables + `backup_history` | `AC-BAK-002` | `TC-BAK-004`, `TC-BAK-005`, `TC-BAK-006` | `P8` · `TSK-1402-01` | **`COMPLETED`** *(Verified 2026-12-13 in `PHASE-08`)* |
+| `FEAT-14-03` | `PR-021` | `FR-BAK-003` | `SCR-040` | `UI-112` | `BR-FIN-001`, `BR-FIN-011` | `transactions`, `transaction_splits`, `tags`, `attachments` | `AC-BAK-003` | `TC-BAK-007`, `TC-BAK-009` | `P8` · `TSK-1403-01` | **`COMPLETED`** *(Verified 2026-12-13 in `PHASE-08`)* |
+| `FEAT-14-04` | `PR-021` | `FR-BAK-003` | `SCR-040` | `UI-111` | `BR-FIN-001`, `BR-FIN-011`, `BR-FIN-019` | `transactions`, `accounts`, `categories` | `AC-BAK-003` | `TC-BAK-008`, `TC-BAK-009` | `P8` · `TSK-1404-01` | **`COMPLETED`** *(Verified 2026-12-13 in `PHASE-08`)* |
 | `FEAT-15-01` | `PR-022` | `FR-SEC-001`, `NFR-SEC-002`, `NFR-SEC-006` | `SCR-004`, `SCR-006`, `SCR-042` | `UI-103, 104` | — | `app_settings`, `security_events` *(SecureStore)* | `AC-SEC-001` | `TC-SEC-001`, `TC-SEC-002`, `TC-SEC-003` | `P1` · `TSK-1501-01..02` | **`COMPLETED`** |
 | `FEAT-15-02` | `PR-022` | `FR-SEC-001`, `NFR-SEC-002` | `SCR-005, 006, 042` | `UI-104` | — | `app_settings`, `security_events` | `AC-SEC-001` | `TC-SEC-004` | `P1` · `TSK-1502-01` | **`COMPLETED`** |
 | `FEAT-15-03` | `PR-022, 005` | `FR-SEC-001, HOM-001`, `NFR-SEC-005` | `SCR-042, 007` | `UI-105, 106` | — | `app_settings` | `AC-SEC-001` | `TC-SEC-005` | `P1` · `TSK-1503-01` | **`COMPLETED`** |
-| `FEAT-15-04` | `PR-022` | `FR-SEC-001`, `NFR-SEC-004` | `SCR-045` | `UI-106` | — | `security_events` | `AC-SEC-001` | `TC-SEC-006` | `P8` · `TSK-1504-01` | `BLOCKED` *(Upstream: `FEAT-15-01, 14-01`)* |
+| `FEAT-15-04` | `PR-022` | `FR-SEC-001`, `NFR-SEC-004` | `SCR-045` | `UI-106` | — | `security_events` | `AC-SEC-001` | `TC-SEC-006` | `P8` · `TSK-1504-01` | **`COMPLETED`** *(Verified 2026-12-13 in `PHASE-08`)* |
 | `FEAT-16-01` | `PR-015` | `FR-SAV-001` | `SCR-029` | `UI-115..117` | `BR-FIN-017, 011, 019` | `savings_goals`, `goal_contributions`, `accounts` | `AC-SAV-001` | `TC-SAV-001` | `P7` · `TSK-1601-01` | **`COMPLETED`** *(Verified 2026-12-11 in `PHASE-07`)* |
 | `FEAT-17-01` | `PR-017, 026` | `FR-NW-001, CUR-001` | `SCR-032` | `UI-083` | `BR-FIN-018, 019` | `accounts`, `debts`, `MIG-002` | `AC-NW-001` | `TC-NW-001, FIN-009, CUR-001, CUR-003` | `P7` · `TSK-1701-01` | **`COMPLETED`** *(Verified 2026-12-11 in `PHASE-07`)* |
 | `FEAT-18-01` | `PR-018` | `FR-RCP-001`, `NFR-REL-005` | `SCR-035, 010, 011` | `UI-024, 121` | — | `attachments`, `transactions` | `AC-RCP-001` | `TC-RCP-001, BAK-003` | `P7` · `TSK-1801-01` | **`COMPLETED`** *(Verified 2026-12-11 in `PHASE-07`)* |

@@ -2,7 +2,7 @@
 
 > **Document ID:** `DOC-IMP-004`  
 > **Step:** Step 03 — Feature-by-Feature Implementation Blueprint (`51` Features Across `21` Modules)  
-> **Attribute Schema:** Every feature specifies all `23` mandatory blueprint attributes plus required architecture layers & tracking status (**`45`** features across `PHASE-01`–`PHASE-07` are **`COMPLETED`**; **`6`** downstream features in `PHASE-08` remain **`BLOCKED`** pending explicit `PHASE-08` owner authorization and sequential upstream prerequisites; `0` features remain `OWNER_APPROVAL_REQUIRED`).  
+> **Attribute Schema:** Every feature specifies all `23` mandatory blueprint attributes plus required architecture layers & tracking status (**`51 / 51`** features across `PHASE-01`–`PHASE-08` are **`COMPLETED`**; `0` features remain `BLOCKED` or `OWNER_APPROVAL_REQUIRED`).  
 > **Last Updated:** 2026-12-11  
 
 ---
@@ -52,7 +52,7 @@
 - **Completion Definition:** Clean first run offline seeds categories, persists currency, optionally configures PIN/biometrics, and enters `Home`.
 
 ### `FEAT-01-03` — Help, Accounting Guide & Diagnostics
-- **Feature ID & Name:** `FEAT-01-03` — Help, Accounting Guide & Diagnostics *(Phase: `PHASE-08` · Layers: `App, Data` · Status: **`BLOCKED` [`OD-006`]**)*
+- **Feature ID & Name:** `FEAT-01-03` — Help, Accounting Guide & Diagnostics *(Phase: `PHASE-08` · Layers: `App, Data` · Status: **`COMPLETED`**)*
 - **Business Objective:** Give offline users self-service accounting documentation, app info, and restore diagnostics.
 - **User Workflow:** `More -> Help & About` (`SCR-043`) to read local FAQ/accounting rules & MIT license, or navigate to `Recovery Diagnostics` (`SCR-044`) to inspect SQLCipher & `restore_state.json` health.
 - **PRD / Functional Req:** `PR-025` / `FR-FND-001` (`NFR-OFF-001`)
@@ -818,7 +818,7 @@
 ## Module 14 — Backup, Restore, Import & Export
 
 ### `FEAT-14-01` — Encrypted Google Drive & Local Backup
-- **Feature ID & Name:** `FEAT-14-01` — Encrypted Google Drive & Local Backup *(Phase: `PHASE-08` · Layers: `App, Domain, Data, Platform` · Status: **`BLOCKED` [Upstream: `FEAT-01-01, 18-01`; `OD-008` Approved Opt A]**)*
+- **Feature ID & Name:** `FEAT-14-01` — Encrypted Google Drive & Local Backup *(Phase: `PHASE-08` · Layers: `App, Domain, Data, Platform` · Status: **`COMPLETED`**)*
 - **Business Objective:** Create zero-knowledge AES-256-GCM `.fzbak` snapshots streamed to Google Drive `appDataFolder` or local device files (manual or best-effort automatic cadence).
 - **User Workflow:** Open `More -> Data Management -> Backup & Restore` (`SCR-038`) -> set Recovery Passphrase -> Connect Google Drive (`drive.appdata` only; zero `Log Out`) -> toggle Auto Backup / Wi-Fi Only / Include Attachments -> tap `Back Up Now` (watch `ProgressBar` & contextual offline `StateBanner` if offline) or `Local File Backup`.
 - **PRD / Functional Req:** `PR-020`, `PR-001` / `FR-BAK-001` (`NFR-SEC-003`, `NFR-SEC-007`, `NFR-PERF-005`)
@@ -839,7 +839,7 @@
 - **Completion Definition:** Streaming `.fzbak`, attachment SHA-256 bundling, plaintext guard, WorkManager deferral, and `drive.appdata` upload pass `TC-BAK-001..003`.
 
 ### `FEAT-14-02` — Crash-Safe Atomic Restore
-- **Feature ID & Name:** `FEAT-14-02` — Crash-Safe Atomic Restore *(Phase: `PHASE-08` · Layers: `App, Domain, Data, Platform` · Status: **`BLOCKED` [`FEAT-14-01`, `01-02`, `OD-009`, `OD-006`]**)*
+- **Feature ID & Name:** `FEAT-14-02` — Crash-Safe Atomic Restore *(Phase: `PHASE-08` · Layers: `App, Domain, Data, Platform` · Status: **`COMPLETED`**)*
 - **Business Objective:** Restore backups from Google Drive or local `.fzbak` files safely with pre-restore preview, passphrase verification, and automatic crash rollback.
 - **User Workflow:** Enter `SCR-039` (`SCR-038` or Onboarding `SCR-002`) -> pick Drive or Local `.fzbak` -> enter Recovery Passphrase -> inspect **Restore Preview** (counts & schema version) -> confirm `ConfirmationModal` -> `ProgressBar` atomic swap & forward migration -> reloads AppContainer onto `Home`.
 - **PRD / Functional Req:** `PR-020` / `FR-BAK-002` (`NFR-REL-004`, `NFR-CMP-002`)
@@ -860,7 +860,7 @@
 - **Completion Definition:** Valid v1->vN restore, tampered-byte rejection, and simulated crash rollback all pass `TC-BAK-004..006`.
 
 ### `FEAT-14-03` — Filtered Data Export (`CSV/XLSX/PDF/JSON`)
-- **Feature ID & Name:** `FEAT-14-03` — Filtered Data Export (`CSV/XLSX/PDF/JSON`) *(Phase: `PHASE-08` · Layers: `App, Domain, Data, Platform` · Status: **`BLOCKED` [Upstream: `FEAT-03-07, 21-02, 18-01`; `OD-014` Approved Opt A]**)*
+- **Feature ID & Name:** `FEAT-14-03` — Filtered Data Export (`CSV/XLSX/PDF/JSON`) *(Phase: `PHASE-08` · Layers: `App, Domain, Data, Platform` · Status: **`COMPLETED`**)*
 - **Business Objective:** Empower portable local data ownership across filtered date ranges and facets.
 - **User Workflow:** Open `SCR-040 Export` tab -> select `CSV | XLSX | PDF | JSON`, Date Range, Filter Sheet (`SCR-012`), optional Attachments bundle -> `Export Data` -> `ProgressBar` -> OS Share Sheet.
 - **PRD / Functional Req:** `PR-021` / `FR-BAK-003`
@@ -881,7 +881,7 @@
 - **Completion Definition:** All 4 export formats match active filters & neutralize formula prefixes cleanly.
 
 ### `FEAT-14-04` — Guided Import (`CSV/XLSX/JSON`)
-- **Feature ID & Name:** `FEAT-14-04` — Guided Import (`CSV/XLSX/JSON`) *(Phase: `PHASE-08` · Layers: `App, Domain, Data, Platform` · Status: **`BLOCKED` [Upstream: `PHASE-04`; `OD-014/007` Opt A, `OD-016` Opt B Approved]**)*
+- **Feature ID & Name:** `FEAT-14-04` — Guided Import (`CSV/XLSX/JSON`) *(Phase: `PHASE-08` · Layers: `App, Domain, Data, Platform` · Status: **`COMPLETED`**)*
 - **Business Objective:** Migrate external bank/expense spreadsheets into Finzera accurately with column mapping, duplicate detection, and atomic batch commit.
 - **User Workflow:** Open `SCR-040 Import` tab -> pick `.csv`/`.xlsx`/`.json` -> map columns (`Date`, `Description`, `Category`, `Account`, `Amount`, `Type`, `Currency`) -> toggle Duplicate Detection -> `Preview Import` (`Total / Ready / Duplicates / Errors` + `View Errors` sheet) -> `Confirm Import`.
 - **PRD / Functional Req:** `PR-021` / `FR-BAK-003`
@@ -969,7 +969,7 @@
 - **Completion Definition:** Recents snapshot blanking, `••••••` masking, and `Logger` secret redaction pass `TC-SEC-005`.
 
 ### `FEAT-15-04` — Security Activity Log
-- **Feature ID & Name:** `FEAT-15-04` — Security Activity Log *(Phase: `PHASE-08` · Layers: `App, Data` · Status: **`BLOCKED` [`FEAT-15-01`, `14-01`]**)*
+- **Feature ID & Name:** `FEAT-15-04` — Security Activity Log *(Phase: `PHASE-08` · Layers: `App, Data` · Status: **`COMPLETED`**)*
 - **Business Objective:** Provide transparent audit visibility into local PIN changes, failed unlock attempts, lockouts, biometric toggles, and backup key updates.
 - **User Workflow:** Open `More -> Security & Privacy -> Security Activity Log` (`SCR-045`) -> filter or clear older entries.
 - **PRD / Functional Req:** `PR-022` / `FR-SEC-001` (`NFR-SEC-004`)

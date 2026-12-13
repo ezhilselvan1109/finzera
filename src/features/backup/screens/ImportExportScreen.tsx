@@ -5,6 +5,7 @@ import { getAppContainer } from '@app/container';
 import { nowUtcIso } from '@core/domain/LocalDate';
 import { formatMinorUnits } from '@core/domain/MoneyMinorUnits';
 import { useSessionStore } from '@core/session/SessionStore';
+import { MASKED_AMOUNT_PLACEHOLDER, usePrivacyMask } from '@core/session/usePrivacyMask';
 import type { AccountRecord } from '@features/accounts/domain/AccountPolicy';
 import type {
   ImportColumnMapping,
@@ -56,9 +57,7 @@ const MAPPING_FIELDS: ReadonlyArray<{ readonly key: ImportTargetField; readonly 
 export function ImportExportScreen({ navigation, route }: Props) {
   const { tokens } = useAppTheme();
   const focusTick = useSessionStore((s) => s.focusTick);
-  const hideBalancesPref = useSessionStore((s) => s.preferences.security.hideBalances);
-  const hideOverride = useSessionStore((s) => s.hideBalancesSessionOverride);
-  const hideBalances = hideOverride ?? hideBalancesPref;
+  const { isMasked: hideBalances } = usePrivacyMask();
 
   const [tab, setTab] = useState<'EXPORT' | 'IMPORT'>(route.params?.initialTab ?? 'EXPORT');
   const [accounts, setAccounts] = useState<AccountRecord[]>([]);
@@ -295,7 +294,11 @@ export function ImportExportScreen({ navigation, route }: Props) {
                   value={targetAccountId}
                   options={accounts.map((a) => ({
                     value: a.id,
-                    label: `${a.name} (${a.currencyCode} · ${formatMinorUnits(a.currentBalanceMinor, a.currencyCode)})`,
+                    label: `${a.name} (${a.currencyCode} · ${
+                      hideBalances
+                        ? MASKED_AMOUNT_PLACEHOLDER
+                        : formatMinorUnits(a.currentBalanceMinor, a.currencyCode)
+                    })`,
                   }))}
                   onSelect={(val) => {
                     setTargetAccountId(val);

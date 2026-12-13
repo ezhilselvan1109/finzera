@@ -11,7 +11,7 @@
 
 ## 1. Documentation Scope & Source Status
 
-This `docs/` directory contains the complete Step 01, Step 02, Step 03, and execution verification documentation (`79` Markdown files + `4` visual design plates under `docs/`).
+This `docs/` directory contains the complete Step 01, Step 02, Step 03, execution verification, and PHASE-09 production readiness documentation (`82` Markdown files + `4` visual design plates under `docs/`).
 
 - **Source Materials Analyzed:**
   - Master Prompt & Audit Instructions (`SRC-MP`)
@@ -25,7 +25,7 @@ This `docs/` directory contains the complete Step 01, Step 02, Step 03, and exec
 
 ---
 
-## 2. Documentation Map (`79` Markdown Files + `4` Visual Plates)
+## 2. Documentation Map (`82` Markdown Files + `4` Visual Plates)
 
 ### 00 — Project Overview (`5`)
 | Document | Purpose | Link |
@@ -141,6 +141,13 @@ This `docs/` directory contains the complete Step 01, Step 02, Step 03, and exec
 | `PHASE-07` Readiness Report | Final `PHASE-06` audit, Git sync (`4ab4ece`), quality/device rerun & `PHASE-07` implementation plan | [PHASE_07_READINESS_REPORT.md](./PHASE_07_READINESS_REPORT.md) |
 | `PHASE-07` Execution & Device Verification Report | Receipts Vault, Savings Goals, Net Worth Balance Sheet, SVG Charts (`SCR-030`), Detailed Reports & Exports (`SCR-031`), Deterministic Insights & `Rule 15` OS resync | [PHASE_07_EXECUTION_REPORT.md](./08-execution-reports/PHASE_07_EXECUTION_REPORT.md) |
 | `PHASE-08` Execution & Release Verification Report | `MIG-003` `v3`, `FZBAK1` Encrypted Backup/Restore, Drive AppData & WorkManager, Guided Import, Filtered Export, Security Audit Log, Offline Help & Release APK Verification | [PHASE_08_EXECUTION_REPORT.md](./08-execution-reports/PHASE_08_EXECUTION_REPORT.md) |
+
+### 09 — Production Readiness (`3`)
+| Document | Purpose | Link |
+|---|---|---|
+| `PHASE-09` Production Readiness & Security Audit Report | End-to-end 17-workstream verification, security/privacy fixes, hardware checks (`OPPO CPH2269`), `.aab` check & explicit release blockers (`NOT PRODUCTION READY`) | [PHASE_09_PRODUCTION_READINESS_REPORT.md](./09-production-readiness/PHASE_09_PRODUCTION_READINESS_REPORT.md) |
+| Google OAuth & Signing Setup Guide | `.env` configuration (`EXPO_PUBLIC_GOOGLE_OAUTH_CLIENT_ID`), Cloud Console SHA-1 registration (`debug.keystore` + Play Signing) & offline `.jks` signing guide | [OAUTH_AND_SIGNING_SETUP.md](./09-production-readiness/OAUTH_AND_SIGNING_SETUP.md) |
+| Play Store Readiness Checklist | Android target/min SDK, merged release manifest permission hygiene (`SYSTEM_ALERT_WINDOW`), Data Safety & store submission blockers | [PLAY_STORE_READINESS.md](./09-production-readiness/PLAY_STORE_READINESS.md) |
 
 ## 3. Owner Decisions and Step 03 Gate
 

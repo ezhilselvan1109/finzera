@@ -226,9 +226,12 @@ export class NotificationUseCases {
 
     const permissionStatus =
       params.permissionOverride ?? (await this.notificationPort.getPermissionStatusAsync());
-    const hideAmounts =
-      (useSessionStore.getState().hideBalancesSessionOverride ??
-        appPrefs.security.hideBalances) === true;
+    const sessionOverride = useSessionStore.getState().hideBalancesSessionOverride;
+    const hideAmounts = (sessionOverride ?? appPrefs.security.hideBalances) === true;
+    // OS lockscreen triggers always obey persisted `hideBalances` even if the user
+    // temporarily revealed balances inside the active foreground session.
+    const hideOsLockscreenAmounts =
+      appPrefs.security.hideBalances === true || sessionOverride === true;
 
     let inboxCreatedCount = 0;
 
@@ -325,7 +328,7 @@ export class NotificationUseCases {
 
     const osAlerts = this.collectPlannedOsAlerts({
       notifPrefs,
-      hideAmounts,
+      hideAmounts: hideOsLockscreenAmounts,
       referenceDate,
       nowMs,
       activeSchedules,
@@ -392,13 +395,13 @@ export class NotificationUseCases {
 
       const permissionStatus =
         params.permissionOverride ?? (await this.notificationPort.getPermissionStatusAsync());
-      const hideAmounts =
-        (useSessionStore.getState().hideBalancesSessionOverride ??
-          appPrefs.security.hideBalances) === true;
+      const sessionOverride = useSessionStore.getState().hideBalancesSessionOverride;
+      const hideOsLockscreenAmounts =
+        appPrefs.security.hideBalances === true || sessionOverride === true;
 
       const osAlerts = this.collectPlannedOsAlerts({
         notifPrefs,
-        hideAmounts,
+        hideAmounts: hideOsLockscreenAmounts,
         referenceDate,
         nowMs,
         activeSchedules,

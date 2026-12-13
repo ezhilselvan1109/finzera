@@ -83,6 +83,7 @@ export class ZipArchiveService {
     const maxUncompressedBytes = limits.maxUncompressedBytes ?? MAX_BACKUP_ZIP_UNCOMPRESSED_BYTES;
     let entryCount = 0;
     let totalDeclaredUncompressed = 0;
+    const seenEntryPaths = new Set<string>();
 
     let rawFiles: Record<string, Uint8Array>;
     try {
@@ -91,7 +92,11 @@ export class ZipArchiveService {
           if (info.name.endsWith('/')) {
             return false;
           }
-          assertSafeArchiveEntryPath(info.name);
+          const safePath = assertSafeArchiveEntryPath(info.name);
+          if (seenEntryPaths.has(safePath)) {
+            throw new ValidationError(`Duplicate archive entry path rejected: ${safePath}`);
+          }
+          seenEntryPaths.add(safePath);
           if (isUnixSymlinkAttr(info.attrs)) {
             throw new ValidationError(`Symbolic link archive entry rejected: ${info.name}`);
           }

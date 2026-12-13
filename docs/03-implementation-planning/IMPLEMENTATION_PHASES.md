@@ -3,8 +3,8 @@
 > **Document ID:** `DOC-IMP-002`  
 > **Step:** Step 03 — Dependency-Aware Implementation Sequencing  
 > **Coverage:** `PHASE-00` through `PHASE-08` covering all `51` features (`FEAT-01-01`–`FEAT-21-02`)  
-> **Governance Rule:** All `OD-006`–`OD-009`, `OD-013`–`OD-016`, `PHASE-04` FX contracts (`1A+1B`, `2A`, `3A + Rule 3H-ExactDate`, `4A`), `PHASE-05` (`OD-P5-01`–`04` Option A), `PHASE-06` (`OD-P6-01`–`05`), and `PHASE-07` (`OD-P7-01`–`OD-P7-04` + `Rule 15`) owner decisions are **CLOSED — OWNER APPROVED**. `PHASE-00` through `PHASE-07` are **`COMPLETED`**; `PHASE-08` remains **`BLOCKED`** pending explicit owner `PHASE-08` authorization. No downstream feature is marked `READY` prematurely.  
-> **Last Updated:** 2026-12-11  
+> **Governance Rule:** All `OD-006`–`OD-009`, `OD-013`–`OD-016`, `PHASE-04` FX contracts (`1A+1B`, `2A`, `3A + Rule 3H-ExactDate`, `4A`), `PHASE-05` (`OD-P5-01`–`04` Option A), `PHASE-06` (`OD-P6-01`–`05`), and `PHASE-07` (`OD-P7-01`–`OD-P7-04` + `Rule 15`) owner decisions are **CLOSED — OWNER APPROVED**. **`PHASE-00` through `PHASE-08` (`51/51` features, `67/67` tasks) are `COMPLETED`** (published baseline `b44fceb4` + `PHASE-09` hardening).
+> **Last Updated:** 2026-12-13  
 
 ---
 

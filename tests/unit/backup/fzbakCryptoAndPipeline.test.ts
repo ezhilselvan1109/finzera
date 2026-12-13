@@ -402,4 +402,33 @@ describe('PHASE-08 Wave 8A: MIG-003, FZBAK1 Streaming Crypto & RunBackupPipeline
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it('rejects duplicate normalized ZIP entry paths and corrupt/truncated .fzbak payloads', async () => {
+    const zipSvc = new ZipArchiveService(cryptoProvider);
+    const duplicateEntryZip = zipSync({
+      'manifest.json': [strToU8('{}'), { level: 0 }],
+      ' manifest.json ': [strToU8('{}'), { level: 0 }],
+    });
+    await expect(zipSvc.unpackAndVerifyBackupZip(duplicateEntryZip)).rejects.toThrow(
+      'Duplicate archive entry path rejected'
+    );
+
+    const badMagic = new TextEncoder().encode('NOTFZ1' + '0'.repeat(64));
+    await expect(
+      decryptFzbakToPayload({
+        archiveBytes: badMagic,
+        secret: 'FinzeraSecure#2026',
+        crypto: cryptoProvider,
+      })
+    ).rejects.toThrow();
+
+    const truncated = new TextEncoder().encode('FZBAK1');
+    await expect(
+      decryptFzbakToPayload({
+        archiveBytes: truncated,
+        secret: 'FinzeraSecure#2026',
+        crypto: cryptoProvider,
+      })
+    ).rejects.toThrow();
+  });
 });

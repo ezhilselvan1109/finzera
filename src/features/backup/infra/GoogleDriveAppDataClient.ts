@@ -1,4 +1,5 @@
 import { NativeModules, Platform } from 'react-native';
+import { getGoogleOAuthClientConfig } from '@core/config/env';
 import { ExternalServiceError, SecurityError, ValidationError } from '@core/errors/AppError';
 import type { SecureKeyStorePort } from '@database/types';
 import { BACKUP_ARCHIVE_EXTENSION } from '../domain/BackupManifestPolicy';
@@ -23,6 +24,8 @@ export interface DriveAuthStatus {
   readonly connected: boolean;
   readonly connectedAtUtc: string | null;
   readonly playServicesAvailable: boolean;
+  readonly oauthClientIdConfigured?: boolean;
+  readonly oauthClientIdPreview?: string;
 }
 
 export interface DriveBackupFileEntry {
@@ -130,6 +133,7 @@ export class GoogleDriveAppDataClient implements GoogleDrivePort {
   }
 
   async getAuthStatus(): Promise<DriveAuthStatus> {
+    const oauthCfg = getGoogleOAuthClientConfig();
     const native = getNativeAuthModule();
     let playServicesAvailable = false;
     if (native) {
@@ -140,6 +144,8 @@ export class GoogleDriveAppDataClient implements GoogleDrivePort {
       connected: Boolean(meta?.connected),
       connectedAtUtc: meta?.connectedAtUtc ?? null,
       playServicesAvailable,
+      oauthClientIdConfigured: oauthCfg.isConfigured,
+      oauthClientIdPreview: oauthCfg.maskedPreview,
     };
   }
 
@@ -167,6 +173,12 @@ export class GoogleDriveAppDataClient implements GoogleDrivePort {
   }
 
   async ensureAccessToken(interactive: boolean): Promise<string> {
+    const oauthCfg = getGoogleOAuthClientConfig();
+    if (!oauthCfg.isConfigured) {
+      throw new ExternalServiceError(
+        'Google OAuth Client ID (EXPO_PUBLIC_GOOGLE_OAUTH_CLIENT_ID) is not configured in .env.'
+      );
+    }
     const native = getNativeAuthModule();
     if (!native) {
       throw new ExternalServiceError(

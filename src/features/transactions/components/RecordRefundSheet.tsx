@@ -8,6 +8,7 @@ import {
   type MoneyMinorUnits,
 } from '@core/domain/MoneyMinorUnits';
 import { useSessionStore } from '@core/session/SessionStore';
+import { usePrivacyMask } from '@core/session/usePrivacyMask';
 import { AccountSelectorField } from '@features/accounts/components/AccountSelectorField';
 import type { AccountRecord } from '@features/accounts/domain/AccountPolicy';
 import {
@@ -52,6 +53,7 @@ export function RecordRefundSheet({
 }: RecordRefundSheetProps) {
   const { tokens } = useAppTheme();
   const regional = useSessionStore((s) => s.preferences.regional);
+  const { isMasked } = usePrivacyMask();
 
   const eligibleAccounts = useMemo(() => {
     if (!parentTx) return [];
@@ -112,6 +114,7 @@ export function RecordRefundSheet({
       grouping: regional.numberGrouping,
       decimalSeparator: regional.decimalSeparator,
       symbolPlacement: regional.currencySymbolPlacement,
+      masked: isMasked,
     });
 
   const handleSubmit = async () => {

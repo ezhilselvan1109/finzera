@@ -2,8 +2,8 @@
 
 > **Document ID:** `DOC-IMP-003`  
 > **Step:** Step 03 — Feature-Level Dependency & Blocker Tracking  
-> **Status Governance:** All `OD-*` (`OD-006`–`OD-009`, `OD-013`–`OD-016`), `OD-016` FX contracts, `OD-P5-01`–`OD-P5-04`, `OD-P6-01`–`OD-P6-05`, and `OD-P7-01`–`OD-P7-04` + `Rule 15` owner decisions are **CLOSED — OWNER APPROVED**. All **`45`** features across `PHASE-01`–`PHASE-07` (`6+6+11+1+3+12+6`) are **`COMPLETED`**. The remaining **`6`** features (`PHASE-08`) remain **`BLOCKED`** pending explicit owner `PHASE-08` authorization (`0` features carry `OWNER_APPROVAL_REQUIRED`).  
-> **Last Updated:** 2026-12-11  
+> **Status Governance:** All `OD-*` (`OD-006`–`OD-009`, `OD-013`–`OD-016`), `OD-016` FX contracts, `OD-P5-01`–`OD-P5-04`, `OD-P6-01`–`OD-P6-05`, and `OD-P7-01`–`OD-P7-04` + `Rule 15` owner decisions are **CLOSED — OWNER APPROVED**. All **`51 / 51`** features across `PHASE-01`–`PHASE-08` (`6+6+11+1+3+12+6+6`) are **`COMPLETED`** (`0` blocked features remain).  
+> **Last Updated:** 2026-12-13  
 
 ---
 
@@ -70,9 +70,9 @@
 | 43 | `FEAT-11-01` | Visual Analytics Charts (`Donut/Bar/Trend`) | `PHASE-07` | `FEAT-03-04`, `03-06`, `05-05` | `OD-014`, `OD-016`, `OD-P7-03` | `transactions`, `transaction_splits`, `categories` | `FEAT-11-02`, `FEAT-20-01` | **`COMPLETED`** *(Verified 2026-12-11 in `PHASE-07`)* |
 | 44 | `FEAT-11-02` | Detailed Financial Summary & Report Export | `PHASE-07` | `FEAT-11-01`, `06-01`, `09-02` | `OD-014`, `OD-016`, `OD-P7-04` | `transactions`, `budgets`, `debts`, `accounts` | Portable PDF/`fflate` XLSX/CSV reports | **`COMPLETED`** *(Verified 2026-12-11 in `PHASE-07`)* |
 | 45 | `FEAT-20-01` | Deterministic Spending & Income Insights | `PHASE-07` | `FEAT-11-01` | `OD-014`, `OD-016`, `OD-P7-03` | `transactions`, `categories` | Analysis callout cards | **`COMPLETED`** *(Verified 2026-12-11 in `PHASE-07`)* |
-| 46 | `FEAT-14-01` | Encrypted Google Drive & Local Backup | `PHASE-08` | `FEAT-01-01`, `FEAT-18-01` | `OD-008` (Approved Opt A) | `backup_history`, `attachments` | `FEAT-14-02` | **`BLOCKED`** *(Upstream Complete; Awaiting `PHASE-08` auth)* |
-| 47 | `FEAT-14-02` | Crash-Safe Atomic Restore | `PHASE-08` | `FEAT-14-01`, `FEAT-01-02` | `OD-009` (Approved Opt A) | All `21+` tables + `backup_history` | Recovery diagnostics & onboarding restore | **`BLOCKED`** |
-| 48 | `FEAT-14-03` | Filtered Data Export (`CSV/XLSX/PDF/JSON`) | `PHASE-08` | `FEAT-03-07`, `21-02`, `18-01` | `OD-014` (Approved Opt A) | `transactions`, `transaction_tags`, `attachments` | Portable data export | **`BLOCKED`** *(Upstream Complete; Awaiting `PHASE-08` auth)* |
-| 49 | `FEAT-14-04` | Guided Import (`CSV/XLSX/JSON`) | `PHASE-08` | `FEAT-03-01..03`, `05-01`, `07-01`, `05-05` | `OD-014`, `OD-007`, `OD-016` | `transactions`, `accounts`, `categories` | Spreadsheet onboarding migration | **`BLOCKED`** *(Awaiting `PHASE-08` auth; `PHASE-04` COMPLETE)* |
-| 50 | `FEAT-15-04` | Security Activity Log | `PHASE-08` | `FEAT-15-01`, `FEAT-14-01` | `OD-006` | `security_events` | `SCR-045` audit inspection | **`BLOCKED`** |
-| 51 | `FEAT-01-03` | Help, Accounting Guide & Diagnostics | `PHASE-08` | `FEAT-01-01`, `FEAT-14-02` | `OD-006` | `app_settings` *(metadata only)* | Self-service diagnostics `SCR-043`/`044` | **`BLOCKED`** |
+| 46 | `FEAT-14-01` | Encrypted Google Drive & Local Backup | `PHASE-08` | `FEAT-01-01`, `FEAT-18-01` | `OD-008` (Approved Opt A) | `backup_history`, `attachments` | `FEAT-14-02` | **`COMPLETED`** *(Verified 2026-12-13 in `PHASE-08`)* |
+| 47 | `FEAT-14-02` | Crash-Safe Atomic Restore | `PHASE-08` | `FEAT-14-01`, `FEAT-01-02` | `OD-009` (Approved Opt A) | All `21+` tables + `backup_history` | Recovery diagnostics & onboarding restore | **`COMPLETED`** *(Verified 2026-12-13 in `PHASE-08`)* |
+| 48 | `FEAT-14-03` | Filtered Data Export (`CSV/XLSX/PDF/JSON`) | `PHASE-08` | `FEAT-03-07`, `21-02`, `18-01` | `OD-014` (Approved Opt A) | `transactions`, `transaction_tags`, `attachments` | Portable data export | **`COMPLETED`** *(Verified 2026-12-13 in `PHASE-08`)* |
+| 49 | `FEAT-14-04` | Guided Import (`CSV/XLSX/JSON`) | `PHASE-08` | `FEAT-03-01..03`, `05-01`, `07-01`, `05-05` | `OD-014`, `OD-007`, `OD-016` | `transactions`, `accounts`, `categories` | Spreadsheet onboarding migration | **`COMPLETED`** *(Verified 2026-12-13 in `PHASE-08`)* |
+| 50 | `FEAT-15-04` | Security Activity Log | `PHASE-08` | `FEAT-15-01`, `FEAT-14-01` | `OD-006` | `security_events` | `SCR-045` audit inspection | **`COMPLETED`** *(Verified 2026-12-13 in `PHASE-08`)* |
+| 51 | `FEAT-01-03` | Help, Accounting Guide & Diagnostics | `PHASE-08` | `FEAT-01-01`, `FEAT-14-02` | `OD-006` | `app_settings` *(metadata only)* | Self-service diagnostics `SCR-043`/`044` | **`COMPLETED`** *(Verified 2026-12-13 in `PHASE-08`)* |

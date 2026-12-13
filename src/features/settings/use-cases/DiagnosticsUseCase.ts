@@ -1,3 +1,4 @@
+import { getGoogleOAuthClientConfig } from '@core/config/env';
 import type { SQLiteConnection } from '@database/types';
 import type { BackupHistoryRepository } from '@features/backup/repositories/BackupHistoryRepository';
 import type { BackupCredentialVaultService } from '@features/backup/services/BackupCredentialVaultService';
@@ -15,6 +16,8 @@ export interface VaultDiagnosticsReport {
   readonly rolledBackOnLastStartup: boolean;
   readonly hasBackupPassphraseConfigured: boolean;
   readonly driveConnected: boolean;
+  readonly oauthClientIdConfigured: boolean;
+  readonly oauthClientIdPreview: string;
   readonly lastSuccessfulBackupUtc: string | null;
   readonly missingAttachmentFilesCount: number;
   readonly overallHealthy: boolean;
@@ -36,22 +39,29 @@ export class DiagnosticsUseCase {
   ) {}
 
   async runDiagnostics(): Promise<VaultDiagnosticsReport> {
+    const oauthCfg = getGoogleOAuthClientConfig();
+    const fallbackDriveStatus: {
+      connected: boolean;
+      connectedAtUtc: string | null;
+      playServicesAvailable: boolean;
+      oauthClientIdConfigured?: boolean;
+      oauthClientIdPreview?: string;
+    } = {
+      connected: false,
+      connectedAtUtc: null,
+      playServicesAvailable: false,
+      oauthClientIdConfigured: oauthCfg.isConfigured,
+      oauthClientIdPreview: oauthCfg.maskedPreview,
+    };
+
     const [fkRows, quickCheckRows, hasPassphrase, driveStatus, lastBackup, activeAttachments] =
       await Promise.all([
         this.db.getAllAsync<{ table: string }>('PRAGMA foreign_key_check;').catch(() => []),
         this.db.getFirstAsync<{ quick_check: string }>('PRAGMA quick_check;').catch(() => null),
         this.credentialVault.hasBackupCredentialConfigured().catch(() => false),
         this.driveClient
-          ? this.driveClient.getAuthStatus().catch(() => ({
-              connected: false,
-              connectedAtUtc: null,
-              playServicesAvailable: false,
-            }))
-          : Promise.resolve({
-              connected: false,
-              connectedAtUtc: null,
-              playServicesAvailable: false,
-            }),
+          ? this.driveClient.getAuthStatus().catch(() => fallbackDriveStatus)
+          : Promise.resolve(fallbackDriveStatus),
         this.backupHistoryRepo.findLatestSuccessful().catch(() => null),
         this.attachmentRepo.listAllActive().catch(() => []),
       ]);
@@ -79,6 +89,8 @@ export class DiagnosticsUseCase {
       rolledBackOnLastStartup: this.rolledBackOnStartup,
       hasBackupPassphraseConfigured: hasPassphrase,
       driveConnected: driveStatus.connected,
+      oauthClientIdConfigured: driveStatus.oauthClientIdConfigured ?? oauthCfg.isConfigured,
+      oauthClientIdPreview: driveStatus.oauthClientIdPreview ?? oauthCfg.maskedPreview,
       lastSuccessfulBackupUtc: lastBackup?.completedAtUtc ?? lastBackup?.startedAtUtc ?? null,
       missingAttachmentFilesCount: missingAttachments,
       overallHealthy: healthy,

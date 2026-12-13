@@ -378,6 +378,14 @@ export function BackupRestoreScreen({ navigation, route }: Props) {
                   value={driveStatus.playServicesAvailable ? 'Available' : 'Unavailable / Sideloaded'}
                 />
                 <KeyValueRow
+                  label="OAuth Client"
+                  value={
+                    driveStatus.oauthClientIdConfigured
+                      ? (driveStatus.oauthClientIdPreview ?? 'Configured')
+                      : 'Not configured (.env)'
+                  }
+                />
+                <KeyValueRow
                   label="Drive Connection"
                   value={driveStatus.connected ? 'Connected (appDataFolder)' : 'Not Connected'}
                 />

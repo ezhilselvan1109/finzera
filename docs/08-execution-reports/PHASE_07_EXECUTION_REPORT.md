@@ -2,7 +2,7 @@
 
 > **Document ID:** `DOC-EXE-008`  
 > **Phase Executed:** `PHASE-07` — Receipts & Document Vault, Savings Goals, Net Worth Balance Sheet, SVG Visual Analytics, Detailed Reports & Exports, Deterministic Insights + `Rule 15` OS Reminder Resync (`6` Features, `6` Tasks: `TSK-1801-01`–`TSK-2001-01`)  
-> **Repository / Branch:** `D:\learning\finzera` (`dev`, current published baseline HEAD `6d79045a0975dc81d6d79dd0d4724d956213d8e1` over PHASE-07 audit baseline `dea1e4f12d4addcc5b4bb324594928262723ee05` and pre-PHASE-07 base `6b06ce170736a4bf0728a5c17fb91989e36e2b06`, synchronized with `origin/dev`; post-commit final verification & documentation reconciliation held uncommitted pending explicit authorization)  
+> **Repository / Branch:** `D:\learning\finzera` (`dev`, subsequently published in `b44fceb4fb58f8e845465db2c14e3f8cf3bbee64` over `PHASE-07` baseline `6d79045a0975dc81d6d79dd0d4724d956213d8e1` and `dea1e4f12d4addcc5b4bb324594928262723ee05`)  
 > **Reference Project (`RUVILO`):** Strictly read-only (`0` modifications verified)  
 > **Owner Decisions Applied:** `OD-006..009`, `OD-014`, `OD-016` + `OD-P7-01` (Opt A), `OD-P7-02` (Opt A), `OD-P7-03` (Opt A), `OD-P7-04` (Privacy-First Masking), `Rule 15` (Include)  
 > **Verification Date:** `2026-12-11`  
@@ -50,8 +50,8 @@
 
 ## 4. Updated Project Totals (`PHASE-00`–`PHASE-07`)
 
-- **Features:** **`45` Completed** (`PHASE-01..07`), **`6` Blocked** (`PHASE-08`: `FEAT-14-01`, `14-02`, `14-03`, `14-04`, `15-04`, `01-03`), **`51` Total**.
-- **Tasks:** **`60` Completed** (`PHASE-00..07`), **`7` Blocked** (`PHASE-08`: `TSK-1401-01`–`TSK-0800-99`), **`67` Total**.
+- **Features:** **`45` Completed** (`PHASE-01..07`) at `PHASE-07` sign-off (`51/51` including subsequently completed `PHASE-08`).
+- **Tasks:** **`60` Completed** (`PHASE-00..07`) at `PHASE-07` sign-off (`67/67` including subsequently completed `PHASE-08`).
 - **Next Gate:** Await explicit Product Owner authorization for **`PHASE-08`** (`Encrypted .fzbak Backup/Restore, Guided Import/Filtered Export, Security Log, Diagnostics & Release Readiness`).
 
 ---

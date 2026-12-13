@@ -9,6 +9,7 @@ import {
   toMoneyMinorUnits,
 } from '@core/domain/MoneyMinorUnits';
 import { useSessionStore } from '@core/session/SessionStore';
+import { usePrivacyMask } from '@core/session/usePrivacyMask';
 import { AccountSelectorField } from '@features/accounts/components/AccountSelectorField';
 import {
   formatMinorUnitsPlainInput,
@@ -65,6 +66,7 @@ export function RecordRepaymentSheet({
 }: RecordRepaymentSheetProps) {
   const { tokens } = useAppTheme();
   const regional = useSessionStore((s) => s.preferences.regional);
+  const { isMasked } = usePrivacyMask();
   const today = todayLocalDate();
 
   const matchingAccounts = useMemo(
@@ -185,6 +187,7 @@ export function RecordRepaymentSheet({
       subtitle={`Up to ${MoneyFormatter.format(maxAllowableMinor, {
         currencyCode: debt.currencyCode,
         grouping: regional.numberGrouping,
+        masked: isMasked,
       })}`}
       onClose={onClose}
     >
