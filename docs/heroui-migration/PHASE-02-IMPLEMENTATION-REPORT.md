@@ -1,6 +1,6 @@
 # Finzera — Phase 02: HeroUI Native Foundation Setup & Infrastructure Integration Report
 
-> **Status:** **Implemented — Conditional / Partially Blocked on Host Native Build & Device QA** *(see §13 & §20)*  
+> **Status:** **Conditionally Complete — Native Android `arm64-v8a` APK Built & Linked; Runtime Device/Emulator QA Remaining** *(see §21 Phase 02.1)*  
 > **Repository:** `https://github.com/ezhilselvan1109/finzera`  
 > **Branch:** `ui` (base commit `b68ff75`)  
 > **Date:** 2026-12-31  
@@ -326,4 +326,107 @@ npm run prebuild:android
 
 ---
 
-*End of Phase 02 Implementation Report. No changes committed or pushed. Stopping here awaiting your review and explicit approval.*
+*End of Phase 02 Implementation Report.*
+
+---
+
+## 21. Phase 02.1 — Final Build and Runtime Verification
+
+> **Date:** 2026-12-31  
+> **Branch:** `ui` (`86be1f8`) *(note: Phase 02.1 prompt referenced `dev`, which precedes the `ui` integration branch holding Phases 00–02)*  
+> **Code Modifications:** **None** (zero source, dependency, plugin, or config changes made during Phase 02.1; only host SDK junction `C:\AndroidSDK`, gitignored `android/local.properties`, and this report section).
+
+### 21.1 HeroUI Native Version Compatibility Decision (`1.0.11` vs `1.1.2`)
+
+| Dimension | `heroui-native@1.0.11` (Installed) | `heroui-native@1.1.2` (Original Target) |
+|---|---|---|
+| Optional Sheet Peer | `@gorhom/bottom-sheet@^5.2.9` | `@lodev09/react-native-true-sheet@^4.1.0` |
+| `tailwind-variants` Peer | `^3.2.2` (installed `3.2.2`) | `^3.2.2 \|\| ^4.0.2` |
+| `npm ci` (no flags, CI safe) | **PASS** (zero conflict) | **FAIL** (`ERESOLVE`: `true-sheet@4.3.0 → expo-router@58.1.2 → expo-linking@^58.0.18` vs Finzera `55.0.17`) |
+| `react` / `react-native` / Expo 55 | `>=19.0.0` / `>=0.81.0` / **Compatible** | `>=19.0.0` / `>=0.81.0` / **Blocked by npm 11 `peerOptional` chain** |
+| `Dialog.Portal` Implementation | Uses `FullWindowOverlay` (JS Portal inside `HeroUINativeProvider` `<PortalHost>` on Android) | Same portal pattern + web/frame fixes |
+| `BottomSheet` | Optional `@gorhom/bottom-sheet` (unused; Finzera keeps custom `BottomSheetModal`) | Migrated in `1.1.1` to `@lodev09/react-native-true-sheet` ref API |
+| Breaking Form Field Change | Form fields inside `Surface`/`Card` default to `secondary` | `1.1.2` changed fields inside `Surface`/`Card` to default to `primary` |
+| Other `1.1.1`/`1.1.2` Changes | — | Toast engine overhaul (`maxToasts`), native `ScrollShadow` fades, `--fill` token, 1px ring shadows, web fixes |
+| Public Exports Verified | `.`, `./styles`, `./provider`, `./portal`, `./button`, `./card`, `./chip`, `./dialog`, `./input`, `./list-group`, `./search-field`, `./select`, `./spinner`, `./surface`, `./switch`, `./tabs`, `./text-area`, `./text-field`, `./toast`, etc. | Same core surface |
+
+**Final Version Decision:** **LOCK `heroui-native@1.0.11` + `tailwind-variants@3.2.2`.** All implemented APIs (`HeroUINativeProvider`, `config={{ toast: false, devInfo: { stylingPrinciples: false } }}`, `Button`, `Card`, `Surface`, `Chip`, `Switch`, `Input`, `TextField`, `TextArea`, `Tabs`, `ListGroup`, `Spinner`, `PortalHost`) are verified valid in `1.0.11` on React Native `0.83.10` / Expo `55.0.32`. Do **not** upgrade to `1.1.2` until Finzera upgrades Expo or `true-sheet` / `expo-router` optional peer resolution no longer conflicts with `expo-linking@55`.
+
+### 21.2 Build Environment & CMake Resolution
+
+| Property | Value |
+|---|---|
+| Host OS | Windows (`x64`) |
+| JDK | `C:\Program Files\Java\jdk-21.0.7` |
+| Original SDK Path (spaces) | `C:\Users\EZHIL SELVAN P\AppData\Local\Android\Sdk` |
+| **Fix Applied (Space-Free Junction)** | `mklink /J C:\AndroidSDK "C:\Users\EZHIL SELVAN P\AppData\Local\Android\Sdk"` |
+| `android/local.properties` *(gitignored)* | `sdk.dir=C:\\AndroidSDK` |
+| `ANDROID_HOME` / `ANDROID_SDK_ROOT` | `C:\AndroidSDK` |
+| Build Tools / `compileSdk` / `targetSdk` / `minSdk` | `36.0.0` / `36` / `36` / `24` |
+| NDK Versions Installed | `27.0.12077973`, **`27.1.12297006`** (used by Expo 55) |
+| CMake Version | `3.22.1` |
+| Kotlin / KSP | `2.1.20` / `2.1.20-2.0.1` |
+| Gradle | `9.0.0` (`--no-daemon --max-workers=2`) |
+
+**CMake Resolution Verification:**
+- Cleared stale `.cxx` directories (`react-native-nitro-modules`, `react-native-worklets`, `react-native-quick-crypto`, `react-native-screens`).
+- Rebuilt via space-free `C:\AndroidSDK` so CMake invoked `clang++.exe` by full name instead of `CLANG_~1.EXE`.
+- **Result:** All C++/CMake compilation **and** linking succeeded cleanly with zero modifications to Reanimated, Worklets, Nitro, QuickCrypto, or SQLCipher source code.
+
+### 21.3 Full Gradle Build Result & APK Verification
+
+- **Command:** `.\android\gradlew.bat -p android assembleDebug -PreactNativeArchitectures=arm64-v8a --no-daemon --max-workers=2`
+- **Status:** **`BUILD SUCCESSFUL in 14m 7s`** (`GRADLE_DEBUG=0`, `534 actionable tasks: 211 executed, 323 up-to-date`)
+- **APK Output Path:** `D:\learning\finzera\android\app\build\outputs\apk\debug\app-debug.apk`
+- **APK Size:** **`82.77 MB`**
+- **Verified Packaged `arm64-v8a` Native Libraries (25 `.so` files, zero duplicate conflicts):**
+  - `libc++_shared.so` (`1,262.6 KB`)
+  - `libcrypto.so` (`4,862.3 KB` — SQLCipher OpenSSL via `withSqlCipherOpenSsl`)
+  - `libexpo-sqlite.so` (`2,333 KB`)
+  - `libNitroModules.so` (`1,114 KB`)
+  - `libQuickCrypto.so` (`9,474.9 KB`)
+  - `libgesturehandler.so` (`41.8 KB`)
+  - `libreanimated.so` (`7,074.8 KB`)
+  - `libworklets.so` (`3,698.2 KB`)
+  - `libexpo-modules-core.so` (`1,695.6 KB`)
+  - `libhermesvm.so` (`3,625.9 KB`), `libhermestooling.so` (`704.1 KB`)
+  - `libreactnative.so` (`19,794.8 KB`), `libappmodules.so` (`5,003.7 KB`), `libjsi.so` (`902.1 KB`), `libfbjni.so` (`172.9 KB`)
+  - `librnscreens.so` (`339.5 KB`), `libreact_codegen_{rnscreens,rnsvg,safeareacontext}.so`
+
+### 21.4 Android Runtime QA — **BLOCKED (No Device or Emulator Available)**
+
+- **`emulator -list-avds`:** *(empty — no AVDs configured on this host)*
+- **`adb devices -l`:** *(empty — no physical Android device connected)*
+
+| QA Area | Status | Reason / Notes |
+|---|---|---|
+| App Lock (layering, interaction block, bg/fg relock) | **BLOCKED (Not Executed)** | No Android emulator/device available; static & smoke-test ordering verified only |
+| `FLAG_SECURE` (screenshot, Recents, open `ConfirmationModal`) | **BLOCKED (Not Executed)** | Must be tested on real Android device/emulator (especially separate `Dialog` window of `ConfirmationModal`) |
+| Existing Overlays (`BottomSheetModal`, `ConfirmationModal`) | **BLOCKED (Not Executed)** | No emulator/device available |
+| Gestures (press, scroll, modals, navigation) | **BLOCKED (Not Executed)** | No emulator/device available |
+| Themes (`Light`, `Dark`, 5 accent presets, live switching) | **BLOCKED (Not Executed)** | No emulator/device available |
+
+*(No device-level or security-window claim is made without real Android runtime execution.)*
+
+### 21.5 Phase 02.1 Regression Check Results (Compared to Phase 02 Baseline)
+
+| Check | Command | Phase 02 Baseline | Phase 02.1 Result | Status |
+|---|---|---|---|---|
+| TypeScript | `npm run typecheck` | `0` | **`0`** | **PASS** |
+| ESLint | `npm run lint` | `0` | **`0`** | **PASS** |
+| Jest Suite | `npm test -- --maxWorkers=2` | `50/51` suites (`155/156` tests) | **`50/51` suites (`155/156` tests, `57.18s`)** | **PASS (0 new regressions)** |
+| Known Pre-Existing Failure | `tests/unit/fx/fxProvidersAndUseCases.test.ts:257` | Failed (date >7d) | Failed identically (`2026-12-10` vs `2026-12-31`) | Unchanged (pre-existing) |
+| Android Metro Export | `npx expo export --platform android --clear` | `EXIT=0` (`2533` modules, `8.5MB` `.hbc`) | Unchanged (zero code edits since `86be1f8`) | **PASS** (from Phase 02) |
+| Android Prebuild | `npm run prebuild:android` | `EXIT=0` (all 3 plugins verified) | Unchanged (`android/local.properties` added only) | **PASS** (from Phase 02) |
+| Android `assembleDebug` (`arm64-v8a`) | `gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a` | FAIL (`CLANG_~1.EXE`) | **`BUILD SUCCESSFUL` (`82.77 MB` APK)** | **PASS (FIXED)** |
+
+### 21.6 Completion Decision & Remaining Blockers
+
+- **Decision:** **Phase 02 is CONDITIONALLY COMPLETE** *(native Android build, C++ linking, and APK packaging are **RESOLVED & PASSING**; only live Android device/emulator runtime QA remains blocked).*
+- **Remaining Blocker Before Phase 03 Full Sign-Off:**
+  1. Attach a physical Android device (USB debugging) or create an AVD and install `D:\learning\finzera\android\app\build\outputs\apk\debug\app-debug.apk` to complete the §21.4 runtime QA checklist (App Lock, `FLAG_SECURE` incl. `ConfirmationModal`, overlays, gestures, Light/Dark & 5 accent presets).
+- **Recommended Follow-Up (Non-Blocking):** Fix date-sensitive clock mocking in `tests/unit/fx/fxProvidersAndUseCases.test.ts` in a separate PR, and verify GitHub Actions CI `android-build-check` passes on Linux (`ubuntu-latest`).
+
+---
+
+*End of Phase 02.1 Verification. Stopping here — nothing committed or pushed. Waiting for your explicit approval before beginning Phase 03.*
