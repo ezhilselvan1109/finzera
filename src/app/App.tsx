@@ -1,4 +1,7 @@
+import '../global.css';
 import React from 'react';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import './tasks/autoBackupBackgroundTask';
 import { RootNavigator } from '@navigation/RootNavigator';
@@ -8,14 +11,22 @@ import { DatabaseProvider } from './providers/DatabaseProvider';
 
 export default function App(): React.JSX.Element {
   return (
-    <SafeAreaProvider>
-      <ThemeProvider initialMode="system">
-        <ErrorBoundary>
-          <DatabaseProvider>
-            <RootNavigator />
-          </DatabaseProvider>
-        </ErrorBoundary>
-      </ThemeProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <SafeAreaProvider>
+        <ThemeProvider initialMode="system">
+          <ErrorBoundary>
+            <DatabaseProvider>
+              <RootNavigator />
+            </DatabaseProvider>
+          </ErrorBoundary>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});

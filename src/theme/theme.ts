@@ -9,7 +9,9 @@ import {
   type ReactNode,
 } from 'react';
 import { Appearance, type ColorSchemeName } from 'react-native';
+import { Uniwind } from 'uniwind';
 import { getGradientConfig, type FinzeraGradientPreset, type GradientConfig } from './gradients';
+import { buildHeroUIThemeAdapter, type HeroUIThemeAdapter } from './herouiAdapter';
 import {
   FinzeraDarkTokens,
   FinzeraLightTokens,
@@ -42,6 +44,7 @@ export interface ThemeContextValue {
   density: LayoutDensity;
   fontScale: FontScalePreset;
   tokens: FinzeraDesignTokens;
+  herouiAdapter: HeroUIThemeAdapter;
   setThemeMode: (nextMode: ThemeMode) => void;
   setAccentPreset: (nextAccent: AccentPresetKey) => void;
   setDensity: (nextDensity: LayoutDensity) => void;
@@ -62,6 +65,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   density: 'comfortable',
   fontScale: 'default',
   tokens: FinzeraLightTokens,
+  herouiAdapter: buildHeroUIThemeAdapter(FinzeraLightTokens),
   setThemeMode: () => undefined,
   setAccentPreset: () => undefined,
   setDensity: () => undefined,
@@ -129,6 +133,17 @@ export function ThemeProvider({
     [resolvedMode, accentPreset, density, fontScale]
   );
 
+  const herouiAdapter = useMemo(
+    () => buildHeroUIThemeAdapter(tokens),
+    [tokens]
+  );
+
+  useEffect(() => {
+    if (typeof Uniwind?.setTheme === 'function') {
+      Uniwind.setTheme(resolvedMode);
+    }
+  }, [resolvedMode]);
+
   const value: ThemeContextValue = useMemo(
     () => ({
       mode,
@@ -137,6 +152,7 @@ export function ThemeProvider({
       density,
       fontScale,
       tokens,
+      herouiAdapter,
       setThemeMode: setMode,
       setAccentPreset,
       setDensity,
@@ -144,7 +160,17 @@ export function ThemeProvider({
       applyAppearancePreferences,
       toggleThemeMode,
     }),
-    [mode, resolvedMode, accentPreset, density, fontScale, tokens, applyAppearancePreferences, toggleThemeMode]
+    [
+      mode,
+      resolvedMode,
+      accentPreset,
+      density,
+      fontScale,
+      tokens,
+      herouiAdapter,
+      applyAppearancePreferences,
+      toggleThemeMode,
+    ]
   );
 
   return createElement(ThemeContext.Provider, { value }, children);
@@ -157,6 +183,7 @@ export function useAppTheme(): ThemeContextValue {
 export {
   FinzeraDarkTokens,
   FinzeraLightTokens,
+  buildHeroUIThemeAdapter,
   getGradientConfig,
   getThemeTokens,
 };
@@ -167,6 +194,7 @@ export type {
   FinzeraGradientPreset,
   FontScalePreset,
   GradientConfig,
+  HeroUIThemeAdapter,
   LayoutDensity,
   ResolvedThemeMode,
   ThemeMode,

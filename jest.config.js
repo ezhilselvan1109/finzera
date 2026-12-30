@@ -19,6 +19,12 @@ module.exports = {
     '^expo-document-picker$': '<rootDir>/tests/helpers/expoDocumentPickerMock.ts',
     '^expo-print$': '<rootDir>/tests/helpers/expoPrintMock.ts',
     '^expo-sharing$': '<rootDir>/tests/helpers/expoSharingMock.ts',
+    '^heroui-native$': '<rootDir>/tests/helpers/herouiNativeMock.tsx',
+    '^uniwind$': '<rootDir>/tests/helpers/uniwindMock.ts',
+    '^react-native-reanimated$': '<rootDir>/tests/helpers/reanimatedMock.ts',
+    '^react-native-worklets$': '<rootDir>/tests/helpers/workletsMock.ts',
+    '^react-native-gesture-handler$': '<rootDir>/tests/helpers/gestureHandlerMock.tsx',
+    '\\.css$': '<rootDir>/tests/helpers/styleMock.ts',
     '\\.(png|jpg|jpeg|gif|webp|svg)$': '<rootDir>/tests/helpers/assetMock.ts',
   },
   transform: {

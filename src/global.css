@@ -1,0 +1,210 @@
+@import 'tailwindcss';
+@import 'uniwind';
+@import 'heroui-native/styles';
+
+/*
+ * Finzera Design-Token Adapter for HeroUI Native & Uniwind.
+ * Authoritative source of truth: src/theme/tokens.ts (and src/theme/herouiAdapter.ts).
+ *
+ * Theme mapping strategy:
+ * - Light & Dark base themes are registered here for HeroUI Native / Uniwind utilities.
+ * - Dark-mode default Violet button fill uses #7C3AED with #FFFFFF foreground (5.70:1 WCAG AA),
+ *   while dark-surface accent text/icons use separate --accent-text (#8B5CF6, 4.52:1 on #0B0F1A).
+ * - All 5 accent presets, 2 layout densities, 3 font scales, gradients, and tabular-nums
+ *   remain dynamically driven by src/theme/tokens.ts via useAppTheme() & herouiAdapter.ts.
+ */
+@layer theme {
+  :root {
+    @variant light {
+      /* Base */
+      --background: #F6F4FC;
+      --foreground: #1E1B4B;
+      --foreground-secondary: #47456E;
+
+      /* Surfaces */
+      --surface: #FFFFFF;
+      --surface-foreground: #1E1B4B;
+      --surface-secondary: #F8F7FC;
+      --surface-secondary-foreground: #1E1B4B;
+      --surface-tertiary: #EFEBFB;
+      --surface-tertiary-foreground: #1E1B4B;
+      --surface-pressed: #EDE9FE;
+      --surface-tint: #F3EFFD;
+
+      /* Overlay */
+      --overlay: #FFFFFF;
+      --overlay-foreground: #1E1B4B;
+      --backdrop: rgba(30, 27, 75, 0.48);
+
+      /* Neutral & Muted */
+      --default: #EFEBFB;
+      --default-foreground: #1E1B4B;
+      --muted: #625E84;
+      --disabled: #E5E0F6;
+      --disabled-foreground: #938FB0;
+
+      /* Brand Accent (Finzera Violet OD-003) */
+      --accent: #6D28D9;
+      --accent-pressed: #5B21B6;
+      --accent-foreground: #FFFFFF;
+      --accent-text: #6D28D9;
+      --secondary: #EDE9FE;
+      --secondary-foreground: #5B21B6;
+
+      /* Form Fields */
+      --field-background: #F8F7FC;
+      --field-foreground: #1E1B4B;
+      --field-placeholder: #938FB0;
+      --field-border: #E5E0F6;
+
+      /* Financial & Status Semantics */
+      --success: #15803D;
+      --success-foreground: #FFFFFF;
+      --warning: #9A4E04;
+      --warning-foreground: #FFFFFF;
+      --danger: #B91C1C;
+      --danger-foreground: #FFFFFF;
+      --income: #15803D;
+      --income-soft: #DCFCE7;
+      --expense: #B91C1C;
+      --expense-soft: #FEE2E2;
+      --transfer: #2563EB;
+      --transfer-soft: #E0E7FF;
+      --info: #2563EB;
+      --info-soft: #E0E7FF;
+
+      /* Account Channel Semantics */
+      --channel-bank: #1D4ED8;
+      --channel-bank-soft: #DBEAFE;
+      --channel-wallet: #047857;
+      --channel-wallet-soft: #D1FAE5;
+      --channel-card: #6D28D9;
+      --channel-card-soft: #EDE9FE;
+      --channel-cash: #047857;
+      --channel-cash-soft: #D1FAE5;
+
+      /* Components & Misc */
+      --segment: #FFFFFF;
+      --segment-foreground: #1E1B4B;
+      --nav-background: #FFFFFF;
+      --border: #E5E0F6;
+      --separator: #ECE8F8;
+      --focus: #6D28D9;
+      --link: #6D28D9;
+
+      /* Base radius 8px preserves HeroUI scale: lg=8, xl=12(md), 2xl=16(lg), 3xl=24(modal) */
+      --radius: 0.5rem;
+    }
+
+    @variant dark {
+      /* Base */
+      --background: #0B0F1A;
+      --foreground: #F8FAFC;
+      --foreground-secondary: #CBD5E1;
+
+      /* Surfaces */
+      --surface: #141926;
+      --surface-foreground: #F8FAFC;
+      --surface-secondary: #1A2133;
+      --surface-secondary-foreground: #F8FAFC;
+      --surface-tertiary: #1E2538;
+      --surface-tertiary-foreground: #F8FAFC;
+      --surface-pressed: #28304A;
+      --surface-tint: #211B3A;
+
+      /* Overlay */
+      --overlay: #141926;
+      --overlay-foreground: #F8FAFC;
+      --backdrop: rgba(2, 6, 23, 0.76);
+
+      /* Neutral & Muted */
+      --default: #1E2538;
+      --default-foreground: #F8FAFC;
+      --muted: #94A3B8;
+      --disabled: #1E293B;
+      --disabled-foreground: #64748B;
+
+      /* Brand Accent (Separated solid button fill vs dark-surface text) */
+      --accent: #7C3AED;
+      --accent-pressed: #6D28D9;
+      --accent-foreground: #FFFFFF;
+      --accent-text: #8B5CF6;
+      --secondary: #232B42;
+      --secondary-foreground: #DDD6FE;
+
+      /* Form Fields */
+      --field-background: #1B2234;
+      --field-foreground: #F8FAFC;
+      --field-placeholder: #64748B;
+      --field-border: #27314A;
+
+      /* Financial & Status Semantics */
+      --success: #4ADE80;
+      --success-foreground: #0B0F1A;
+      --warning: #FBBF24;
+      --warning-foreground: #0B0F1A;
+      --danger: #F87171;
+      --danger-foreground: #0B0F1A;
+      --income: #4ADE80;
+      --income-soft: rgba(20, 83, 45, 0.45);
+      --expense: #F87171;
+      --expense-soft: rgba(127, 29, 29, 0.45);
+      --transfer: #60A5FA;
+      --transfer-soft: rgba(30, 58, 138, 0.45);
+      --info: #60A5FA;
+      --info-soft: rgba(30, 58, 138, 0.45);
+
+      /* Account Channel Semantics */
+      --channel-bank: #60A5FA;
+      --channel-bank-soft: rgba(30, 58, 138, 0.38);
+      --channel-wallet: #34D399;
+      --channel-wallet-soft: rgba(6, 78, 59, 0.38);
+      --channel-card: #A78BFA;
+      --channel-card-soft: rgba(91, 33, 182, 0.38);
+      --channel-cash: #34D399;
+      --channel-cash-soft: rgba(6, 78, 59, 0.38);
+
+      /* Components & Misc */
+      --segment: #1E2538;
+      --segment-foreground: #F8FAFC;
+      --nav-background: #121724;
+      --border: #27314A;
+      --separator: #20283D;
+      --focus: #A78BFA;
+      --link: #8B5CF6;
+
+      --radius: 0.5rem;
+    }
+  }
+}
+
+@theme inline {
+  --color-foreground-secondary: var(--foreground-secondary);
+  --color-surface-pressed: var(--surface-pressed);
+  --color-surface-tint: var(--surface-tint);
+  --color-disabled: var(--disabled);
+  --color-disabled-foreground: var(--disabled-foreground);
+  --color-accent-pressed: var(--accent-pressed);
+  --color-accent-text: var(--accent-text);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-nav-background: var(--nav-background);
+
+  --color-income: var(--income);
+  --color-income-soft: var(--income-soft);
+  --color-expense: var(--expense);
+  --color-expense-soft: var(--expense-soft);
+  --color-transfer: var(--transfer);
+  --color-transfer-soft: var(--transfer-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
+  --color-channel-bank: var(--channel-bank);
+  --color-channel-bank-soft: var(--channel-bank-soft);
+  --color-channel-wallet: var(--channel-wallet);
+  --color-channel-wallet-soft: var(--channel-wallet-soft);
+  --color-channel-card: var(--channel-card);
+  --color-channel-card-soft: var(--channel-card-soft);
+  --color-channel-cash: var(--channel-cash);
+  --color-channel-cash-soft: var(--channel-cash-soft);
+}
