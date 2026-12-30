@@ -1,3 +1,4 @@
+import { Switch } from 'heroui-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppTheme } from '@theme/theme';
 
@@ -18,7 +19,7 @@ export function AppSwitch({
   disabled = false,
   testID,
 }: AppSwitchProps) {
-  const { tokens } = useAppTheme();
+  const { tokens, herouiAdapter } = useAppTheme();
 
   return (
     <Pressable
@@ -64,23 +65,16 @@ export function AppSwitch({
         ) : null}
       </View>
 
-      <View
-        style={[
-          styles.track,
-          {
-            backgroundColor: value ? tokens.colors.primary : tokens.colors.surfaceAlt,
-            borderColor: value ? tokens.colors.primary : tokens.colors.border,
-          },
-        ]}
-      >
-        <View
-          style={[
-            styles.thumb,
-            {
-              backgroundColor: tokens.colors.primaryText,
-              transform: [{ translateX: value ? 20 : 0 }],
-            },
-          ]}
+      <View pointerEvents="none" importantForAccessibility="no-hide-descendants">
+        <Switch
+          isSelected={value}
+          onSelectedChange={onValueChange}
+          isDisabled={disabled}
+          style={{
+            backgroundColor: value ? herouiAdapter.accent : tokens.colors.surfaceAlt,
+            borderColor: value ? herouiAdapter.accent : tokens.colors.border,
+            borderWidth: 1,
+          }}
         />
       </View>
     </Pressable>
@@ -96,18 +90,5 @@ const styles = StyleSheet.create({
   },
   textCol: {
     flex: 1,
-  },
-  track: {
-    width: 48,
-    height: 28,
-    borderRadius: 999,
-    borderWidth: 1,
-    padding: 3,
-    justifyContent: 'center',
-  },
-  thumb: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
   },
 });

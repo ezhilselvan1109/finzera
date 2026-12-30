@@ -1,4 +1,5 @@
 import '../global.css';
+import { HeroUINativeProviderRaw } from 'heroui-native/provider-raw';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -14,11 +15,13 @@ export default function App(): React.JSX.Element {
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         <ThemeProvider initialMode="system">
-          <ErrorBoundary>
-            <DatabaseProvider>
-              <RootNavigator />
-            </DatabaseProvider>
-          </ErrorBoundary>
+          <HeroUINativeProviderRaw config={{ devInfo: { stylingPrinciples: false } }}>
+            <ErrorBoundary>
+              <DatabaseProvider>
+                <RootNavigator />
+              </DatabaseProvider>
+            </ErrorBoundary>
+          </HeroUINativeProviderRaw>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

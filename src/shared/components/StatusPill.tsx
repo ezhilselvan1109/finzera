@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Chip, type ChipColor } from 'heroui-native';
+import { StyleSheet } from 'react-native';
 import type { UiStatusTone } from '@shared/utils/uiFormatters';
 import { useAppTheme, type FinzeraDesignTokens } from '@theme/theme';
 import { AppIcon, type AppIconName } from './AppIcon';
@@ -26,6 +27,22 @@ export function resolveToneColors(
   }
 }
 
+function mapHeroUIChipColor(tone: UiStatusTone): ChipColor {
+  switch (tone) {
+    case 'success':
+      return 'success';
+    case 'warning':
+      return 'warning';
+    case 'danger':
+      return 'danger';
+    case 'info':
+      return 'accent';
+    case 'neutral':
+    default:
+      return 'default';
+  }
+}
+
 export interface StatusPillProps {
   label: string;
   tone?: UiStatusTone;
@@ -45,8 +62,11 @@ export function StatusPill({
   const palette = resolveToneColors(tokens, tone);
 
   return (
-    <View
+    <Chip
       testID={testID}
+      variant="soft"
+      size="sm"
+      color={mapHeroUIChipColor(tone)}
       accessible
       accessibilityRole="text"
       accessibilityLabel={label}
@@ -62,7 +82,7 @@ export function StatusPill({
       ]}
     >
       {iconName ? <AppIcon name={iconName} size={12} color={palette.text} /> : null}
-      <Text
+      <Chip.Label
         style={[
           styles.label,
           {
@@ -73,8 +93,8 @@ export function StatusPill({
         ]}
       >
         {prefixSymbol ? `${prefixSymbol} ${label}` : label}
-      </Text>
-    </View>
+      </Chip.Label>
+    </Chip>
   );
 }
 

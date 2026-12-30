@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Input } from 'heroui-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useAppTheme } from '@theme/theme';
 import { AppIcon } from './AppIcon';
 
@@ -38,13 +39,14 @@ export function SearchField({
       ]}
     >
       <AppIcon name="search" size={18} color={tokens.colors.textMuted} />
-      <TextInput
+      <Input
         testID={testID}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor={tokens.colors.textDisabled}
         accessibilityLabel={accessibilityLabel}
+        accessibilityRole="search"
         autoFocus={autoFocus}
         autoCorrect={false}
         returnKeyType="search"
@@ -54,6 +56,9 @@ export function SearchField({
           {
             color: tokens.colors.textPrimary,
             fontSize: tokens.typography.bodyLg.fontSize,
+            backgroundColor: 'transparent',
+            borderWidth: 0,
+            paddingHorizontal: 0,
           },
         ]}
       />

@@ -94,7 +94,7 @@ describe('HeroUI Native Phase 02 Foundation Smoke Test', () => {
     }
   });
 
-  it('supports Uniwind theme switching and keeps AppLockScreen outside HeroUINativeProvider', () => {
+  it('supports Uniwind theme switching and keeps AppLockScreen strictly after PortalHost', () => {
     Uniwind.setTheme('light');
     expect(Uniwind.currentTheme).toBe('light');
     Uniwind.setTheme('dark');
@@ -104,9 +104,15 @@ describe('HeroUI Native Phase 02 Foundation Smoke Test', () => {
       path.resolve(__dirname, '../../../src/navigation/RootNavigator.tsx'),
       'utf8'
     );
-    const providerCloseIdx = rootNavSrc.indexOf('</HeroUINativeProvider>');
+    const portalHostIdx = rootNavSrc.indexOf('<PortalHost');
     const appLockIdx = rootNavSrc.indexOf('<AppLockScreen');
-    expect(providerCloseIdx).toBeGreaterThan(-1);
-    expect(appLockIdx).toBeGreaterThan(providerCloseIdx);
+    expect(portalHostIdx).toBeGreaterThan(-1);
+    expect(appLockIdx).toBeGreaterThan(portalHostIdx);
+
+    const appSrc = fs.readFileSync(
+      path.resolve(__dirname, '../../../src/app/App.tsx'),
+      'utf8'
+    );
+    expect(appSrc).toContain('HeroUINativeProviderRaw');
   });
 });

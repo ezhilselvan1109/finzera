@@ -1,3 +1,4 @@
+import { ListGroup } from 'heroui-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppTheme } from '@theme/theme';
@@ -27,7 +28,7 @@ export function SelectDropdown<T extends string>({
   disabled = false,
   testID,
 }: SelectDropdownProps<T>) {
-  const { tokens } = useAppTheme();
+  const { tokens, herouiAdapter } = useAppTheme();
   const [open, setOpen] = useState(false);
   const selected = options.find((o) => o.value === value);
 
@@ -70,11 +71,11 @@ export function SelectDropdown<T extends string>({
       </Pressable>
 
       <BottomSheetModal visible={open} title={label} onClose={() => setOpen(false)}>
-        <View style={{ gap: tokens.spacing.xs }}>
+        <ListGroup variant="transparent" style={{ gap: tokens.spacing.xs }}>
           {options.map((opt) => {
             const active = opt.value === value;
             return (
-              <Pressable
+              <ListGroup.Item
                 key={opt.value}
                 accessibilityRole="button"
                 accessibilityLabel={opt.label}
@@ -83,42 +84,47 @@ export function SelectDropdown<T extends string>({
                   onSelect(opt.value);
                   setOpen(false);
                 }}
-                style={({ pressed }) => [
+                style={[
                   styles.optionRow,
                   {
                     minHeight: 52,
                     borderRadius: tokens.radius.md,
-                    borderColor: active ? tokens.colors.primary : tokens.colors.border,
-                    backgroundColor: active
-                      ? tokens.colors.primarySoft
-                      : pressed
-                        ? tokens.colors.surfacePressed
-                        : tokens.colors.surface,
+                    borderColor: active ? herouiAdapter.accentText : tokens.colors.border,
+                    backgroundColor: active ? tokens.colors.primarySoft : tokens.colors.surface,
                     paddingHorizontal: tokens.spacing.md,
                   },
                 ]}
               >
-                <View style={styles.optCol}>
-                  <Text
+                <ListGroup.ItemContent style={styles.optCol}>
+                  <ListGroup.ItemTitle
                     style={{
-                      color: active ? tokens.colors.primary : tokens.colors.textPrimary,
+                      color: active ? herouiAdapter.accentText : tokens.colors.textPrimary,
                       fontWeight: active ? '700' : '600',
                       fontSize: tokens.typography.bodyLg.fontSize,
                     }}
                   >
                     {opt.label}
-                  </Text>
+                  </ListGroup.ItemTitle>
                   {opt.description ? (
-                    <Text style={{ color: tokens.colors.textMuted, fontSize: tokens.typography.captionSm.fontSize }}>
+                    <ListGroup.ItemDescription
+                      style={{
+                        color: tokens.colors.textMuted,
+                        fontSize: tokens.typography.captionSm.fontSize,
+                      }}
+                    >
                       {opt.description}
-                    </Text>
+                    </ListGroup.ItemDescription>
                   ) : null}
-                </View>
-                {active ? <AppIcon name="check" size={18} color={tokens.colors.primary} /> : null}
-              </Pressable>
+                </ListGroup.ItemContent>
+                {active ? (
+                  <ListGroup.ItemSuffix>
+                    <AppIcon name="check" size={18} color={herouiAdapter.accentText} />
+                  </ListGroup.ItemSuffix>
+                ) : null}
+              </ListGroup.Item>
             );
           })}
-        </View>
+        </ListGroup>
       </BottomSheetModal>
     </View>
   );

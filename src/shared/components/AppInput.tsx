@@ -1,9 +1,8 @@
+import { Description, FieldError, Input, Label, TextArea, TextField } from 'heroui-native';
 import { useState, type ReactNode } from 'react';
 import {
   Pressable,
   StyleSheet,
-  Text,
-  TextInput,
   View,
   type KeyboardTypeOptions,
   type ReturnKeyTypeOptions,
@@ -63,19 +62,53 @@ export function AppInput({
       ? tokens.colors.borderFocus
       : tokens.colors.border;
 
+  const sharedInputProps = {
+    testID,
+    value,
+    onChangeText,
+    placeholder,
+    placeholderTextColor: tokens.colors.textDisabled,
+    maxLength,
+    keyboardType,
+    returnKeyType,
+    secureTextEntry: secureTextEntry && !revealed,
+    editable,
+    isInvalid: hasError,
+    isDisabled: !editable,
+    accessibilityLabel: label,
+    onFocus: () => setFocused(true),
+    onBlur: () => {
+      setFocused(false);
+      onBlur?.();
+    },
+    onSubmitEditing,
+    style: [
+      styles.input,
+      {
+        color: editable ? tokens.colors.textPrimary : tokens.colors.textDisabled,
+        fontSize: tokens.typography.bodyLg.fontSize,
+        minHeight: multiline ? 72 : 48,
+        textAlignVertical: multiline ? ('top' as const) : ('center' as const),
+        backgroundColor: 'transparent',
+        borderWidth: 0,
+        paddingHorizontal: 0,
+      },
+    ],
+  };
+
   return (
-    <View style={styles.wrapper}>
-      <Text
-        style={{
-          color: hasError ? tokens.colors.error : tokens.colors.textSecondary,
-          fontSize: tokens.typography.labelMd.fontSize,
-          fontWeight: tokens.typography.labelMd.fontWeight,
-          marginBottom: tokens.spacing.xs,
-        }}
-      >
-        {label}
-        {required ? <Text style={{ color: tokens.colors.error }}> *</Text> : null}
-      </Text>
+    <TextField isInvalid={hasError} isDisabled={!editable} style={styles.wrapper}>
+      <Label isRequired={required} isInvalid={hasError} style={{ marginBottom: tokens.spacing.xs }}>
+        <Label.Text
+          style={{
+            color: hasError ? tokens.colors.error : tokens.colors.textSecondary,
+            fontSize: tokens.typography.labelMd.fontSize,
+            fontWeight: tokens.typography.labelMd.fontWeight,
+          }}
+        >
+          {label}
+        </Label.Text>
+      </Label>
 
       <View
         style={[
@@ -93,35 +126,11 @@ export function AppInput({
       >
         {leftAdornment ? <View style={styles.adornment}>{leftAdornment}</View> : null}
 
-        <TextInput
-          testID={testID}
-          value={value}
-          onChangeText={onChangeText}
-          placeholder={placeholder}
-          placeholderTextColor={tokens.colors.textDisabled}
-          multiline={multiline}
-          maxLength={maxLength}
-          keyboardType={keyboardType}
-          returnKeyType={returnKeyType}
-          secureTextEntry={secureTextEntry && !revealed}
-          editable={editable}
-          accessibilityLabel={label}
-          onFocus={() => setFocused(true)}
-          onBlur={() => {
-            setFocused(false);
-            onBlur?.();
-          }}
-          onSubmitEditing={onSubmitEditing}
-          style={[
-            styles.input,
-            {
-              color: editable ? tokens.colors.textPrimary : tokens.colors.textDisabled,
-              fontSize: tokens.typography.bodyLg.fontSize,
-              minHeight: multiline ? 72 : 48,
-              textAlignVertical: multiline ? 'top' : 'center',
-            },
-          ]}
-        />
+        {multiline ? (
+          <TextArea {...sharedInputProps} multiline />
+        ) : (
+          <Input {...sharedInputProps} multiline={false} />
+        )}
 
         {secureTextEntry ? (
           <Pressable
@@ -138,18 +147,20 @@ export function AppInput({
       </View>
 
       {hasError ? (
-        <Text
+        <FieldError
           accessibilityRole="alert"
-          style={{
-            color: tokens.colors.error,
-            fontSize: tokens.typography.captionSm.fontSize,
-            marginTop: tokens.spacing.xs,
+          textProps={{
+            style: {
+              color: tokens.colors.error,
+              fontSize: tokens.typography.captionSm.fontSize,
+            },
           }}
+          style={{ marginTop: tokens.spacing.xs }}
         >
           {error}
-        </Text>
+        </FieldError>
       ) : helperText ? (
-        <Text
+        <Description
           style={{
             color: tokens.colors.textMuted,
             fontSize: tokens.typography.captionSm.fontSize,
@@ -157,9 +168,9 @@ export function AppInput({
           }}
         >
           {helperText}
-        </Text>
+        </Description>
       ) : null}
-    </View>
+    </TextField>
   );
 }
 

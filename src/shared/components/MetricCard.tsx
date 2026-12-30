@@ -1,3 +1,4 @@
+import { Card } from 'heroui-native';
 import { StyleSheet, Text, View } from 'react-native';
 import { useAppTheme } from '@theme/theme';
 import { AppIcon, type AppIconName } from './AppIcon';
@@ -21,7 +22,7 @@ export function MetricCard({
   icon,
   testID,
 }: MetricCardProps) {
-  const { tokens } = useAppTheme();
+  const { tokens, herouiAdapter } = useAppTheme();
   const palette =
     tone === 'income'
       ? { bg: tokens.colors.incomeBg, fg: tokens.colors.income }
@@ -32,8 +33,9 @@ export function MetricCard({
           : { bg: tokens.colors.surface, fg: tokens.colors.textPrimary };
 
   return (
-    <View
+    <Card
       testID={testID}
+      variant="default"
       style={[
         styles.card,
         tokens.elevation.card,
@@ -63,7 +65,7 @@ export function MetricCard({
       <Text
         numberOfLines={1}
         style={[
-          styles.amount,
+          herouiAdapter.numericTextStyle,
           {
             color: palette.fg,
             fontSize: tokens.typography.amountLg.fontSize,
@@ -78,12 +80,11 @@ export function MetricCard({
           {subtitle}
         </Text>
       ) : null}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
   card: { borderWidth: 1 },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  amount: { fontVariant: ['tabular-nums'] },
 });

@@ -1,5 +1,6 @@
+import { Card } from 'heroui-native';
 import type { ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { useAppTheme } from '@theme/theme';
 
 export interface ListCardProps {
@@ -13,8 +14,9 @@ export function ListCard({ children, style, padded = true, testID }: ListCardPro
   const { tokens } = useAppTheme();
 
   return (
-    <View
+    <Card
       testID={testID}
+      variant="default"
       style={[
         styles.card,
         tokens.elevation.card,
@@ -28,7 +30,7 @@ export function ListCard({ children, style, padded = true, testID }: ListCardPro
       ]}
     >
       {children}
-    </View>
+    </Card>
   );
 }
 

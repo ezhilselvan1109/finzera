@@ -20,6 +20,7 @@ module.exports = {
     '^expo-print$': '<rootDir>/tests/helpers/expoPrintMock.ts',
     '^expo-sharing$': '<rootDir>/tests/helpers/expoSharingMock.ts',
     '^heroui-native$': '<rootDir>/tests/helpers/herouiNativeMock.tsx',
+    '^heroui-native/provider-raw$': '<rootDir>/tests/helpers/herouiNativeMock.tsx',
     '^uniwind$': '<rootDir>/tests/helpers/uniwindMock.ts',
     '^react-native-reanimated$': '<rootDir>/tests/helpers/reanimatedMock.ts',
     '^react-native-worklets$': '<rootDir>/tests/helpers/workletsMock.ts',

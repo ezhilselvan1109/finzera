@@ -1,4 +1,5 @@
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Chip } from 'heroui-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import { useAppTheme } from '@theme/theme';
 
 export interface FilterChipOption<T extends string> {
@@ -19,7 +20,7 @@ export function FilterChipGroup<T extends string>({
   onChange,
   testID,
 }: FilterChipGroupProps<T>) {
-  const { tokens } = useAppTheme();
+  const { tokens, herouiAdapter } = useAppTheme();
 
   return (
     <ScrollView
@@ -31,8 +32,11 @@ export function FilterChipGroup<T extends string>({
       {options.map((opt) => {
         const active = opt.value === value;
         return (
-          <Pressable
+          <Chip
             key={opt.value}
+            variant={active ? 'primary' : 'secondary'}
+            color={active ? 'accent' : 'default'}
+            size="md"
             accessibilityRole="button"
             accessibilityLabel={opt.label}
             accessibilityState={{ selected: active }}
@@ -43,21 +47,21 @@ export function FilterChipGroup<T extends string>({
                 minHeight: tokens.minTouchTargetDp,
                 paddingHorizontal: tokens.spacing.mdCompact,
                 borderRadius: tokens.radius.pill,
-                backgroundColor: active ? tokens.colors.primary : tokens.colors.surfaceAlt,
-                borderColor: active ? tokens.colors.primary : tokens.colors.border,
+                backgroundColor: active ? herouiAdapter.accent : tokens.colors.surfaceAlt,
+                borderColor: active ? herouiAdapter.accent : tokens.colors.border,
               },
             ]}
           >
-            <Text
+            <Chip.Label
               style={{
-                color: active ? tokens.colors.primaryText : tokens.colors.textSecondary,
+                color: active ? herouiAdapter.accentForeground : tokens.colors.textSecondary,
                 fontSize: tokens.typography.labelMd.fontSize,
                 fontWeight: '600',
               }}
             >
               {opt.label}
-            </Text>
-          </Pressable>
+            </Chip.Label>
+          </Chip>
         );
       })}
     </ScrollView>

@@ -9,7 +9,7 @@ export function LoadingScreen({
 }: {
   message?: string;
 }) {
-  const { tokens } = useAppTheme();
+  const { tokens, herouiAdapter } = useAppTheme();
 
   return (
     <View
@@ -38,7 +38,7 @@ export function LoadingScreen({
 
       <ActivityIndicator
         size="large"
-        color={tokens.colors.primary}
+        color={herouiAdapter.accentText}
         style={{ marginTop: tokens.spacing.lg }}
       />
       <Text

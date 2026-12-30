@@ -20,6 +20,14 @@ export const HeroUINativeProvider = ({
   config?: Record<string, unknown>;
 }) => React.createElement('HeroUINativeProvider', { config }, children);
 
+export const HeroUINativeProviderRaw = ({
+  children,
+  config,
+}: {
+  children?: ReactNode;
+  config?: Record<string, unknown>;
+}) => React.createElement('HeroUINativeProviderRaw', { config }, children);
+
 export const PortalHost = makeMockComponent('PortalHost');
 
 const ButtonRoot = makeMockComponent('HeroUIButton');
@@ -51,6 +59,12 @@ export const Switch = Object.assign(SwitchRoot, {
 export const Input = makeMockComponent('HeroUIInput');
 export const TextArea = makeMockComponent('HeroUITextArea');
 export const TextField = makeMockComponent('HeroUITextField');
+const LabelRoot = makeMockComponent('HeroUILabel');
+export const Label = Object.assign(LabelRoot, {
+  Text: makeMockComponent('HeroUILabelText'),
+});
+export const FieldError = makeMockComponent('HeroUIFieldError');
+export const Description = makeMockComponent('HeroUIDescription');
 
 const TabsRoot = makeMockComponent('HeroUITabs');
 export const Tabs = Object.assign(TabsRoot, {

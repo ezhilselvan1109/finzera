@@ -1,5 +1,6 @@
+import { ListGroup } from 'heroui-native';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { UiStatusTone } from '@shared/utils/uiFormatters';
 import { useAppTheme } from '@theme/theme';
 import { AppIcon, type AppIconName } from './AppIcon';
@@ -30,114 +31,105 @@ export function SettingsRow({
   disabled = false,
   testID,
 }: SettingsRowProps) {
-  const { tokens } = useAppTheme();
+  const { tokens, herouiAdapter } = useAppTheme();
   const iconBg = danger ? tokens.colors.errorBg : tokens.colors.surfaceTint;
-  const iconColor = danger ? tokens.colors.error : tokens.colors.primary;
+  const iconColor = danger ? tokens.colors.error : herouiAdapter.accentText;
   const cardBg = danger ? tokens.colors.errorBg : tokens.colors.card;
   const cardBorder = danger ? tokens.colors.error : tokens.colors.border;
 
-  const inner = (
-    <View style={styles.innerRow}>
-      <View
-        style={[
-          styles.iconTile,
-          {
-            backgroundColor: iconBg,
-            borderRadius: tokens.radius.md,
-          },
-        ]}
-      >
-        <AppIcon name={icon} size={20} color={iconColor} />
-      </View>
-
-      <View style={styles.textCol}>
-        <Text
-          numberOfLines={1}
-          style={{
-            color: danger ? tokens.colors.error : tokens.colors.textPrimary,
-            fontSize: tokens.typography.bodyLg.fontSize,
-            fontWeight: '700',
-          }}
-        >
-          {title}
-        </Text>
-        {subtitle ? (
-          <Text
-            numberOfLines={2}
-            style={{
-              color: tokens.colors.textMuted,
-              fontSize: tokens.typography.captionSm.fontSize,
-              lineHeight: 17,
-              marginTop: 2,
-            }}
-          >
-            {subtitle}
-          </Text>
-        ) : null}
-      </View>
-
-      <View style={styles.rightCol}>
-        {badgeText ? <StatusPill label={badgeText} tone={badgeTone} /> : null}
-        {rightSlot}
-        {onPress && !rightSlot ? (
-          <AppIcon
-            name="chevronRight"
-            size={18}
-            color={danger ? tokens.colors.error : tokens.colors.textMuted}
-          />
-        ) : null}
-      </View>
-    </View>
-  );
-
-  const containerStyle = [
-    styles.container,
-    tokens.elevation.card,
-    {
-      minHeight: 58,
-      backgroundColor: cardBg,
-      borderColor: cardBorder,
-      borderRadius: tokens.radius.lg,
-      paddingHorizontal: tokens.spacing.mdCompact,
-      paddingVertical: tokens.spacing.sm,
-      opacity: disabled ? 0.55 : 1,
-    },
-  ];
-
-  if (!onPress) {
-    return (
-      <View testID={testID} style={containerStyle}>
-        {inner}
-      </View>
-    );
-  }
-
   return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [
-        ...containerStyle,
+    <ListGroup
+      variant="default"
+      style={[
+        styles.group,
+        tokens.elevation.card,
         {
-          backgroundColor: pressed ? tokens.colors.surfacePressed : cardBg,
+          backgroundColor: cardBg,
+          borderColor: cardBorder,
+          borderRadius: tokens.radius.lg,
+          opacity: disabled ? 0.55 : 1,
         },
       ]}
     >
-      {inner}
-    </Pressable>
+      <ListGroup.Item
+        testID={testID}
+        disabled={disabled || !onPress}
+        accessibilityRole={onPress ? 'button' : undefined}
+        accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title}
+        accessibilityState={{ disabled }}
+        onPress={onPress}
+        style={[
+          styles.item,
+          {
+            minHeight: 58,
+            paddingHorizontal: tokens.spacing.mdCompact,
+            paddingVertical: tokens.spacing.sm,
+            backgroundColor: 'transparent',
+          },
+        ]}
+      >
+        <ListGroup.ItemPrefix>
+          <View
+            style={[
+              styles.iconTile,
+              {
+                backgroundColor: iconBg,
+                borderRadius: tokens.radius.md,
+              },
+            ]}
+          >
+            <AppIcon name={icon} size={20} color={iconColor} />
+          </View>
+        </ListGroup.ItemPrefix>
+
+        <ListGroup.ItemContent style={styles.textCol}>
+          <ListGroup.ItemTitle
+            numberOfLines={1}
+            style={{
+              color: danger ? tokens.colors.error : tokens.colors.textPrimary,
+              fontSize: tokens.typography.bodyLg.fontSize,
+              fontWeight: '700',
+            }}
+          >
+            {title}
+          </ListGroup.ItemTitle>
+          {subtitle ? (
+            <ListGroup.ItemDescription
+              numberOfLines={2}
+              style={{
+                color: tokens.colors.textMuted,
+                fontSize: tokens.typography.captionSm.fontSize,
+                lineHeight: 17,
+                marginTop: 2,
+              }}
+            >
+              {subtitle}
+            </ListGroup.ItemDescription>
+          ) : null}
+        </ListGroup.ItemContent>
+
+        <ListGroup.ItemSuffix style={styles.rightCol}>
+          {badgeText ? <StatusPill label={badgeText} tone={badgeTone} /> : null}
+          {rightSlot}
+          {onPress && !rightSlot ? (
+            <AppIcon
+              name="chevronRight"
+              size={18}
+              color={danger ? tokens.colors.error : tokens.colors.textMuted}
+            />
+          ) : null}
+        </ListGroup.ItemSuffix>
+      </ListGroup.Item>
+    </ListGroup>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  group: {
     borderWidth: 1,
-    justifyContent: 'center',
+    overflow: 'hidden',
   },
-  innerRow: {
+  item: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,

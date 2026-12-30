@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Button, type ButtonVariant as HeroUIButtonVariant } from 'heroui-native';
+import { StyleSheet, View } from 'react-native';
 import { useAppTheme } from '@theme/theme';
 import { AppIcon, type AppIconName } from './AppIcon';
 
@@ -15,6 +16,20 @@ export interface IconButtonProps {
   testID?: string;
 }
 
+function mapHeroUIVariant(variant: IconButtonVariant): HeroUIButtonVariant {
+  switch (variant) {
+    case 'destructive':
+      return 'danger-soft';
+    case 'tinted':
+      return 'secondary';
+    case 'transparent':
+      return 'ghost';
+    case 'surface':
+    default:
+      return 'outline';
+  }
+}
+
 export function IconButton({
   icon,
   accessibilityLabel,
@@ -25,61 +40,64 @@ export function IconButton({
   disabled = false,
   testID,
 }: IconButtonProps) {
-  const { tokens } = useAppTheme();
+  const { tokens, herouiAdapter } = useAppTheme();
 
   const palette =
     variant === 'destructive'
       ? { bg: tokens.colors.errorBg, fg: tokens.colors.error, border: tokens.colors.error }
       : variant === 'tinted'
-        ? { bg: tokens.colors.primarySoft, fg: tokens.colors.primary, border: 'transparent' }
+        ? { bg: tokens.colors.primarySoft, fg: herouiAdapter.accentText, border: 'transparent' }
         : variant === 'transparent'
           ? { bg: 'transparent', fg: tokens.colors.textPrimary, border: 'transparent' }
           : { bg: tokens.colors.surface, fg: tokens.colors.textPrimary, border: tokens.colors.border };
 
   return (
-    <Pressable
+    <Button
       testID={testID}
+      isIconOnly
+      variant={mapHeroUIVariant(variant)}
+      feedbackVariant="scale"
+      isDisabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
-      disabled={disabled}
       onPress={onPress}
       style={[
         styles.target,
         {
           minWidth: tokens.minTouchTargetDp,
           minHeight: tokens.minTouchTargetDp,
+          backgroundColor: 'transparent',
+          borderWidth: 0,
           opacity: disabled ? 0.5 : 1,
         },
       ]}
     >
-      {({ pressed }) => (
-        <View
-          style={[
-            styles.circle,
-            {
-              backgroundColor: pressed ? tokens.colors.surfacePressed : palette.bg,
-              borderColor: palette.border,
-              borderWidth: palette.border === 'transparent' ? 0 : 1,
-              borderRadius: tokens.radius.pill,
-            },
-          ]}
-        >
-          <AppIcon name={icon} size={size} color={palette.fg} />
-          {badgeDot ? (
-            <View
-              style={[
-                styles.dot,
-                {
-                  backgroundColor: tokens.colors.error,
-                  borderColor: tokens.colors.surface,
-                },
-              ]}
-            />
-          ) : null}
-        </View>
-      )}
-    </Pressable>
+      <View
+        style={[
+          styles.circle,
+          {
+            backgroundColor: palette.bg,
+            borderColor: palette.border,
+            borderWidth: palette.border === 'transparent' ? 0 : 1,
+            borderRadius: tokens.radius.pill,
+          },
+        ]}
+      >
+        <AppIcon name={icon} size={size} color={palette.fg} />
+        {badgeDot ? (
+          <View
+            style={[
+              styles.dot,
+              {
+                backgroundColor: tokens.colors.error,
+                borderColor: tokens.colors.surface,
+              },
+            ]}
+          />
+        ) : null}
+      </View>
+    </Button>
   );
 }
 
@@ -87,6 +105,7 @@ const styles = StyleSheet.create({
   target: {
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 0,
   },
   circle: {
     width: 40,
