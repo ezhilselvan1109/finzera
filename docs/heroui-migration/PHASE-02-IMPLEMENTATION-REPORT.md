@@ -1,6 +1,6 @@
 # Finzera — Phase 02: HeroUI Native Foundation Setup & Infrastructure Integration Report
 
-> **Status:** **Conditionally Complete — Native Android `arm64-v8a` APK Built & Linked; Runtime Device/Emulator QA Remaining** *(see §21 Phase 02.1)*  
+> **Status:** **CONDITIONALLY APPROVED** — Native Android `arm64-v8a` Release APK Built, Installed & Verified Live on OPPO `CPH2269`; `FLAG_SECURE` Verified on Activity, `BottomSheetModal`, `ConfirmationModal` & Recents; Human Visual/PIN Checks Remaining *(see §22 Phase 02.2)*  
 > **Repository:** `https://github.com/ezhilselvan1109/finzera`  
 > **Branch:** `ui` (base commit `b68ff75`)  
 > **Date:** 2026-12-31  
@@ -429,4 +429,66 @@ npm run prebuild:android
 
 ---
 
-*End of Phase 02.1 Verification. Stopping here — nothing committed or pushed. Waiting for your explicit approval before beginning Phase 03.*
+*End of Phase 02.1 Verification.*
+
+---
+
+## 22. Phase 02.2 — OPPO Release Runtime QA
+
+> **Date:** 2026-12-31  
+> **Branch:** `ui` (`c1b20c2`)  
+> **Device:** **OPPO `CPH2269`** (`OP4F97`, serial `LRDYR8SKTW6HFE4D`)  
+> **Android / SDK / ABI:** Android `12` (SDK `31`), `arm64-v8a`  
+> **APK Path & Size:** `android/app/build/outputs/apk/release/app-release.apk` (`53.43 MB`, signed with `debug.keystore` for local QA only)  
+> **Installed Package Verification (`dumpsys package com.finzera.app`):** `versionName=0.1.0`, `versionCode=1`, `minSdk=24`, `targetSdk=36`, `flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]` (confirms **Release** build — no `DEBUGGABLE`, no `ALLOW_BACKUP`).  
+> **Locked Stack:** `heroui-native@1.0.11`, `tailwind-variants@3.2.2`, `uniwind@1.14.1`, `tailwindcss@4.3.5`, `react-native-reanimated@4.2.1`, `react-native-worklets@0.7.4`, `react-native-gesture-handler@~2.30.0`.  
+> **Code/Dependency Changes in Phase 02.2:** **None.** Only this report section was updated.
+
+### 22.1 Test Evidence Matrix (`QA-01` – `QA-17`)
+
+| Test ID | Test | Result | Evidence | Notes |
+|---|---|---|---|---|
+| `QA-01` | Release installation | **PASS** | `dumpsys package com.finzera.app`: `versionName=0.1.0`, `flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]` (no `DEBUGGABLE`, no `ALLOW_BACKUP`); APK `53.43 MB` on disk | Previously installed via `adb install -r` in `task-374`; verified independently on device in Phase 02.2 |
+| `QA-02` | Cold startup | **PASS** | `am force-stop` + `am start -W -n com.finzera.app/.MainActivity` → `Status: ok`, `WaitTime: 3136 ms`, `PID=26385` alive; `uiautomator dump` confirmed `Home` rendered (`Net Cash / Card Balance`, `LIQUID ASSETS`, `CARD OUTSTANDING`, `Add Expense/Income/Transfer`, all 5 tabs) | Also verified `background → foreground` (`KEYCODE_HOME` + `am start`) kept PID `26385` alive |
+| `QA-03` | Light/Dark theme | **NOT TESTED** | Not toggled automatically to avoid altering the user's saved device preference; visual contrast cannot be inspected via `screencap` because `FLAG_SECURE` blocks screenshots | Requires brief hands-on visual check on OPPO screen |
+| `QA-04` | Five accent presets | **NOT TESTED** | Not toggled automatically; requires hands-on visual check on OPPO screen | Non-violet dark white-text contrast limits remain documented in §9 |
+| `QA-05` | `BottomSheetModal` | **PASS** | Opened `Add Transaction → Select Expense Category` (`uiautomator`: `Close Select Expense Category`, `Search Categories`, `Groceries`, `Restaurants`, `Transport`, `Shopping`); Hardware `KEYCODE_BACK` dismissed cleanly | Rendered inside `BASE_APPLICATION` window (`Window #12 c62e9f4`) with `SECURE` flag |
+| `QA-06` | `ConfirmationModal` | **PASS** | Switched `Add Transaction → Income` (dirty), tapped `Go back` → `uiautomator` confirmed `Confirm Carefully`, `Discard unsaved changes?`, `Keep Editing`, `Discard`; tapping `Discard` closed modal & returned cleanly | Rendered in separate `ty=APPLICATION` window (`Window #12 3b3d4d1`) which **inherited `SECURE` flag** on RN 0.83 / Android 12! |
+| `QA-07` | Screenshot privacy | **PASS** | `screencap -p` produced **`0`-byte files** on: (1) live `Home` screen, (2) 5-tab navigation screen, (3) open `BottomSheetModal`, and (4) open `ConfirmationModal` | OS-level `FLAG_SECURE` verified across Activity **and** `ConfirmationModal` separate `APPLICATION` window! |
+| `QA-08` | Recents privacy | **PASS** | After `KEYCODE_HOME`, `dumpsys window windows` `SnapshotCache` for `com.finzera.app/.MainActivity` reported **`mIsRealSnapshot=false`** | Recents thumbnail protected |
+| `QA-09` | App Lock overlay | **NOT TESTED** | `More` hub showed status `Unlocked` (App Lock PIN is not currently configured on this device). Did not set an arbitrary PIN to avoid locking out the user's device | Configure via `Security & Privacy` and run manual bg/fg + Back check to close |
+| `QA-10` | Authentication | **NOT TESTED** | Depends on App Lock PIN / Biometric enrollment (`QA-09`) | No biometric/PIN code was modified |
+| `QA-11` | SQLCipher schema v3 | **PASS** | Live `logcat` PID `26385`: `[Finzera][MigrationRunner] Schema up-to-date at v3.` | No unexpected migration; `libexpo-sqlite.so` & `libQuickCrypto.so` loaded `ok` |
+| `QA-12` | Financial data regression | **NOT TESTED** | Did not create/edit/delete records on the user's active device database (`Add Transaction` draft was discarded without saving) | Verified no unintended mutations; unit/integration suites cover ledger rules (`QA-17`) |
+| `QA-13` | Navigation regression | **PASS** | Live taps across all 5 tabs (`Transactions`, `Calendar`, `Analysis`, `More`, `Home`), plus `Add Transaction` push → `BottomSheetModal` → Back → `ConfirmationModal` → `Discard` | All expected headers rendered; `PID=26385` remained alive with zero crashes |
+| `QA-14` | Logcat stability | **PASS** | `logcat -d -s ReactNativeJS:E AndroidRuntime:E FATAL:E` returned **empty (0 errors)** across cold start, 5-tab navigation, `BottomSheetModal`, and `ConfirmationModal`. Native loader confirmed `ok` for `libworklets.so`, `libreanimated.so`, `libgesturehandler.so`, `librnscreens.so`, `libexpo-sqlite.so`, `libQuickCrypto.so`, `libhermesvm.so` | Benign vendor logs (`ofbOpen` / `sysOpen` from OPPO framework, `ProfileInstaller: Skipping profile installation`) are non-fatal OS noise |
+| `QA-15` | TypeScript | **PASS** | `npm run typecheck` → `TYPECHECK=0` | Zero errors, strict mode intact |
+| `QA-16` | ESLint | **PASS** | `npm run lint` → `LINT=0` | Zero errors, domain & screen boundaries intact |
+| `QA-17` | Jest | **PASS (0 new regressions)** | `npm test -- --maxWorkers=2` → **`50/51` suites, `155/156` tests passed** (`54.82s`) | Only the exact **pre-existing** date-sensitive `tests/unit/fx/fxProvidersAndUseCases.test.ts:257` failure remains (`2026-12-10` vs `2026-12-31`) |
+
+### 22.2 Key Security Discovery Verified on Hardware
+- **`ConfirmationModal` Separate-Window `FLAG_SECURE` (`QA-06` / `QA-07`):**
+  Earlier static audits flagged a risk that React Native's `<Modal>` might not inherit `FLAG_SECURE` from `MainActivity`. On live **OPPO `CPH2269` (Android 12, RN 0.83.10)**, `dumpsys window windows` proved the `ConfirmationModal` window (`Window #12 3b3d4d1`, `ty=APPLICATION`) **carried `fl=... SECURE ...`**, and `screencap -p` produced a **`0`-byte file**.
+- **`BottomSheetModal` (`QA-05` / `QA-07`):** Remained inside the Activity's `BASE_APPLICATION` window with `SECURE` active; `screencap -p` produced **`0` bytes**.
+- **Recents Privacy (`QA-08`):** `SnapshotCache` reported `mIsRealSnapshot=false`.
+
+### 22.3 Known Issues & Remaining Limitations
+1. **Manual On-Device Checks Remaining (non-automated):**
+   - `QA-03` (Light/Dark live visual check) & `QA-04` (5 accent presets live visual check) — blocked from remote visual inspection by `FLAG_SECURE`.
+   - `QA-09` & `QA-10` (App Lock PIN/Biometric overlay, bg/fg relock, Back swallow) — App Lock is currently unconfigured (`Unlocked`) on the test device.
+   - `QA-12` (create/edit/delete disposable transaction on device) — skipped on the user's live device DB to avoid modifying personal data.
+2. **Pre-existing Jest Failure:** `tests/unit/fx/fxProvidersAndUseCases.test.ts:257` (date-sensitive cached rate check; unchanged from Phase 02 baseline).
+3. **Release Signing:** `app-release.apk` is signed with `debug.keystore` (local QA only — requires production keystore before Play Store release).
+4. **HeroUI Version:** Locked at `heroui-native@1.0.11` + `tailwind-variants@3.2.2` (§21.1).
+
+### 22.4 Final Phase 02 Decision
+
+> ### **B. PHASE 02 — CONDITIONALLY APPROVED**
+>
+> **Evidence:** Zero critical, security, native crash, or regression issues exist. Standalone `arm64-v8a` Release APK (`53.43 MB`) builds, installs, cold-starts, navigates all 5 tabs, keeps SQLCipher schema v3 healthy, logs zero JS/Runtime/Fatal errors, and enforces OS-level `FLAG_SECURE` (`0`-byte `screencap` + `mIsRealSnapshot=false`) across `MainActivity`, `BottomSheetModal`, and `ConfirmationModal` on real **OPPO `CPH2269`** (Android 12) hardware. All regression gates match baseline (`typecheck=0`, `lint=0`, `50/51` Jest suites).
+>
+> **Conditions Remaining Before Closing Manual QA:** Perform the quick hands-on checks on your OPPO screen for `QA-03` (Light/Dark), `QA-04` (5 accent presets), `QA-09`/`QA-10` (App Lock PIN + bg/fg relock), and `QA-12` (disposable transaction CRUD).
+
+---
+
+*End of Phase 02.2 OPPO Release Runtime QA. Stopping here — Phase 03 has NOT started, and nothing was committed or pushed. Waiting for your explicit approval.*
