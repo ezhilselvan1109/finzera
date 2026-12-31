@@ -142,6 +142,7 @@ describe('FX Providers & FxUseCases Contracts (Contract 1, 2, 3, TSK-0505-03)', 
       let online = true;
       let primaryShouldFail = true;
       let fallbackShouldFail = false;
+      const testRetrievedAtUtc = parseUtcIsoTimestamp(new Date().toISOString());
 
       const primaryPort: FxRateProviderPort = {
         providerId: 'FRANKFURTER_V2',
@@ -154,7 +155,7 @@ describe('FX Providers & FxUseCases Contracts (Contract 1, 2, 3, TSK-0505-03)', 
             providerId: 'FRANKFURTER_V2',
             providerName: 'Frankfurter v2',
             baseCurrencyCode,
-            retrievedAtUtc: parseUtcIsoTimestamp('2026-12-10T10:00:00.000Z'),
+            retrievedAtUtc: testRetrievedAtUtc,
             rates: quoteCurrencyCodes.map((q) => ({
               baseCurrencyCode,
               quoteCurrencyCode: q,
@@ -178,7 +179,7 @@ describe('FX Providers & FxUseCases Contracts (Contract 1, 2, 3, TSK-0505-03)', 
             providerId: 'CURRENCY_API',
             providerName: '@fawazahmed0/currency-api',
             baseCurrencyCode,
-            retrievedAtUtc: parseUtcIsoTimestamp('2026-12-10T10:00:00.000Z'),
+            retrievedAtUtc: testRetrievedAtUtc,
             rates: quoteCurrencyCodes.map((q) => ({
               baseCurrencyCode,
               quoteCurrencyCode: q,
@@ -253,7 +254,7 @@ describe('FX Providers & FxUseCases Contracts (Contract 1, 2, 3, TSK-0505-03)', 
         quoteCurrencyCodes: ['INR'],
       });
       expect(failRes.outcome).toBe('FAILED');
-      expect(failRes.metadata.lastSuccessUtc).toBe('2026-12-10T10:00:00.000Z');
+      expect(failRes.metadata.lastSuccessUtc).toBe(testRetrievedAtUtc);
       expect((await fxUseCases.resolveRate('USD', 'EUR')).available).toBe(true);
     } finally {
       await db.closeAsync();

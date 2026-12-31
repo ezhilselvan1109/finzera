@@ -239,7 +239,7 @@ export function WorkspaceShellScreen({ navigation, route }: Props) {
         <SettingsRow
           icon="cloudUpload"
           title="Data Management & Backups"
-          subtitle="Encrypted .fzbak backups, Drive sync, import & export"
+          subtitle="Encrypted .fzbak backups, Drive backup & restore, import & export"
           testID="more-data-management-row"
           onPress={() => navigation.navigate('DataManagement')}
         />
