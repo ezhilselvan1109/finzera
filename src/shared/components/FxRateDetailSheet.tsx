@@ -1,3 +1,4 @@
+import { Surface } from 'heroui-native';
 import { StyleSheet, Text, View } from 'react-native';
 import type { FxFreshnessStatus } from '@features/fx/domain/FxConversionPolicy';
 import { useAppTheme } from '@theme/theme';
@@ -130,7 +131,9 @@ export function FxRateDetailSheet({
             <StatusPill label={item.classificationLabel} tone="neutral" />
           </View>
 
-          <View
+          <Surface
+            variant="tertiary"
+            background={null}
             style={[
               styles.card,
               {
@@ -157,7 +160,7 @@ export function FxRateDetailSheet({
               label="Retrieved At (UTC)"
               value={item.retrievedAtUtc ? item.retrievedAtUtc.slice(0, 19).replace('T', ' ') : '—'}
             />
-          </View>
+          </Surface>
 
           {item.isReadOnlySnapshot ? (
             <Text style={{ color: tokens.colors.textMuted, fontSize: tokens.typography.captionSm.fontSize }}>

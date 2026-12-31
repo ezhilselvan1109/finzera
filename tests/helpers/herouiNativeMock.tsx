@@ -86,3 +86,23 @@ export const ListGroup = Object.assign(ListGroupRoot, {
 });
 
 export const Spinner = makeMockComponent('HeroUISpinner');
+
+const AlertRoot = makeMockComponent('HeroUIAlert');
+export const Alert = Object.assign(AlertRoot, {
+  Indicator: makeMockComponent('HeroUIAlertIndicator'),
+  Content: makeMockComponent('HeroUIAlertContent'),
+  Title: makeMockComponent('HeroUIAlertTitle'),
+  Description: makeMockComponent('HeroUIAlertDescription'),
+});
+
+const LinkButtonRoot = makeMockComponent('HeroUILinkButton');
+export const LinkButton = Object.assign(LinkButtonRoot, {
+  Label: makeMockComponent('HeroUILinkButtonLabel'),
+});
+
+const PressableFeedbackRoot = makeMockComponent('HeroUIPressableFeedback');
+export const PressableFeedback = Object.assign(PressableFeedbackRoot, {
+  Scale: makeMockComponent('HeroUIPressableFeedbackScale'),
+  Highlight: makeMockComponent('HeroUIPressableFeedbackHighlight'),
+  Ripple: makeMockComponent('HeroUIPressableFeedbackRipple'),
+});

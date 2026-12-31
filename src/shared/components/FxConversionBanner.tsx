@@ -1,3 +1,4 @@
+import { Surface } from 'heroui-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { FxFreshnessStatus } from '@features/fx/domain/FxConversionPolicy';
 import { useAppTheme } from '@theme/theme';
@@ -50,8 +51,10 @@ export function FxConversionBanner({
   const iconColor = isWarn ? tokens.colors.warning : tokens.colors.primary;
 
   return (
-    <View
+    <Surface
       testID={testID}
+      variant="default"
+      background={null}
       style={[
         styles.container,
         {
@@ -146,7 +149,7 @@ export function FxConversionBanner({
           ) : null}
         </View>
       ) : null}
-    </View>
+    </Surface>
   );
 }
 

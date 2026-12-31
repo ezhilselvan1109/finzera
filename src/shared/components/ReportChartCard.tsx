@@ -1,3 +1,4 @@
+import { Card } from 'heroui-native';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useAppTheme } from '@theme/theme';
@@ -20,8 +21,9 @@ export function ReportChartCard({
   const { tokens } = useAppTheme();
 
   return (
-    <View
+    <Card
       testID={testID}
+      variant="default"
       style={[
         styles.card,
         tokens.elevation.card,
@@ -54,7 +56,7 @@ export function ReportChartCard({
         {rightSlot}
       </View>
       {children}
-    </View>
+    </Card>
   );
 }
 

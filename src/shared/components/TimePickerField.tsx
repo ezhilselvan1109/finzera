@@ -1,3 +1,4 @@
+import { Chip } from 'heroui-native';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { LocalDateFormatter, type TimeFormatOption } from '@shared/utils/uiFormatters';
@@ -35,7 +36,7 @@ export function TimePickerField({
   timeFormat = '12h',
   testID,
 }: TimePickerFieldProps) {
-  const { tokens } = useAppTheme();
+  const { tokens, herouiAdapter } = useAppTheme();
   const [open, setOpen] = useState(false);
 
   const { hour, minute } = useMemo(() => parseHHmm(value), [value]);
@@ -97,7 +98,7 @@ export function TimePickerField({
           onPress={() => setOpen(true)}
           style={styles.center}
         >
-          <AppIcon name="clock" size={16} color={tokens.colors.primary} />
+          <AppIcon name="clock" size={16} color={herouiAdapter.accentText} />
           <Text
             style={{
               color: tokens.colors.textPrimary,
@@ -138,8 +139,12 @@ export function TimePickerField({
                     ? String(h).padStart(2, '0')
                     : `${h % 12 === 0 ? 12 : h % 12}${h >= 12 ? 'p' : 'a'}`;
                 return (
-                  <Pressable
+                  <Chip
                     key={h}
+                    variant={active ? 'soft' : 'secondary'}
+                    color={active ? 'accent' : 'default'}
+                    size="sm"
+                    background={null}
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
                     onPress={() => onChange(formatHHmm(h, minute))}
@@ -147,21 +152,21 @@ export function TimePickerField({
                       styles.cell,
                       {
                         borderRadius: tokens.radius.sm,
-                        borderColor: active ? tokens.colors.primary : tokens.colors.border,
+                        borderColor: active ? herouiAdapter.accentText : tokens.colors.border,
                         backgroundColor: active ? tokens.colors.primarySoft : tokens.colors.surface,
                       },
                     ]}
                   >
-                    <Text
+                    <Chip.Label
                       style={{
-                        color: active ? tokens.colors.primary : tokens.colors.textPrimary,
+                        color: active ? herouiAdapter.accentText : tokens.colors.textPrimary,
                         fontSize: 12,
                         fontWeight: active ? '700' : '500',
                       }}
                     >
                       {chipLabel}
-                    </Text>
-                  </Pressable>
+                    </Chip.Label>
+                  </Chip>
                 );
               })}
             </View>
@@ -176,8 +181,12 @@ export function TimePickerField({
                 const mVal = Number(mmStr);
                 const active = mVal === minute;
                 return (
-                  <Pressable
+                  <Chip
                     key={mmStr}
+                    variant={active ? 'soft' : 'secondary'}
+                    color={active ? 'accent' : 'default'}
+                    size="sm"
+                    background={null}
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
                     onPress={() => {
@@ -188,21 +197,21 @@ export function TimePickerField({
                       styles.cell,
                       {
                         borderRadius: tokens.radius.sm,
-                        borderColor: active ? tokens.colors.primary : tokens.colors.border,
+                        borderColor: active ? herouiAdapter.accentText : tokens.colors.border,
                         backgroundColor: active ? tokens.colors.primarySoft : tokens.colors.surface,
                       },
                     ]}
                   >
-                    <Text
+                    <Chip.Label
                       style={{
-                        color: active ? tokens.colors.primary : tokens.colors.textPrimary,
+                        color: active ? herouiAdapter.accentText : tokens.colors.textPrimary,
                         fontSize: 13,
                         fontWeight: active ? '700' : '500',
                       }}
                     >
                       :{mmStr}
-                    </Text>
-                  </Pressable>
+                    </Chip.Label>
+                  </Chip>
                 );
               })}
             </View>

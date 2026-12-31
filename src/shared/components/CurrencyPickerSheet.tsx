@@ -1,5 +1,6 @@
+import { ListGroup } from 'heroui-native';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { SUPPORTED_CURRENCIES } from '@shared/constants/currencies';
 import { useAppTheme } from '@theme/theme';
 import { AppIcon } from './AppIcon';
@@ -24,7 +25,7 @@ export function CurrencyPickerSheet({
   title = 'Select Currency',
   testID,
 }: CurrencyPickerSheetProps) {
-  const { tokens } = useAppTheme();
+  const { tokens, herouiAdapter } = useAppTheme();
   const [query, setQuery] = useState('');
 
   const filtered = useMemo(() => {
@@ -63,11 +64,11 @@ export function CurrencyPickerSheet({
             description="Try searching by ISO code (e.g. INR, USD, EUR, JPY) or currency name."
           />
         ) : (
-          <View style={styles.list}>
+          <ListGroup variant="transparent" style={styles.list}>
             {filtered.map((item) => {
               const selected = item.code === selectedCurrencyCode.toUpperCase();
               return (
-                <Pressable
+                <ListGroup.Item
                   key={item.code}
                   testID={testID ? `${testID}-item-${item.code}` : undefined}
                   accessibilityRole="radio"
@@ -77,42 +78,40 @@ export function CurrencyPickerSheet({
                     onSelectCurrency(item.code);
                     onClose();
                   }}
-                  style={({ pressed }) => [
+                  style={[
                     styles.row,
                     {
                       minHeight: tokens.minTouchTargetDp,
                       borderRadius: tokens.radius.md,
-                      borderColor: selected ? tokens.colors.primary : tokens.colors.border,
-                      backgroundColor: selected
-                        ? tokens.colors.primarySoft
-                        : pressed
-                          ? tokens.colors.surfacePressed
-                          : tokens.colors.surface,
+                      borderColor: selected ? herouiAdapter.accentText : tokens.colors.border,
+                      backgroundColor: selected ? tokens.colors.primarySoft : tokens.colors.surface,
                     },
                   ]}
                 >
-                  <View
-                    style={[
-                      styles.symbolBadge,
-                      {
-                        backgroundColor: selected ? tokens.colors.primary : tokens.colors.surfaceAlt,
-                        borderRadius: tokens.radius.sm,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={{
-                        color: selected ? tokens.colors.primaryText : tokens.colors.textPrimary,
-                        fontSize: tokens.typography.labelMd.fontSize,
-                        fontWeight: '700',
-                      }}
+                  <ListGroup.ItemPrefix>
+                    <View
+                      style={[
+                        styles.symbolBadge,
+                        {
+                          backgroundColor: selected ? herouiAdapter.accent : tokens.colors.surfaceAlt,
+                          borderRadius: tokens.radius.sm,
+                        },
+                      ]}
                     >
-                      {item.symbol}
-                    </Text>
-                  </View>
+                      <Text
+                        style={{
+                          color: selected ? herouiAdapter.accentForeground : tokens.colors.textPrimary,
+                          fontSize: tokens.typography.labelMd.fontSize,
+                          fontWeight: '700',
+                        }}
+                      >
+                        {item.symbol}
+                      </Text>
+                    </View>
+                  </ListGroup.ItemPrefix>
 
-                  <View style={styles.textCol}>
-                    <Text
+                  <ListGroup.ItemContent style={styles.textCol}>
+                    <ListGroup.ItemTitle
                       style={{
                         color: tokens.colors.textPrimary,
                         fontSize: tokens.typography.bodyLg.fontSize,
@@ -120,22 +119,26 @@ export function CurrencyPickerSheet({
                       }}
                     >
                       {item.code} — {item.name}
-                    </Text>
-                    <Text
+                    </ListGroup.ItemTitle>
+                    <ListGroup.ItemDescription
                       style={{
                         color: tokens.colors.textMuted,
                         fontSize: tokens.typography.captionSm.fontSize,
                       }}
                     >
                       {item.minorUnits} decimal {item.minorUnits === 1 ? 'place' : 'places'}
-                    </Text>
-                  </View>
+                    </ListGroup.ItemDescription>
+                  </ListGroup.ItemContent>
 
-                  {selected ? <AppIcon name="check" size={18} color={tokens.colors.primary} /> : null}
-                </Pressable>
+                  {selected ? (
+                    <ListGroup.ItemSuffix>
+                      <AppIcon name="check" size={18} color={herouiAdapter.accentText} />
+                    </ListGroup.ItemSuffix>
+                  ) : null}
+                </ListGroup.Item>
               );
             })}
-          </View>
+          </ListGroup>
         )}
       </View>
     </BottomSheetModal>

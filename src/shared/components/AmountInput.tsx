@@ -26,7 +26,7 @@ export function AmountInput({
   editable = true,
   testID,
 }: AmountInputProps) {
-  const { tokens } = useAppTheme();
+  const { tokens, herouiAdapter } = useAppTheme();
   const decimals = getCurrencyMinorUnitsDecimals(currencyCode);
   const symbol = getCurrencySymbol(currencyCode).trim();
   const hasError = Boolean(error && error.trim().length > 0);
@@ -87,7 +87,7 @@ export function AmountInput({
             },
           ]}
         >
-          <Text style={{ color: tokens.colors.primary, fontWeight: '700', fontSize: 14 }}>
+          <Text style={{ color: herouiAdapter.accentText, fontWeight: '700', fontSize: 14 }}>
             {symbol}
           </Text>
         </Pressable>

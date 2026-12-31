@@ -1,3 +1,4 @@
+import { Card } from 'heroui-native';
 import { StyleSheet, Text, View } from 'react-native';
 import { useAppTheme } from '@theme/theme';
 import { AppButton } from './AppButton';
@@ -20,11 +21,12 @@ export function EmptyState({
   onAction,
   testID,
 }: EmptyStateProps) {
-  const { tokens } = useAppTheme();
+  const { tokens, herouiAdapter } = useAppTheme();
 
   return (
-    <View
+    <Card
       testID={testID}
+      variant="default"
       style={[
         styles.container,
         {
@@ -45,7 +47,7 @@ export function EmptyState({
           },
         ]}
       >
-        <AppIcon name={icon} size={28} color={tokens.colors.primary} />
+        <AppIcon name={icon} size={28} color={herouiAdapter.accentText} />
       </View>
 
       <Text
@@ -74,7 +76,7 @@ export function EmptyState({
           <AppButton title={actionLabel} onPress={onAction} variant="primary" />
         </View>
       ) : null}
-    </View>
+    </Card>
   );
 }
 

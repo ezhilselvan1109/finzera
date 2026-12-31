@@ -1,5 +1,6 @@
+import { LinkButton, Surface } from 'heroui-native';
 import { useEffect, useRef } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, Text } from 'react-native';
 import { useAppTheme } from '@theme/theme';
 
 export interface UndoSnackbarProps {
@@ -21,7 +22,7 @@ export function UndoSnackbar({
   durationMs = 8000,
   testID,
 }: UndoSnackbarProps) {
-  const { tokens } = useAppTheme();
+  const { tokens, herouiAdapter } = useAppTheme();
   const onDismissRef = useRef(onDismiss);
   onDismissRef.current = onDismiss;
 
@@ -41,8 +42,10 @@ export function UndoSnackbar({
   }
 
   return (
-    <View
+    <Surface
       testID={testID}
+      variant="secondary"
+      background={null}
       accessibilityLiveRegion="polite"
       style={[
         styles.container,
@@ -66,23 +69,23 @@ export function UndoSnackbar({
       >
         {message}
       </Text>
-      <Pressable
+      <LinkButton
         accessibilityRole="button"
         accessibilityLabel={actionLabel}
         onPress={onUndo}
         style={styles.undoBtn}
       >
-        <Text
+        <LinkButton.Label
           style={{
-            color: tokens.colors.primary,
+            color: herouiAdapter.accentText,
             fontSize: tokens.typography.labelMd.fontSize,
             fontWeight: '700',
           }}
         >
           {actionLabel}
-        </Text>
-      </Pressable>
-    </View>
+        </LinkButton.Label>
+      </LinkButton>
+    </Surface>
   );
 }
 

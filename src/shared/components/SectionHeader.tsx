@@ -1,5 +1,6 @@
+import { LinkButton } from 'heroui-native';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useAppTheme } from '@theme/theme';
 
 export interface SectionHeaderProps {
@@ -19,7 +20,7 @@ export function SectionHeader({
   rightSlot,
   testID,
 }: SectionHeaderProps) {
-  const { tokens } = useAppTheme();
+  const { tokens, herouiAdapter } = useAppTheme();
 
   return (
     <View testID={testID} style={styles.row}>
@@ -49,30 +50,29 @@ export function SectionHeader({
 
       {rightSlot}
       {actionLabel && onAction ? (
-        <Pressable
+        <LinkButton
           accessibilityRole="button"
           accessibilityLabel={actionLabel}
           onPress={onAction}
-          style={({ pressed }) => [
+          style={[
             styles.actionBtn,
             {
               minHeight: tokens.minTouchTargetDp,
               paddingHorizontal: tokens.spacing.sm,
               borderRadius: tokens.radius.sm,
-              backgroundColor: pressed ? tokens.colors.primarySoft : 'transparent',
             },
           ]}
         >
-          <Text
+          <LinkButton.Label
             style={{
-              color: tokens.colors.primary,
+              color: herouiAdapter.accentText,
               fontSize: tokens.typography.labelMd.fontSize,
               fontWeight: '700',
             }}
           >
             {actionLabel}
-          </Text>
-        </Pressable>
+          </LinkButton.Label>
+        </LinkButton>
       ) : null}
     </View>
   );

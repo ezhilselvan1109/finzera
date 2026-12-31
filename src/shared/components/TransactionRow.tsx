@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { PressableFeedback } from 'heroui-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useAppTheme } from '@theme/theme';
 import { AppIcon, type AppIconName } from './AppIcon';
 
@@ -115,23 +116,23 @@ export function TransactionRow({
   }
 
   return (
-    <Pressable
+    <PressableFeedback
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={`${title}, ${formattedAmount}`}
+      animation={{ scale: { value: 0.99 } }}
       onPress={onPress}
-      style={({ pressed }) => [
-        {
-          minHeight: 56,
-          justifyContent: 'center',
-          borderRadius: tokens.radius.md,
-          backgroundColor: pressed ? tokens.colors.surfacePressed : 'transparent',
-          paddingHorizontal: tokens.spacing.xs,
-        },
-      ]}
+      style={{
+        minHeight: 56,
+        justifyContent: 'center',
+        borderRadius: tokens.radius.md,
+        paddingHorizontal: tokens.spacing.xs,
+        overflow: 'hidden',
+      }}
     >
+      <PressableFeedback.Highlight />
       {body}
-    </Pressable>
+    </PressableFeedback>
   );
 }
 

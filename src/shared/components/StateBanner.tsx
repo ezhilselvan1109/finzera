@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Alert } from 'heroui-native';
+import { StyleSheet, View } from 'react-native';
 import type { UiStatusTone } from '@shared/utils/uiFormatters';
 import { useAppTheme } from '@theme/theme';
 import { AppButton } from './AppButton';
@@ -35,6 +36,23 @@ const STATE_META: Record<StateBannerKind, { tone: UiStatusTone; icon: AppIconNam
   disabled: { tone: 'neutral', icon: 'lock' },
 };
 
+function mapHeroUIAlertStatus(
+  tone: UiStatusTone
+): 'default' | 'accent' | 'success' | 'warning' | 'danger' {
+  switch (tone) {
+    case 'success':
+      return 'success';
+    case 'warning':
+      return 'warning';
+    case 'danger':
+      return 'danger';
+    case 'info':
+      return 'accent';
+    default:
+      return 'default';
+  }
+}
+
 export function StateBanner({
   kind,
   title,
@@ -48,8 +66,9 @@ export function StateBanner({
   const palette = resolveToneColors(tokens, meta.tone);
 
   return (
-    <View
+    <Alert
       testID={testID}
+      status={mapHeroUIAlertStatus(meta.tone)}
       accessible
       accessibilityRole={kind === 'error' ? 'alert' : 'text'}
       accessibilityLiveRegion="polite"
@@ -65,20 +84,22 @@ export function StateBanner({
       ]}
     >
       <View style={styles.headerRow}>
-        <View
-          style={[
-            styles.iconWrap,
-            {
-              backgroundColor: tokens.colors.surface,
-              borderRadius: tokens.radius.sm,
-            },
-          ]}
-        >
-          <AppIcon name={meta.icon} size={18} color={palette.text} />
-        </View>
+        <Alert.Indicator>
+          <View
+            style={[
+              styles.iconWrap,
+              {
+                backgroundColor: tokens.colors.surface,
+                borderRadius: tokens.radius.sm,
+              },
+            ]}
+          >
+            <AppIcon name={meta.icon} size={18} color={palette.text} />
+          </View>
+        </Alert.Indicator>
 
-        <View style={styles.textCol}>
-          <Text
+        <Alert.Content style={styles.textCol}>
+          <Alert.Title
             style={{
               color: palette.text,
               fontSize: tokens.typography.labelMd.fontSize,
@@ -86,9 +107,9 @@ export function StateBanner({
             }}
           >
             {title}
-          </Text>
+          </Alert.Title>
           {description ? (
-            <Text
+            <Alert.Description
               style={{
                 color: tokens.colors.textSecondary,
                 fontSize: tokens.typography.captionSm.fontSize,
@@ -97,9 +118,9 @@ export function StateBanner({
               }}
             >
               {description}
-            </Text>
+            </Alert.Description>
           ) : null}
-        </View>
+        </Alert.Content>
       </View>
 
       {actionLabel && onAction ? (
@@ -110,13 +131,15 @@ export function StateBanner({
           size="md"
         />
       ) : null}
-    </View>
+    </Alert>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     borderWidth: 1,
+    flexDirection: 'column',
+    alignItems: 'stretch',
   },
   headerRow: {
     flexDirection: 'row',

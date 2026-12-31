@@ -1,5 +1,6 @@
+import { Button } from 'heroui-native';
 import { useContext } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { useAppTheme } from '@theme/theme';
 import { AppIcon, type AppIconName } from './AppIcon';
@@ -21,19 +22,22 @@ export function FloatingActionButton({
   bottomOffsetDp = 20,
   testID,
 }: FloatingActionButtonProps) {
-  const { tokens } = useAppTheme();
+  const { tokens, herouiAdapter } = useAppTheme();
   const safeInsets = useContext(SafeAreaInsetsContext);
   const bottomInset = safeInsets?.bottom ?? 0;
 
   return (
-    <Pressable
+    <Button
       testID={testID}
+      isIconOnly
+      variant="primary"
+      feedbackVariant="scale"
+      isDisabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
-      disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={[
         styles.fab,
         tokens.elevation.floating,
         {
@@ -44,20 +48,18 @@ export function FloatingActionButton({
           width: tokens.sizing.fabSizeDp,
           height: tokens.sizing.fabSizeDp,
           borderRadius: tokens.radius.pill,
-          backgroundColor: disabled
-            ? tokens.colors.disabledBg
-            : pressed
-              ? tokens.colors.primaryPressed
-              : tokens.colors.primary,
+          backgroundColor: disabled ? tokens.colors.disabledBg : herouiAdapter.accent,
+          borderWidth: 0,
+          paddingHorizontal: 0,
         },
       ]}
     >
       <AppIcon
         name={icon}
         size={24}
-        color={disabled ? tokens.colors.textDisabled : tokens.colors.primaryText}
+        color={disabled ? tokens.colors.textDisabled : herouiAdapter.accentForeground}
       />
-    </Pressable>
+    </Button>
   );
 }
 
